@@ -4,7 +4,7 @@ Status of the whole project lives here. Add a line when you decide something som
 
 ## Where things stand
 
-Concept, plus a skeleton of the C# reference system (moved here from `energytrade`). It is on GitHub (private) and CI passes, since 2026-12-23. Projects and namespaces are `EngineeringLab.*`. A mockup of the lesson experience is in `mockups/`. The hourly settlement engine is ported (`Domain/Settlement`) and reproduces all 83 settlement cases, the restatement delta and the day-ahead clearing table from the golden fixtures. There are no lessons. The next step is the audit spine pilot 1 needs: versioned prices, stored run inputs and run ids, a price-correction fixture, then the ledger and restatement. Sign-in follows. A guided tour of what exists is in `06-tutorial-whats-in-the-lab.md`.
+Concept, plus a skeleton of the C# reference system (moved here from `energytrade`). It is on GitHub (private) and CI passes, since 2026-12-23. Projects and namespaces are `EngineeringLab.*`. A mockup of the lesson 8 experience is in `lessons/008-late-meter-data/author/`. The hourly settlement engine is ported (`Domain/Settlement`) and reproduces all 83 settlement cases, the restatement delta and the day-ahead clearing table from the golden fixtures. There are no lessons. The next step is the audit spine pilot 1 needs: versioned prices, stored run inputs and run ids, a price-correction fixture, then the ledger and restatement. Sign-in follows. A guided tour of what exists is in `06-tutorial-whats-in-the-lab.md`.
 
 ## Milestones
 
@@ -34,9 +34,12 @@ Do not start milestone 3 or 4 before milestone 2 has told you the format works.
 - **The lab is an independent product** (2026-12-23). It does not depend on the separate simulator for data, numbers, scenarios, documents or tooling. The golden fixtures and eight scenario drafts were copied from it once and are owned here. The simulator is optional background reading and is left as it is. See [ADR 0005](reference-system/adr/0005-independent-of-the-simulator.md).
 - **Learners see results through test names and a read-only state panel** (2026-12-23), not through a full frontend. The panel shows state, never a verdict, and at the start of a lesson only what already exists. See [05-learner-experience.md](05-learner-experience.md).
 
-## Open questions
+- **Lesson 8 is the first lesson built, on the idempotency version** (2026-12-23). The starting system has a naive revision endpoint, and the learner makes a repeated corrected file safe. It uses PostgreSQL from the start, with Testcontainers for tests. Lesson 8's design is in [lessons/008-late-meter-data/author/card.md](../lessons/008-late-meter-data/author/card.md), and its build plan and status are in [build-plan.md](../lessons/008-late-meter-data/author/build-plan.md).
+- **The result viewer is a plain static page served by the API** (2026-12-23), reading the same JSON the learner can read with curl. It is not a React app. It shows state and never a verdict.
+- **The same file id with different readings is refused with 409,** not ignored, because quietly ignoring it hides a data problem.
+- **One folder per lesson, with an `author/` subfolder.** Everything for a lesson lives in `lessons/<number>-<name>/`. The `author/` folder holds the design card and the solution notes. The export of a learner's starting repo leaves out `author/`, `tests/` and `patch/`, and the red-green check in CI fails if any of them appears in the export.
 
-- **Form of the result viewer.** A generated static page first, or a small React app? Decide after the first pilot lesson shows what learners need to see.
+## Open questions
 
 - **Final schema and domain boundaries.**
 - **Local or hosted editing?** Learners editing locally in a Dev Container is the pilot default.

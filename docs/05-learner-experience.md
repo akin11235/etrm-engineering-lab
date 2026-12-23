@@ -1,6 +1,6 @@
 # The learner experience
 
-**Status:** design. A clickable mockup of lesson 8 is in [mockups/lesson-08-experience.html](mockups/lesson-08-experience.html): open it in a browser. None of this is built yet.
+**Status:** design. A clickable mockup of lesson 8 is in [lessons/008-late-meter-data/author/mockup.html](../lessons/008-late-meter-data/author/mockup.html): open it in a browser. None of this is built yet.
 
 This describes what a learner sees and does in one lesson. How the environment is built is in
 [03-environment.md](03-environment.md).
@@ -41,22 +41,14 @@ A learner new to the field needs more than figures. Each lesson gives:
 General definitions are written from general knowledge. How a real operator treats late meter data is unchecked and
 must be verified against its published rules before lesson text is released.
 
-## Worked example: lesson 8 (author view)
+## Worked example: lesson 8
 
-Figures from `fixtures/golden/`. The learner does not see the end result at the start.
-
-| | Run v1 | Run v2 |
-|---|---|---|
-| Metered (MWh) | 100 | 104 |
-| Imbalance charge (CAD) | 0.00 | 200.00 |
-| Day-ahead charge (CAD) | 4,000.00 | 4,000.00 |
-| Net settlement (CAD) | 4,000.00 | 4,200.00 |
-
-The restatement delta is +200.00. Run v1 is never changed, and a revised run whose version is not higher than the
-prior one is refused.
+The first lesson built is lesson 8, late meter data. Its story, figures, request and response format, tests and solution are in
+[the lesson card](../lessons/008-late-meter-data/author/card.md). A clickable picture of the experience is in
+[the mockup](../lessons/008-late-meter-data/author/mockup.html), and the build steps are in
+[the build plan](../lessons/008-late-meter-data/author/build-plan.md). Those files are for the author and are never given to a learner.
 
 ## Open questions
 
-- Is the first viewer a generated static page or a small React app?
 - Where do term definitions live so every lesson reuses them?
 - How does the viewer reach each learner's own database in a hosted workspace?

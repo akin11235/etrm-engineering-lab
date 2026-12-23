@@ -118,7 +118,8 @@ database/             migrations, seed code
 lessons/
   003-corrected-prices/
     lesson.yml        manifest
-    requirements.md
+    requirements.md   the learner's text, never the answer
+    author/           design card and solution notes, never exported
     seed/
     tests/            verification tests, run from outside the workspace
     patch/            what the learner must build

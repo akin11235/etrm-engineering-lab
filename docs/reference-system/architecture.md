@@ -55,7 +55,7 @@ The numbers are steps in a transaction's life: 1 Contract, 2 Trade capture, 3 Ma
 
 ## Not decided yet
 
-- The form of the read-only result viewer (a generated page or a small React app). A full web platform is deferred. See `docs/05-learner-experience.md`.
+- A full web platform is deferred. The read-only result viewer is a static page served by the API (see `docs/05-learner-experience.md`).
 - The authentication approach.
 - When messaging is introduced: SQS/SNS and EventBridge first, Kafka only if an event-streaming need is clear
   (`adr/0003-defer-kafka.md`).

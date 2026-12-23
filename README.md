@@ -20,7 +20,7 @@ Each lesson starts from a realistic business event (a market price is corrected 
 | [docs/04-decisions-and-risks.md](docs/04-decisions-and-risks.md) | Decisions made, open questions, and the risks |
 | [docs/05-learner-experience.md](docs/05-learner-experience.md) | What a learner sees in a lesson: the steps, the commands, the result viewer and its rules |
 | [docs/06-tutorial-whats-in-the-lab.md](docs/06-tutorial-whats-in-the-lab.md) | A guided tour of the code and tests that exist today, with exercises |
-| [docs/mockups/lesson-08-experience.html](docs/mockups/lesson-08-experience.html) | A clickable mockup of lesson 8. Open it in a browser. It is a picture of the target, not working software |
+| [lessons/008-late-meter-data/author/mockup.html](lessons/008-late-meter-data/author/mockup.html) | A clickable mockup of lesson 8. Open it in a browser. It is a picture of the target, not working software |
 | [docs/reference-system/](docs/reference-system/) | Architecture, glossary, simulator relationship and decision records for the C# reference system |
 
 ## How this relates to the other repos

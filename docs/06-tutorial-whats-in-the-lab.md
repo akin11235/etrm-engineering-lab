@@ -217,7 +217,7 @@ Next, in the lab's own plan: versioned prices, stored run inputs and run ids, th
 | What is the product? | `docs/01-product.md` |
 | Which lessons are planned? | `docs/02-curriculum.md` |
 | How will a learner's environment work? | `docs/03-environment.md` |
-| What will a learner see? | `docs/05-learner-experience.md` and `docs/mockups/` |
+| What will a learner see? | `docs/05-learner-experience.md`, and the lesson 8 mockup in `lessons/008-late-meter-data/author/` |
 | Why was it built this way? | `docs/reference-system/adr/` |
 | Domain terms | `docs/reference-system/glossary.md` |
 | What is decided and what is open? | `docs/04-decisions-and-risks.md` |
