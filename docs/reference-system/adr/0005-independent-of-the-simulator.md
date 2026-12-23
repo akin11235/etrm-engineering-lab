@@ -1,4 +1,4 @@
-# 5. The workshop is independent of the simulator
+# 5. The lab is independent of the simulator
 
 **Status:** accepted, 2026-12-23
 
@@ -6,12 +6,12 @@
 
 The C# reference system began as the engineered version of a separate Python simulator. Its settlement work was meant
 to reproduce the simulator's results, so the simulator's golden fixtures were the proof, and the documents kept pointing
-back to it as the authority. The workshop is a product. A learner or customer will not have the simulator, and the
+back to it as the authority. The lab is a product. A learner or customer will not have the simulator, and the
 expected results in a lesson cannot live in another repository.
 
 ## Decision
 
-The workshop does not depend on the simulator for data, numbers, scenarios, documents or tooling. The four golden
+The lab does not depend on the simulator for data, numbers, scenarios, documents or tooling. The four golden
 fixture files and the eight scenario drafts were copied here once and are owned here. They are changed here, with a
 reason recorded. The simulator is left as it is and is optional background reading.
 

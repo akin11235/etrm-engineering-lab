@@ -1,10 +1,10 @@
 # Product
 
-**Status:** concept. **Name:** ETRM Workshop (working name; availability not checked).
+**Status:** concept. **Name:** ETRM Engineering Lab (working name; availability not checked).
 
 ## Vision
 
-ETRM Workshop is an interactive engineering training environment for developers who build, extend and maintain ETRM systems. It combines realistic energy-market business scenarios with practical software engineering challenges.
+ETRM Engineering Lab is an interactive engineering training environment for developers who build, extend and maintain ETRM systems. It combines realistic energy-market business scenarios with practical software engineering challenges.
 
 It is not primarily an energy market simulator, a programming course or a video course. Its premise is: **teach software engineering through the business problems ETRM systems must solve.**
 
@@ -26,7 +26,7 @@ ETRM development needs both skills. Developers must understand what follows from
 - risk exposure
 - an audit requirement
 
-ETRM Workshop connects each of these business events to the engineering problem it creates.
+ETRM Engineering Lab connects each of these business events to the engineering problem it creates.
 
 ## Principles
 
@@ -105,7 +105,7 @@ Design principles: immutable historical versions, exact references to calculatio
 | API description | OpenAPI |
 | Environment | Docker, Dev Containers, GitHub Actions |
 | Later | A training web platform (Next.js), AWS, S3, Kafka |
-| Market reference | The workshop's own sample market data (see `fixtures/golden/`). The separate simulator is optional background |
+| Market reference | The lab's own sample market data (see `fixtures/golden/`). The separate simulator is optional background |
 
 Modules: Reference Data, Market Data, Trading, Operations, Risk, Settlement, Finance, with clear domain, application and infrastructure boundaries. No microservices or Kubernetes at the start. Messaging and distributed processing arrive only when a lesson needs them.
 

@@ -1,4 +1,4 @@
-# ETRM Workshop
+# ETRM Engineering Lab
 
 Practical engineering training for developers building Energy Trading and Risk Management (ETRM) systems.
 
@@ -25,10 +25,10 @@ Each lesson starts from a realistic business event (a market price is corrected 
 
 | Repo | Role |
 |---|---|
-| `etrm-workshop` (this one) | The product: lessons, environment design, verification |
+| `etrm-engineering-lab` (this one) | The product: lessons, environment design, verification |
 | `src/`, `tests/` (this repo) | The C# / ASP.NET Core reference system the lessons are built from. No dependency on the other repos |
-| `../etrm-settlement` | A separate Python and React simulator for learning how the market works. Optional background reading. This repo does not depend on it: the fixtures it once produced are copied into `fixtures/golden/` and owned here |
-| `../energytrade` | The earlier skeleton, now superseded and not developed. See [ADR 0004](docs/reference-system/adr/0004-reference-system-inside-the-workshop.md) |
+| `../etrm-simulator` | A separate Python and React simulator for learning how the market works. Optional background reading. This repo does not depend on it: the fixtures it once produced are copied into `fixtures/golden/` and owned here |
+| `../energytrade` | The earlier skeleton, now superseded and not developed. See [ADR 0004](docs/reference-system/adr/0004-reference-system-inside-the-lab.md) |
 
 ## Run it
 

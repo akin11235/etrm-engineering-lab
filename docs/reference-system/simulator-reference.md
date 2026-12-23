@@ -1,6 +1,6 @@
 # The separate simulator
 
-`etrm-settlement` (a sibling repository) is a single-participant teaching simulator of the IESO two-settlement market:
+`etrm-simulator` (a sibling repository, earlier named `etrm-settlement`) is a single-participant teaching simulator of the IESO two-settlement market:
 Python and FastAPI on the backend, React and TypeScript on the frontend. It teaches how the market works. This
 repository is independent of it (see [ADR 0005](adr/0005-independent-of-the-simulator.md)).
 

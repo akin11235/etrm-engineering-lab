@@ -27,11 +27,11 @@ Do not start milestone 3 or 4 before milestone 2 has told you the format works.
 - **Core is lessons 1 to 19.** Market optimization (28) is out of scope for now.
 - **Vocabulary:** Level (curriculum), Milestone (product plan), Understand / Engineer / Prove (lesson steps). Each term means one thing.
 
-- **The reference system lives in this repository** (2026-12-22), with no dependency on `energytrade` or the simulator at build or run time. `energytrade` is superseded. The workshop is the priority, and the reference system is built in slices lessons need. See [ADR 0004](reference-system/adr/0004-reference-system-inside-the-workshop.md).
+- **The reference system lives in this repository** (2026-12-22), with no dependency on `energytrade` or the simulator at build or run time. `energytrade` is superseded. The lab is the priority, and the reference system is built in slices lessons need. See [ADR 0004](reference-system/adr/0004-reference-system-inside-the-lab.md).
 - **Namespaces and project names stay `EnergyTrade.*` for now.** A rename to match the product is cheap today and costly later. Decide before the first lesson ships.
 - **A browser-only experience is the target; a local Dev Container is the pilot** (2026-12-23). Adoption is best when a learner clicks a link and starts, with nothing to install. A hosted workspace costs compute per learner, needs isolation and account handling, and has unchecked billing and terms, so it is built only after the pilot shows the lessons work. The same Dev Container file serves both, so every learner-facing choice is made hosted-ready: nothing depends on the learner's machine, verification runs outside the workspace, and each lesson's start state can be exported as a history-free repo. Order: local pilot, then a hosted trial for testers without Docker (which also measures cost per hour), then a website and launch flow only if both work. One cheap check comes early: whether a workspace can be created from a script and opened from a link.
 
-- **The workshop is an independent product** (2026-12-23). It does not depend on the separate simulator for data, numbers, scenarios, documents or tooling. The golden fixtures and eight scenario drafts were copied from it once and are owned here. The simulator is optional background reading and is left as it is. See [ADR 0005](reference-system/adr/0005-independent-of-the-simulator.md).
+- **The lab is an independent product** (2026-12-23). It does not depend on the separate simulator for data, numbers, scenarios, documents or tooling. The golden fixtures and eight scenario drafts were copied from it once and are owned here. The simulator is optional background reading and is left as it is. See [ADR 0005](reference-system/adr/0005-independent-of-the-simulator.md).
 - **Learners see results through test names and a read-only state panel** (2026-12-23), not through a full frontend. The panel shows state, never a verdict, and at the start of a lesson only what already exists. See [05-learner-experience.md](05-learner-experience.md).
 
 ## Open questions
@@ -43,7 +43,7 @@ Do not start milestone 3 or 4 before milestone 2 has told you the format works.
 - **How automated assessment handles different valid solutions** beyond testing behaviour at the API and database level.
 - **How learners get fixes mid-lesson,** and whether old saves are migrated.
 - **Pricing, and whether the first customer is an individual developer or an enterprise training buyer.**
-- **Name.** "ETRM Workshop" is a working name. Trademark and domain availability are unchecked.
+- **Name.** "ETRM Engineering Lab" is a working name. Trademark and domain availability are unchecked.
 
 ## Risks
 

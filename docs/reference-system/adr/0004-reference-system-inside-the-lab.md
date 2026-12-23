@@ -1,18 +1,18 @@
-# 4. The reference system lives inside the workshop repository
+# 4. The reference system lives inside the lab repository
 
 **Status:** accepted, 2026-12-22. The last sentence of the decision, about the simulator staying the source of the fixtures, is superseded by [ADR 0005](0005-independent-of-the-simulator.md).
 
 ## Context
 
 The C# reference system began as a skeleton in a separate repository, `energytrade` (one commit, no domain code, never
-pushed). ETRM Workshop is now the priority, and its lessons are cut from this reference system. Two repositories would
+pushed). ETRM Engineering Lab is now the priority, and its lessons are cut from this reference system. Two repositories would
 mean keeping code, fixtures and lessons in step across a boundary, before the pilot has shown that the lesson format
 works.
 
 ## Decision
 
-Build the reference system inside `etrm-workshop`. The skeleton, the golden fixtures, the CI workflow and the decision
-records moved here. `etrm-workshop` has no dependency on `energytrade` or on the simulator at build or run time. The
+Build the reference system inside `etrm-engineering-lab`. The skeleton, the golden fixtures, the CI workflow and the decision
+records moved here. `etrm-engineering-lab` has no dependency on `energytrade` or on the simulator at build or run time. The
 simulator remains the source of the golden fixtures, which are exported into this repo and committed.
 
 ## Consequences
