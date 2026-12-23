@@ -29,6 +29,7 @@ CI (`.github/workflows/ci.yml`) restores, builds in Release and tests. It is gre
 | Fixture tests | `tests/EngineeringLab.Domain.Tests/` (`Golden.cs` reads and maps the fixtures; `SettlementGoldenTests.cs` runs every case) |
 | Golden fixtures, owned here | `fixtures/golden/` (see its README) |
 | Product, curriculum, environment design | `docs/01-product.md`, `02-curriculum.md`, `03-environment.md` |
+| A guided tour of the code and tests, with exercises | `docs/06-tutorial-whats-in-the-lab.md` |
 | What a learner sees, and a clickable mockup | `docs/05-learner-experience.md`, `docs/mockups/lesson-08-experience.html` |
 | Architecture and decision records | `docs/reference-system/` (ADRs 0001 to 0005) |
 

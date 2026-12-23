@@ -26,5 +26,7 @@ exists, its tests are the check on these files.
 - Timestamps are ISO 8601. The real-day hours use the IESO hour-ending clock at a fixed UTC-5.
 
 **Not covered yet.**
+- A half-way rounding value. Changing the rounding mode from half away from zero to half to even changes no result, so the rule is untested.
+- A trade whose limit equals the clearing price, inside a settlement case. Only the clearing table covers that boundary.
 - A price correction (pilot 1). No fixture exercises it. The only restatement here is a meter revision.
 - Risk limits and concurrent trades (pilot 3). The reference system has no limits yet.

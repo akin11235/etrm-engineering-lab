@@ -4,7 +4,7 @@ Status of the whole project lives here. Add a line when you decide something som
 
 ## Where things stand
 
-Concept, plus a skeleton of the C# reference system (moved here from `energytrade`). It is on GitHub (private) and CI passes, since 2026-12-23. Projects and namespaces are `EngineeringLab.*`. A mockup of the lesson experience is in `mockups/`. The hourly settlement engine is ported (`Domain/Settlement`) and reproduces all 83 settlement cases, the restatement delta and the day-ahead clearing table from the golden fixtures. There are no lessons. The next step in the slice pilot 1 needs is versioned prices, run inputs, the ledger and restatement, and the missing price-correction fixture.
+Concept, plus a skeleton of the C# reference system (moved here from `energytrade`). It is on GitHub (private) and CI passes, since 2026-12-23. Projects and namespaces are `EngineeringLab.*`. A mockup of the lesson experience is in `mockups/`. The hourly settlement engine is ported (`Domain/Settlement`) and reproduces all 83 settlement cases, the restatement delta and the day-ahead clearing table from the golden fixtures. There are no lessons. The next step is the audit spine pilot 1 needs: versioned prices, stored run inputs and run ids, a price-correction fixture, then the ledger and restatement. Sign-in follows. A guided tour of what exists is in `06-tutorial-whats-in-the-lab.md`.
 
 ## Milestones
 
