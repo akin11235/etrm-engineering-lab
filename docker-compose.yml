@@ -3,18 +3,18 @@ services:
   postgres:
     image: postgres:17
     environment:
-      POSTGRES_USER: energytrade
-      POSTGRES_PASSWORD: energytrade
-      POSTGRES_DB: energytrade
+      POSTGRES_USER: engineeringlab
+      POSTGRES_PASSWORD: engineeringlab
+      POSTGRES_DB: engineeringlab
     ports:
       - "5432:5432"
     volumes:
-      - energytrade-pgdata:/var/lib/postgresql/data
+      - engineeringlab-pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U energytrade -d energytrade"]
+      test: ["CMD-SHELL", "pg_isready -U engineeringlab -d engineeringlab"]
       interval: 5s
       timeout: 3s
       retries: 10
 
 volumes:
-  energytrade-pgdata:
+  engineeringlab-pgdata:

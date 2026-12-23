@@ -181,7 +181,7 @@ Each case has an `input` and either an `expected` statement or an `expected_erro
 ## 7. Continuous integration and the database
 
 - **CI** (`.github/workflows/ci.yml`) runs on pushes to `main` and on pull requests: restore, Release build, test. It is green on GitHub.
-- **`docker-compose.yml`** starts PostgreSQL 17 for local work. Nothing connects to it yet. **Leftover:** the user, password, database and volume are still named `energytrade`, from before the rename. They are harmless, but they should be renamed before any code uses them.
+- **`docker-compose.yml`** starts PostgreSQL 17 for local work. Nothing connects to it yet. The user, password, database and volume are all named `engineeringlab`. They were renamed from `energytrade` on 2026-12-23, so a Docker volume made earlier under the old name is no longer used.
 
 ## 8. Exercises, with what actually happened
 
