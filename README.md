@@ -2,7 +2,7 @@
 
 Practical engineering training for developers building Energy Trading and Risk Management (ETRM) systems.
 
-**Status: concept plus a skeleton.** The product thinking is in `docs/`. The code is a C# reference system skeleton: four empty layers, one health route and the golden fixtures from the simulator. No domain logic is ported yet and there are no lessons.
+**Status: concept plus a skeleton.** The product thinking is in `docs/`. The code is a C# reference system skeleton: four empty layers, one health route and the golden fixtures. No domain logic is ported yet and there are no lessons.
 
 **Understand the business. Engineer the solution. Prove it works.**
 
@@ -18,6 +18,7 @@ Each lesson starts from a realistic business event (a market price is corrected 
 | [docs/02-curriculum.md](docs/02-curriculum.md) | The lessons by level, the core set, and the three pilot lessons |
 | [docs/03-environment.md](docs/03-environment.md) | How a lesson environment is built, started, saved, reset and verified |
 | [docs/04-decisions-and-risks.md](docs/04-decisions-and-risks.md) | Decisions made, open questions, and the risks |
+| [docs/05-learner-experience.md](docs/05-learner-experience.md) | What a learner sees in a lesson: the steps, the commands, the result viewer and its rules |
 | [docs/reference-system/](docs/reference-system/) | Architecture, glossary, simulator relationship and decision records for the C# reference system |
 
 ## How this relates to the other repos
@@ -26,7 +27,7 @@ Each lesson starts from a realistic business event (a market price is corrected 
 |---|---|
 | `etrm-workshop` (this one) | The product: lessons, environment design, verification |
 | `src/`, `tests/` (this repo) | The C# / ASP.NET Core reference system the lessons are built from. No dependency on the other repos |
-| `../etrm-settlement` | The Python and React simulator: market reference, teaching scenarios, and the source of the golden fixtures, which are exported into `fixtures/golden/` |
+| `../etrm-settlement` | A separate Python and React simulator for learning how the market works. Optional background reading. This repo does not depend on it: the fixtures it once produced are copied into `fixtures/golden/` and owned here |
 | `../energytrade` | The earlier skeleton, now superseded and not developed. See [ADR 0004](docs/reference-system/adr/0004-reference-system-inside-the-workshop.md) |
 
 ## Run it

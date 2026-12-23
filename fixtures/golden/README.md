@@ -1,19 +1,18 @@
 # Golden fixtures
 
-Inputs and expected outputs of the simulator's settlement engine. The C# engine must reproduce every case exactly.
+Inputs and expected outputs of the settlement engine. The C# engine must reproduce every case exactly.
 
-**Do not edit these files here.** They are generated in the simulator repo (`etrm-settlement`) by running its real
-engine:
+**These files belong to this repo.** They were first exported in December 2026 from the engine of a separate
+Python simulator, and copied here. This repo no longer depends on that simulator. Their `generated_by` field still names
+the original script, as a record of where they came from.
 
-```bash
-# in etrm-settlement
-PYTHONPATH=src python scripts/export_golden_fixtures.py --copy-to ../etrm-workshop/fixtures/golden
-```
+Change an expected value only with a stated reason, recorded in `docs/04-decisions-and-risks.md`. Once the C# engine
+exists, its tests are the check on these files.
 
 | File | Contents |
 |---|---|
 | `settle_hour_scenarios.json` | The five engine lessons and the slot-pricing cases (11 cases, one an expected error) |
-| `settle_hour_real_days.json` | Every hour (24) of three real IESO days, settled the way the simulator does (72 cases) |
+| `settle_hour_real_days.json` | Every hour (24) of three real IESO days, settled hour by hour with the same rules (72 cases) |
 | `restatement.json` | A meter revision and the restatement delta (+200.00) |
 | `is_scheduled.json` | The day-ahead clearing rule as a table (20 rows) |
 
@@ -25,3 +24,7 @@ PYTHONPATH=src python scripts/export_golden_fixtures.py --copy-to ../etrm-worksh
   day-ahead auction (see `is_scheduled.json`) go into settlement. `expected_scheduled_trade_ids` lists them.
 - Rounding: money is rounded to four decimal places, half up. The engine rounds each charge, then the net.
 - Timestamps are ISO 8601. The real-day hours use the IESO hour-ending clock at a fixed UTC-5.
+
+**Not covered yet.**
+- A price correction (pilot 1). No fixture exercises it. The only restatement here is a meter revision.
+- Risk limits and concurrent trades (pilot 3). The reference system has no limits yet.

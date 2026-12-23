@@ -2,7 +2,7 @@
 
 Five levels and 28 proposed lessons. Lessons 1 to 19 are the **core**. Lessons 20 to 27 extend it into enterprise and advanced engineering. Lesson 28 is out of scope until the core is proven.
 
-"Level" is a curriculum level. It is not the same as the Phases A to E of the roadmap in `../etrm-settlement`, though levels 1 to 3 follow the same order of dependency.
+"Level" is a curriculum level. Levels 1 to 3 follow the order a transaction needs things: trustworthy data first, then settlement, then trading and risk.
 
 ## Level 1: Data integrity and foundations
 
@@ -62,16 +62,35 @@ Concepts: Kafka, partitioning, distributed coordination, eventual consistency, p
 27. **Large-scale market data.** Historical datasets keep growing.
 28. **Market optimization.** *Out of scope for now.* Mathematical optimization of generation, consumption or trading is a different discipline. Revisit only after the core is proven.
 
+## Scenarios behind the lessons
+
+Eight scenarios were first drafted in a separate simulator, each as situation, problem, constraints, response and
+verification. They are copied here as the raw material for lessons, and this repo owns them from now on.
+
+| Scenario | Lesson |
+|---|---|
+| The corrected market price | 3 Corrected market prices (pilot 1) |
+| The file that arrives twice | 2 Duplicate market publications |
+| The 25-hour day | 5 Delivery periods and calendars |
+| The late meter correction | 8 Late meter data (pilot 2), 9 Corrected meter readings |
+| Our statement and the operator's disagree | 13 Settlement reconciliation |
+| The settlement that runs twice | 12 Failed settlement runs (the closest fit; it is really about idempotent re-runs) |
+| The contract changes its price | 15 Contract amendments |
+| Settlement is getting slow | 26 Settlement performance |
+
+Eighteen of the 27 lessons have no scenario yet: 1, 4, 6, 7, 10, 11, 14, 16, 17, 18, 19, 20 to 25 and 27. That includes pilot 3
+(concurrent risk limits). A scenario has to be written, with its expected numbers, before each of those lessons.
+
 ## The three pilot lessons
 
 The format is tested with three substantial lessons before any platform is built. They cover different engineering problems on purpose.
 
 | Pilot | Business scenario | Engineering subjects | Notes |
 |---|---|---|---|
-| 1. Corrected prices and settlement restatement (lesson 3) | The operator corrects a published day-ahead price after a statement was generated | Immutable versioning, calculation lineage, targeted recalculation, determinism, restatement, idempotency, transactions | The simulator already has a verified example: day-ahead price 40 to 42 changes a settlement by +200 |
-| 2. Late meter data and recalculation (lesson 8) | Actual readings arrive after settlement completed | Ingestion, validation, reconciliation, dependency tracking, replay, idempotency, historical recalculation | The simulator has a verified example: a reading of 115 corrected to 112 changes a result by -270 |
+| 1. Corrected prices and settlement restatement (lesson 3) | The operator corrects a published day-ahead price after a statement was generated | Immutable versioning, calculation lineage, targeted recalculation, determinism, restatement, idempotency, transactions | No fixture exercises a price correction yet. By hand, not run: 100 MWh whose day-ahead price moves from 40 to 42 changes the day-ahead charge by 200. Run it and add it as a fixture before lesson text uses it |
+| 2. Late meter data and recalculation (lesson 8) | Actual readings arrive after settlement completed | Ingestion, validation, reconciliation, dependency tracking, replay, idempotency, historical recalculation | `restatement.json` is a checked case: a reading of 100 MWh corrected to 104 changes net settlement from 4,000 to 4,200, a delta of +200 |
 | 3. Concurrent trades and risk limits (lesson 18) | Two traders use the same remaining risk capacity | Isolation levels, concurrent updates, locking, consistency, race conditions | New: no scenario exists yet and the reference system has no risk limits. Needs a limits table first, and a deterministic way to test concurrency. Do not run it first |
 
-Expected answers for pilots 1 and 2 should come from the simulator's golden fixtures, not from numbers typed into lesson text. The example figures above come from the simulator's heatwave scenario (day-ahead 40, real-time 90, bid 100 MWh, swap 15 MWh at 45, metered 115, net result 4,675).
+Expected answers come from the golden fixtures in this repo, not from numbers typed into lesson text. Pilot 2's comes from `restatement.json`. Pilot 1 needs a new fixture for a price correction.
 
 Market claims in lessons 3, 5 and 8 are **unchecked**: how the operator actually republishes prices, how 23 and 25 hour days are treated, and when late meter data is accepted. Verify against the operator's own rules before writing lesson text.

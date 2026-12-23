@@ -8,7 +8,7 @@ Concept, plus a skeleton of the C# reference system (moved here from `energytrad
 
 ## Milestones
 
-1. **Foundation.** The shared business model, PostgreSQL, the C# application, sample market and settlement data, the first reference workflows. This is the same work as Phases A to B of the simulator roadmap.
+1. **Foundation.** The shared business model, PostgreSQL, the C# application, sample market and settlement data, the first reference workflows.
 2. **Prove the format.** One pilot lesson by hand, then the three pilots, a standard lesson structure, automated verification, reproducible starting environments, and a check that lessons work independently. Give a pilot to two or three developers and watch where they get stuck.
 3. **Make it sustainable.** Manifests, generated baselines, the red-green CI check, release tags.
 4. **Platform and expansion.** Catalogue, provisioning, progress tracking, the remaining core lessons, then the extension lessons.
@@ -25,13 +25,18 @@ Do not start milestone 3 or 4 before milestone 2 has told you the format works.
 - **Git is the source of truth for lesson content.** Environments are built from it, never hand-edited.
 - **Build with a Dev Container, not a custom hosted editor.** A Dev Container supplies the environment and git supplies the code. They are not alternatives.
 - **Core is lessons 1 to 19.** Market optimization (28) is out of scope for now.
-- **Vocabulary:** Level (curriculum), Milestone (product plan), Understand / Engineer / Prove (lesson steps). Avoid Stage and Phase, which the simulator roadmap uses.
+- **Vocabulary:** Level (curriculum), Milestone (product plan), Understand / Engineer / Prove (lesson steps). Each term means one thing.
 
 - **The reference system lives in this repository** (2026-12-22), with no dependency on `energytrade` or the simulator at build or run time. `energytrade` is superseded. The workshop is the priority, and the reference system is built in slices lessons need. See [ADR 0004](reference-system/adr/0004-reference-system-inside-the-workshop.md).
 - **Namespaces and project names stay `EnergyTrade.*` for now.** A rename to match the product is cheap today and costly later. Decide before the first lesson ships.
 - **A browser-only experience is the target; a local Dev Container is the pilot** (2026-12-23). Adoption is best when a learner clicks a link and starts, with nothing to install. A hosted workspace costs compute per learner, needs isolation and account handling, and has unchecked billing and terms, so it is built only after the pilot shows the lessons work. The same Dev Container file serves both, so every learner-facing choice is made hosted-ready: nothing depends on the learner's machine, verification runs outside the workspace, and each lesson's start state can be exported as a history-free repo. Order: local pilot, then a hosted trial for testers without Docker (which also measures cost per hour), then a website and launch flow only if both work. One cheap check comes early: whether a workspace can be created from a script and opened from a link.
 
+- **The workshop is an independent product** (2026-12-23). It does not depend on the separate simulator for data, numbers, scenarios, documents or tooling. The golden fixtures and eight scenario drafts were copied from it once and are owned here. The simulator is optional background reading and is left as it is. See [ADR 0005](reference-system/adr/0005-independent-of-the-simulator.md).
+- **Learners see results through test names and a read-only state panel** (2026-12-23), not through a full frontend. The panel shows state, never a verdict, and at the start of a lesson only what already exists. See [05-learner-experience.md](05-learner-experience.md).
+
 ## Open questions
+
+- **Form of the result viewer.** A generated static page first, or a small React app? Decide after the first pilot lesson shows what learners need to see.
 
 - **Final schema and domain boundaries.**
 - **Local or hosted editing?** Learners editing locally in a Dev Container is the pilot default.
@@ -50,7 +55,7 @@ Do not start milestone 3 or 4 before milestone 2 has told you the format works.
 | Spoilers | A full clone contains the solution | Export the start state as a repo with no history |
 | Tests can be weakened | Tests inside the learner's tree are editable | Run verification from outside, or from a checked copy |
 | Scope | Levels 4 and 5 are separate disciplines | Core 19 first; optimization deferred |
-| Three stacks for one person | C#, Python, Next.js | Defer the web platform until the pilot works |
+| More than one stack for one person | C#, a small result viewer, later Next.js | Keep the viewer small and defer the platform until the pilot works |
 | Unchecked market claims | Lessons could teach wrong rules | Verify against the operator's published rules before writing lesson text |
 | Data terms | Redistributing operator data in a product | Check the operator's data licence before distributing any |
 | Hosting cost and isolation | Dev Containers are not a security boundary | Defer hosting; isolate per learner when it comes |

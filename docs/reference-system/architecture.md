@@ -25,7 +25,7 @@ Api  →  Infrastructure  →  Application
 
 Inside each layer, code is grouped by module. They become separate projects only when the boundaries are proven.
 
-| Module | Stages it carries | Responsibility |
+| Module | Lifecycle steps | Responsibility |
 |---|---|---|
 | `Commercial` | 1 Contract, 2 Trade capture | Participants, counterparties, contracts, trades and their history |
 | `MarketData` | 3 | Prices from the operator: ingestion, validation, versions, provenance |
@@ -33,7 +33,7 @@ Inside each layer, code is grouped by module. They become separate projects only
 | `Settlement` | 8, 9, 10, 11 | Meter data, settlement runs, restatements, reconciliation, the ledger |
 | `Scheduling` | 7 | Offers, bids, clearing, schedules |
 
-The numbers are the roadmap's lifecycle stages.
+The numbers are steps in a transaction's life: 1 Contract, 2 Trade capture, 3 Market data, 4 Position, 5 Valuation, 6 Risk, 7 Scheduling, 8 Metering, 9 Settlement, 10 Reconciliation, 11 Auditability and versioning.
 
 ## Principles
 
@@ -44,19 +44,18 @@ The numbers are the roadmap's lifecycle stages.
 - **Settlement is idempotent.** Running it twice with the same inputs gives the same record, not a second one.
 - **Ingestion is separate from calculation.** Market data arrives through an adapter and is stored with its source and
   version. The domain never reads a file or a URL.
-- **UTC for timestamps,** with the market's delivery-hour meaning kept explicitly (the simulator's fixed UTC-5 is a known shortcut, not a rule).
+- **UTC for timestamps,** with the market's delivery-hour meaning kept explicitly (the real-day fixtures use a fixed UTC-5, a known shortcut, not a rule).
 
 ## Verification
 
-- **Golden fixtures** from the simulator pin the settlement engine to the reference results.
+- **Golden fixtures** in `fixtures/golden/` pin the settlement engine to the reference results.
 - **Unit tests** for domain rules; **integration tests** through the HTTP pipeline (`WebApplicationFactory`) and, later,
   against a real PostgreSQL.
 - Warnings are errors, so analyzer findings fail the build.
 
 ## Not decided yet
 
-- How to share the roadmap tracker with the simulator (see `roadmap.md`).
-- Whether and when a frontend lives in this repo.
+- The form of the read-only result viewer (a generated page or a small React app). A full web platform is deferred. See `docs/05-learner-experience.md`.
 - The authentication approach.
 - When messaging is introduced: SQS/SNS and EventBridge first, Kafka only if an event-streaming need is clear
   (`adr/0003-defer-kafka.md`).

@@ -1,35 +1,27 @@
-# The simulator
+# The separate simulator
 
 `etrm-settlement` (a sibling repository) is a single-participant teaching simulator of the IESO two-settlement market:
-Python and FastAPI on the backend, React and TypeScript on the frontend, real IESO prices for November 2026. It is kept
-as a learning tool, and it is the **reference implementation** for settlement.
+Python and FastAPI on the backend, React and TypeScript on the frontend. It teaches how the market works. This
+repository is independent of it (see [ADR 0005](adr/0005-independent-of-the-simulator.md)).
 
-## How the two projects relate
+## What this repo took from it, once
 
-| | Simulator | EnergyTrade (this repo) |
+| Taken | Where it lives now |
+|---|---|
+| Four golden fixture files (settlement cases, real days, a restatement, the day-ahead scheduling rule) | `fixtures/golden/`, owned here |
+| Eight scenario drafts | `docs/02-curriculum.md`, owned here |
+| The sign convention (positive means the account owes) | `docs/reference-system/glossary.md` |
+
+Nothing at build or run time reads from the simulator. If the simulator changes, nothing here changes with it.
+
+## How the two differ
+
+| | Simulator | This repo |
 |---|---|---|
-| Purpose | Make each ETRM stage concrete and learn it | The main application |
-| Roadmap track | Learn | Build and Prove |
+| Purpose | Learn how the market works | Learn to engineer ETRM systems |
 | Stack | Python, FastAPI, React | C#, ASP.NET Core, PostgreSQL |
-| Scope | One participant; no authentication; JSON snapshots | Multi-participant; real tables; AWS |
+| Scope | One participant; no authentication; JSON snapshots | Multi-participant; real tables; AWS later |
 
-A rule of thumb: if the learning comes from seeing a concept work, it is built in the simulator. If it comes from
-building it reliably (persistence, messaging, authentication, scale), it is built here.
-
-## The golden fixtures
-
-The simulator's settlement engine is pure and tested. Its inputs and outputs are exported to `fixtures/golden/`, and
-this project's engine must reproduce them exactly. Regenerate them from the simulator:
-
-```bash
-# in etrm-settlement
-PYTHONPATH=src python scripts/export_golden_fixtures.py --copy-to ../etrm-workshop/fixtures/golden
-```
-
-If the simulator's engine changes, regenerate, then update this project's engine and tests to match. The simulator's
-test suite fails if its fixtures are out of date.
-
-## What is not carried over
-
-The simulator's shortcuts stay there: the browser-side auction, the JSON snapshot per session, the shared
-`default` session, and the fixed UTC-5 clock for real days. See the simulator's `docs/architecture.md`.
+The simulator's shortcuts are not carried over: the browser-side auction, the JSON snapshot per session, the shared
+`default` session and the fixed UTC-5 clock for real days. Its market descriptions were never checked against the
+operator's rules, so treat them as unchecked.

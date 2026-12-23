@@ -50,14 +50,24 @@ The cost of the simple version grows with every lesson: about 56 frozen states a
 - **Forward-only migrations**, replayed from empty for every level, so a schema change at level 6 cannot silently break level 20.
 - **Everything pinned:** images, package versions, fixed clock, seeded data. A lesson built next year starts the same as today.
 - **One place for versions:** the Dev Container pins SDK and database versions. The manifest refers to it and holds only lesson-specific facts.
-- **Lessons are data,** validated like the roadmap data in the simulator repo, so the catalogue, the docs and any later platform read the same files.
+- **Lessons are data,** validated by tests like any other data in this repo, so the catalogue, the docs and any later platform read the same files.
 
 ## Packaging and spoilers
 
 - Give the learner an **exported starting repo with no history** (an archive of the start state), not a clone of the author repo. A clone carries the solution one checkout away.
 - Run the **verification tests from outside the learner's workspace**, or from a copy checked against the original. Tests inside the learner's tree can be weakened to pass.
-- Tests check **behaviour through the API and database**, not class names or code shape, so different valid solutions pass. The simulator's golden fixtures already work this way.
+- Tests check **behaviour through the API and database**, not class names or code shape, so different valid solutions pass. The golden fixtures work this way.
 - **Concurrency tests** (pilot 3, lesson 25) need a deterministic harness, or they are flaky.
+
+## Seeing results
+
+A learner must be able to see what the system holds, not only whether a test passed.
+
+- **Test names state the business outcome.** "The restatement delta equals the difference in net settlement between the two runs", not "Test3".
+- **A read-only state panel** shows the statements, versions and timeline for the lesson's data. It reads the API and database. It never says whether the lesson is passed, and at the start of a lesson it shows only what exists, not the expected result.
+- **Pass or fail stays with the tests,** which run outside the learner's workspace.
+
+The first version can be a generated static page. A small React app is only worth it if learners need to interact. See [05-learner-experience.md](05-learner-experience.md).
 
 ## Hosting, later
 

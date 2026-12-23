@@ -1,6 +1,6 @@
 # 4. The reference system lives inside the workshop repository
 
-**Status:** accepted, 2026-12-22
+**Status:** accepted, 2026-12-22. The last sentence of the decision, about the simulator staying the source of the fixtures, is superseded by [ADR 0005](0005-independent-of-the-simulator.md).
 
 ## Context
 

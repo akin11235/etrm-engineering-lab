@@ -34,7 +34,7 @@ ETRM Workshop connects each of these business events to the engineering problem 
 2. **One shared business model.** Participants, assets, markets, prices, trades, contracts, schedules, meter readings and settlements are reused across lessons, so lessons connect.
 3. **Independent lessons.** Any lesson can be started without finishing the earlier ones. Each starts from a known database state, an existing codebase, requirements, constraints and verification tests. This is a non-negotiable requirement: every lesson is reproducible from a clean checkout, with no dependence on the learner's earlier work or machine state.
 4. **Progressive system.** Lessons still add up to one increasingly capable reference system. The learner is not building disconnected apps.
-5. **Engineering over interface.** The focus is business logic, data modelling, databases, backend, processing workflows, architecture, reliability, integration, testing and financial integrity. Frontend work is a supporting concern.
+5. **Engineering over interface.** The focus is business logic, data modelling, databases, backend, processing workflows, architecture, reliability, integration, testing and financial integrity. Frontend work is a supporting concern, but a learner must be able to see what the system holds. A small read-only result viewer is planned for that (see [05-learner-experience.md](05-learner-experience.md)). It shows state and never judges; the tests do.
 6. **Verification-driven.** A finished implementation is not enough. The learner must show that it meets the business requirements and the technical constraints, including failure and edge cases.
 
 ## Lesson format
@@ -53,7 +53,7 @@ The learner experience has three stages: **Understand** (situation, problem, con
 
 Lessons favour investigating an existing system over blank-page exercises.
 
-This format matches the engineering scenarios already drafted in the simulator repo's roadmap data (situation, problem, constraints, response, verification), which are a starting point for lesson content.
+Scenarios are written in the same shape: situation, problem, constraints, response, verification. Eight were first drafted in a separate simulator and are copied into the curriculum as starting points. How a lesson looks to the learner is in [05-learner-experience.md](05-learner-experience.md).
 
 ## Audience
 
@@ -105,8 +105,8 @@ Design principles: immutable historical versions, exact references to calculatio
 | API description | OpenAPI |
 | Environment | Docker, Dev Containers, GitHub Actions |
 | Later | A training web platform (Next.js), AWS, S3, Kafka |
-| Market reference | The Python simulator |
+| Market reference | The workshop's own sample market data (see `fixtures/golden/`). The separate simulator is optional background |
 
 Modules: Reference Data, Market Data, Trading, Operations, Risk, Settlement, Finance, with clear domain, application and infrastructure boundaries. No microservices or Kubernetes at the start. Messaging and distributed processing arrive only when a lesson needs them.
 
-Three stacks (C#, Python, Next.js) is a lot for one person. The web platform is deferred until the pilot works.
+A C# core, a small result viewer and later a web platform (Next.js) is a lot for one person. Keep the viewer small. The platform is deferred until the pilot works.

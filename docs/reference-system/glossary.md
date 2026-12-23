@@ -25,5 +25,5 @@ been checked against IESO's current market rules.
 | **Reconciliation** | Comparing our statement with the market operator's and resolving the differences. |
 | **Hour-ending** | IESO numbers hours by when they end: hour 18 is 17:00 to 18:00. |
 
-Sign convention (from the simulator): a positive amount is what the account **owes**; a negative amount is what it is **owed**.
+Sign convention (as in the fixtures): a positive amount is what the account **owes**; a negative amount is what it is **owed**.
 Positive volume is a buy (load); negative volume is a sell (generator).
