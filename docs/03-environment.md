@@ -98,7 +98,7 @@ This stage needs accounts, billing, a provisioning service, idle shutdown and pe
 
 ## Illustrative layout
 
-Not a commitment. The reference system might live in this repo or stay in `../energytrade` (undecided).
+Not a commitment. The reference system lives in this repo (see ADR 0004); the lessons folder is not created yet.
 
 ```
 .devcontainer/        devcontainer.json, docker-compose.yml

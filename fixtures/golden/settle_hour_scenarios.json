@@ -1,0 +1,1618 @@
+{
+  "generated_by": "scripts/export_golden_fixtures.py",
+  "engine": "domain.settlement_engine",
+  "cases": [
+    {
+      "id": "scenario_1_industrial_load_heatwave",
+      "description": "100 MWh day-ahead at $40, a heatwave pushes use to 115 MWh and real time to $90, with a 15 MWh swap struck at $45. Net $4,675.",
+      "input": {
+        "account_id": "ACCT-TOR",
+        "node_id": "TORONTO-ZONE",
+        "delivery_hour": "2026-07-15T14:00:00+00:00",
+        "run_version": 1,
+        "apply_scheduling": false,
+        "trades": [
+          {
+            "trade_id": "T1",
+            "account_id": "ACCT-TOR",
+            "node_id": "TORONTO-ZONE",
+            "instrument": "DA_PHYSICAL",
+            "side": "BUY",
+            "delivery_hour": "2026-07-15T14:00:00Z",
+            "volume_mwh": "100",
+            "contract_price": "40"
+          },
+          {
+            "trade_id": "T2",
+            "account_id": "ACCT-TOR",
+            "node_id": "TORONTO-ZONE",
+            "instrument": "FIN_SWAP",
+            "side": "BUY",
+            "delivery_hour": "2026-07-15T14:00:00Z",
+            "volume_mwh": "15",
+            "contract_price": "45"
+          }
+        ],
+        "da_price": {
+          "node_id": "TORONTO-ZONE",
+          "market_type": "DA",
+          "interval_start": "2026-07-15T14:00:00Z",
+          "energy_comp": "35",
+          "congestion_comp": "3",
+          "loss_comp": "2"
+        },
+        "rt_price": {
+          "node_id": "TORONTO-ZONE",
+          "market_type": "RT",
+          "interval_start": "2026-07-15T14:00:00Z",
+          "energy_comp": "70",
+          "congestion_comp": "15",
+          "loss_comp": "5"
+        },
+        "rt_interval_prices": null,
+        "meter_intervals": [
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:00:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "9.583333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:05:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "9.583333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:10:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "9.583333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:15:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "9.583333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:20:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "9.583333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:25:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "9.583333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:30:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "9.583333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:35:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "9.583333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:40:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "9.583333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:45:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "9.583333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:50:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "9.583333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:55:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "9.583333333333333333333333333",
+            "quality_status": "VALID"
+          }
+        ]
+      },
+      "expected": {
+        "idempotency_key": "ACCT-TOR:TORONTO-ZONE:2026-07-15T14:00:00+00:00:v1",
+        "run_version": 1,
+        "da_scheduled_mwh": "100.0000",
+        "rt_actual_mwh": "115.0000",
+        "imbalance_mwh": "15.0000",
+        "da_lmp": "40.0000",
+        "rt_lmp": "90.0000",
+        "da_charge_cad": "4000.0000",
+        "imbalance_charge_cad": "1350.0000",
+        "fin_swap_pnl_cad": "675.0000",
+        "net_settlement_cad": "4675.0000",
+        "rt_interval_prices": null
+      }
+    },
+    {
+      "id": "scenario_2_wind_generator_shortfall",
+      "description": "A generator sells 50 MWh day-ahead but injects only 30 MWh, and buys back the shortfall at a real-time spike. Net -$100.",
+      "input": {
+        "account_id": "WIND-WEST",
+        "node_id": "WEST-ZONE",
+        "delivery_hour": "2026-07-15T14:00:00+00:00",
+        "run_version": 1,
+        "apply_scheduling": false,
+        "trades": [
+          {
+            "trade_id": "T3",
+            "account_id": "WIND-WEST",
+            "node_id": "WEST-ZONE",
+            "instrument": "DA_PHYSICAL",
+            "side": "SELL",
+            "delivery_hour": "2026-07-15T14:00:00Z",
+            "volume_mwh": "50",
+            "contract_price": "50"
+          }
+        ],
+        "da_price": {
+          "node_id": "WEST-ZONE",
+          "market_type": "DA",
+          "interval_start": "2026-07-15T14:00:00Z",
+          "energy_comp": "48",
+          "congestion_comp": "1",
+          "loss_comp": "1"
+        },
+        "rt_price": {
+          "node_id": "WEST-ZONE",
+          "market_type": "RT",
+          "interval_start": "2026-07-15T14:00:00Z",
+          "energy_comp": "110",
+          "congestion_comp": "8",
+          "loss_comp": "2"
+        },
+        "rt_interval_prices": null,
+        "meter_intervals": [
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:00:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "-2.5",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:05:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "-2.5",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:10:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "-2.5",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:15:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "-2.5",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:20:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "-2.5",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:25:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "-2.5",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:30:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "-2.5",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:35:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "-2.5",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:40:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "-2.5",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:45:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "-2.5",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:50:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "-2.5",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:55:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "-2.5",
+            "quality_status": "VALID"
+          }
+        ]
+      },
+      "expected": {
+        "idempotency_key": "WIND-WEST:WEST-ZONE:2026-07-15T14:00:00+00:00:v1",
+        "run_version": 1,
+        "da_scheduled_mwh": "-50.0000",
+        "rt_actual_mwh": "-30.0000",
+        "imbalance_mwh": "20.0000",
+        "da_lmp": "50.0000",
+        "rt_lmp": "120.0000",
+        "da_charge_cad": "-2500.0000",
+        "imbalance_charge_cad": "2400.0000",
+        "fin_swap_pnl_cad": "0.0000",
+        "net_settlement_cad": "-100.0000",
+        "rt_interval_prices": null
+      }
+    },
+    {
+      "id": "scenario_3_negative_real_time_price",
+      "description": "20 MWh day-ahead, 32 MWh used, and a negative real-time price pays the extra 12 MWh. Net $20.",
+      "input": {
+        "account_id": "BATT-1",
+        "node_id": "BRUCE-NODE",
+        "delivery_hour": "2026-07-15T14:00:00+00:00",
+        "run_version": 1,
+        "apply_scheduling": false,
+        "trades": [
+          {
+            "trade_id": "T4",
+            "account_id": "BATT-1",
+            "node_id": "BRUCE-NODE",
+            "instrument": "DA_PHYSICAL",
+            "side": "BUY",
+            "delivery_hour": "2026-07-15T14:00:00Z",
+            "volume_mwh": "20",
+            "contract_price": "10"
+          }
+        ],
+        "da_price": {
+          "node_id": "BRUCE-NODE",
+          "market_type": "DA",
+          "interval_start": "2026-07-15T14:00:00Z",
+          "energy_comp": "10",
+          "congestion_comp": "0",
+          "loss_comp": "0"
+        },
+        "rt_price": {
+          "node_id": "BRUCE-NODE",
+          "market_type": "RT",
+          "interval_start": "2026-07-15T14:00:00Z",
+          "energy_comp": "5",
+          "congestion_comp": "-20",
+          "loss_comp": "0"
+        },
+        "rt_interval_prices": null,
+        "meter_intervals": [
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:00:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "2.666666666666666666666666667",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:05:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "2.666666666666666666666666667",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:10:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "2.666666666666666666666666667",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:15:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "2.666666666666666666666666667",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:20:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "2.666666666666666666666666667",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:25:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "2.666666666666666666666666667",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:30:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "2.666666666666666666666666667",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:35:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "2.666666666666666666666666667",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:40:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "2.666666666666666666666666667",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:45:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "2.666666666666666666666666667",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:50:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "2.666666666666666666666666667",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:55:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "2.666666666666666666666666667",
+            "quality_status": "VALID"
+          }
+        ]
+      },
+      "expected": {
+        "idempotency_key": "BATT-1:BRUCE-NODE:2026-07-15T14:00:00+00:00:v1",
+        "run_version": 1,
+        "da_scheduled_mwh": "20.0000",
+        "rt_actual_mwh": "32.0000",
+        "imbalance_mwh": "12.0000",
+        "da_lmp": "10.0000",
+        "rt_lmp": "-15.0000",
+        "da_charge_cad": "200.0000",
+        "imbalance_charge_cad": "-180.0000",
+        "fin_swap_pnl_cad": "0.0000",
+        "net_settlement_cad": "20.0000",
+        "rt_interval_prices": null
+      }
+    },
+    {
+      "id": "scenario_4_meter_revision_v1",
+      "description": "Original run: 100 MWh metered against a 100 MWh schedule.",
+      "input": {
+        "account_id": "ACCT-TOR",
+        "node_id": "TORONTO-ZONE",
+        "delivery_hour": "2026-07-15T14:00:00+00:00",
+        "run_version": 1,
+        "apply_scheduling": false,
+        "trades": [
+          {
+            "trade_id": "T5",
+            "account_id": "ACCT-TOR",
+            "node_id": "TORONTO-ZONE",
+            "instrument": "DA_PHYSICAL",
+            "side": "BUY",
+            "delivery_hour": "2026-07-15T14:00:00Z",
+            "volume_mwh": "100",
+            "contract_price": "40"
+          }
+        ],
+        "da_price": {
+          "node_id": "TORONTO-ZONE",
+          "market_type": "DA",
+          "interval_start": "2026-07-15T14:00:00Z",
+          "energy_comp": "40",
+          "congestion_comp": "0",
+          "loss_comp": "0"
+        },
+        "rt_price": {
+          "node_id": "TORONTO-ZONE",
+          "market_type": "RT",
+          "interval_start": "2026-07-15T14:00:00Z",
+          "energy_comp": "50",
+          "congestion_comp": "0",
+          "loss_comp": "0"
+        },
+        "rt_interval_prices": null,
+        "meter_intervals": [
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:00:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "8.333333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:05:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "8.333333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:10:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "8.333333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:15:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "8.333333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:20:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "8.333333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:25:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "8.333333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:30:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "8.333333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:35:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "8.333333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:40:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "8.333333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:45:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "8.333333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:50:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "8.333333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:55:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "8.333333333333333333333333333",
+            "quality_status": "VALID"
+          }
+        ]
+      },
+      "expected": {
+        "idempotency_key": "ACCT-TOR:TORONTO-ZONE:2026-07-15T14:00:00+00:00:v1",
+        "run_version": 1,
+        "da_scheduled_mwh": "100.0000",
+        "rt_actual_mwh": "100.0000",
+        "imbalance_mwh": "0.0000",
+        "da_lmp": "40.0000",
+        "rt_lmp": "50.0000",
+        "da_charge_cad": "4000.0000",
+        "imbalance_charge_cad": "0.0000",
+        "fin_swap_pnl_cad": "0.0000",
+        "net_settlement_cad": "4000.0000",
+        "rt_interval_prices": null
+      }
+    },
+    {
+      "id": "scenario_4_meter_revision_v2",
+      "description": "Revised run: the meter now says 104 MWh. See restatement.json for the delta.",
+      "input": {
+        "account_id": "ACCT-TOR",
+        "node_id": "TORONTO-ZONE",
+        "delivery_hour": "2026-07-15T14:00:00+00:00",
+        "run_version": 2,
+        "apply_scheduling": false,
+        "trades": [
+          {
+            "trade_id": "T5",
+            "account_id": "ACCT-TOR",
+            "node_id": "TORONTO-ZONE",
+            "instrument": "DA_PHYSICAL",
+            "side": "BUY",
+            "delivery_hour": "2026-07-15T14:00:00Z",
+            "volume_mwh": "100",
+            "contract_price": "40"
+          }
+        ],
+        "da_price": {
+          "node_id": "TORONTO-ZONE",
+          "market_type": "DA",
+          "interval_start": "2026-07-15T14:00:00Z",
+          "energy_comp": "40",
+          "congestion_comp": "0",
+          "loss_comp": "0"
+        },
+        "rt_price": {
+          "node_id": "TORONTO-ZONE",
+          "market_type": "RT",
+          "interval_start": "2026-07-15T14:00:00Z",
+          "energy_comp": "50",
+          "congestion_comp": "0",
+          "loss_comp": "0"
+        },
+        "rt_interval_prices": null,
+        "meter_intervals": [
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:00:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "8.666666666666666666666666667",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:05:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "8.666666666666666666666666667",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:10:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "8.666666666666666666666666667",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:15:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "8.666666666666666666666666667",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:20:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "8.666666666666666666666666667",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:25:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "8.666666666666666666666666667",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:30:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "8.666666666666666666666666667",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:35:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "8.666666666666666666666666667",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:40:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "8.666666666666666666666666667",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:45:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "8.666666666666666666666666667",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:50:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "8.666666666666666666666666667",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:55:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "8.666666666666666666666666667",
+            "quality_status": "VALID"
+          }
+        ]
+      },
+      "expected": {
+        "idempotency_key": "ACCT-TOR:TORONTO-ZONE:2026-07-15T14:00:00+00:00:v2",
+        "run_version": 2,
+        "da_scheduled_mwh": "100.0000",
+        "rt_actual_mwh": "104.0000",
+        "imbalance_mwh": "4.0000",
+        "da_lmp": "40.0000",
+        "rt_lmp": "50.0000",
+        "da_charge_cad": "4000.0000",
+        "imbalance_charge_cad": "200.0000",
+        "fin_swap_pnl_cad": "0.0000",
+        "net_settlement_cad": "4200.0000",
+        "rt_interval_prices": null
+      }
+    },
+    {
+      "id": "scenario_5_incomplete_telemetry_is_rejected",
+      "description": "Only 11 of 12 five-minute readings: settlement must refuse to run.",
+      "input": {
+        "account_id": "ACCT-TOR",
+        "node_id": "TORONTO-ZONE",
+        "delivery_hour": "2026-07-15T14:00:00+00:00",
+        "run_version": 1,
+        "apply_scheduling": false,
+        "trades": [],
+        "da_price": {
+          "node_id": "TORONTO-ZONE",
+          "market_type": "DA",
+          "interval_start": "2026-07-15T14:00:00Z",
+          "energy_comp": "40",
+          "congestion_comp": "0",
+          "loss_comp": "0"
+        },
+        "rt_price": {
+          "node_id": "TORONTO-ZONE",
+          "market_type": "DA",
+          "interval_start": "2026-07-15T14:00:00Z",
+          "energy_comp": "40",
+          "congestion_comp": "0",
+          "loss_comp": "0"
+        },
+        "rt_interval_prices": null,
+        "meter_intervals": [
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:00:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "8.333333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:05:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "8.333333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:10:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "8.333333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:15:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "8.333333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:20:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "8.333333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:25:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "8.333333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:30:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "8.333333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:35:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "8.333333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:40:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "8.333333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:45:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "8.333333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:50:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "8.333333333333333333333333333",
+            "quality_status": "VALID"
+          }
+        ]
+      },
+      "expected_error": {
+        "type": "ValueError",
+        "message": "Incomplete metering data: expected 12 five-minute intervals, got 11"
+      }
+    },
+    {
+      "id": "slots_flat_prices_match_one_hourly_price_a",
+      "description": "One hourly real-time price of $90.",
+      "input": {
+        "account_id": "A",
+        "node_id": "N",
+        "delivery_hour": "2026-07-15T14:00:00+00:00",
+        "run_version": 1,
+        "apply_scheduling": false,
+        "trades": [
+          {
+            "trade_id": "T-1",
+            "account_id": "A",
+            "node_id": "N",
+            "instrument": "DA_PHYSICAL",
+            "side": "BUY",
+            "delivery_hour": "2026-07-15T14:00:00Z",
+            "volume_mwh": "120",
+            "contract_price": "40"
+          }
+        ],
+        "da_price": {
+          "node_id": "N",
+          "market_type": "DA",
+          "interval_start": "2026-07-15T14:00:00Z",
+          "energy_comp": "40",
+          "congestion_comp": "0",
+          "loss_comp": "0"
+        },
+        "rt_price": {
+          "node_id": "N",
+          "market_type": "RT",
+          "interval_start": "2026-07-15T14:00:00Z",
+          "energy_comp": "90",
+          "congestion_comp": "0",
+          "loss_comp": "0"
+        },
+        "rt_interval_prices": null,
+        "meter_intervals": [
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:00:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "10.83333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:05:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "10.83333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:10:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "10.83333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:15:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "10.83333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:20:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "10.83333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:25:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "10.83333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:30:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "10.83333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:35:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "10.83333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:40:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "10.83333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:45:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "10.83333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:50:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "10.83333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:55:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "10.83333333333333333333333333",
+            "quality_status": "VALID"
+          }
+        ]
+      },
+      "expected": {
+        "idempotency_key": "A:N:2026-07-15T14:00:00+00:00:v1",
+        "run_version": 1,
+        "da_scheduled_mwh": "120.0000",
+        "rt_actual_mwh": "130.0000",
+        "imbalance_mwh": "10.0000",
+        "da_lmp": "40.0000",
+        "rt_lmp": "90.0000",
+        "da_charge_cad": "4800.0000",
+        "imbalance_charge_cad": "900.0000",
+        "fin_swap_pnl_cad": "0.0000",
+        "net_settlement_cad": "5700.0000",
+        "rt_interval_prices": null
+      }
+    },
+    {
+      "id": "slots_flat_prices_match_one_hourly_price_b",
+      "description": "Twelve slot prices all $90: same result as the case above.",
+      "input": {
+        "account_id": "A",
+        "node_id": "N",
+        "delivery_hour": "2026-07-15T14:00:00+00:00",
+        "run_version": 1,
+        "apply_scheduling": false,
+        "trades": [
+          {
+            "trade_id": "T-1",
+            "account_id": "A",
+            "node_id": "N",
+            "instrument": "DA_PHYSICAL",
+            "side": "BUY",
+            "delivery_hour": "2026-07-15T14:00:00Z",
+            "volume_mwh": "120",
+            "contract_price": "40"
+          }
+        ],
+        "da_price": {
+          "node_id": "N",
+          "market_type": "DA",
+          "interval_start": "2026-07-15T14:00:00Z",
+          "energy_comp": "40",
+          "congestion_comp": "0",
+          "loss_comp": "0"
+        },
+        "rt_price": {
+          "node_id": "N",
+          "market_type": "RT",
+          "interval_start": "2026-07-15T14:00:00Z",
+          "energy_comp": "90",
+          "congestion_comp": "0",
+          "loss_comp": "0"
+        },
+        "rt_interval_prices": [
+          "90",
+          "90",
+          "90",
+          "90",
+          "90",
+          "90",
+          "90",
+          "90",
+          "90",
+          "90",
+          "90",
+          "90"
+        ],
+        "meter_intervals": [
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:00:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "10.83333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:05:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "10.83333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:10:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "10.83333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:15:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "10.83333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:20:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "10.83333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:25:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "10.83333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:30:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "10.83333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:35:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "10.83333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:40:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "10.83333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:45:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "10.83333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:50:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "10.83333333333333333333333333",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:55:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "10.83333333333333333333333333",
+            "quality_status": "VALID"
+          }
+        ]
+      },
+      "expected": {
+        "idempotency_key": "A:N:2026-07-15T14:00:00+00:00:v1",
+        "run_version": 1,
+        "da_scheduled_mwh": "120.0000",
+        "rt_actual_mwh": "130.0000",
+        "imbalance_mwh": "10.0000",
+        "da_lmp": "40.0000",
+        "rt_lmp": "90.0000",
+        "da_charge_cad": "4800.0000",
+        "imbalance_charge_cad": "900.0000",
+        "fin_swap_pnl_cad": "0.0000",
+        "net_settlement_cad": "5700.0000",
+        "rt_interval_prices": [
+          "90",
+          "90",
+          "90",
+          "90",
+          "90",
+          "90",
+          "90",
+          "90",
+          "90",
+          "90",
+          "90",
+          "90"
+        ]
+      }
+    },
+    {
+      "id": "slots_timing_matters",
+      "description": "Short early at $20, long late at $100: the hour balances but the cost does not (imbalance charge 2400).",
+      "input": {
+        "account_id": "A",
+        "node_id": "N",
+        "delivery_hour": "2026-07-15T14:00:00+00:00",
+        "run_version": 1,
+        "apply_scheduling": false,
+        "trades": [
+          {
+            "trade_id": "T-1",
+            "account_id": "A",
+            "node_id": "N",
+            "instrument": "DA_PHYSICAL",
+            "side": "BUY",
+            "delivery_hour": "2026-07-15T14:00:00Z",
+            "volume_mwh": "120",
+            "contract_price": "40"
+          }
+        ],
+        "da_price": {
+          "node_id": "N",
+          "market_type": "DA",
+          "interval_start": "2026-07-15T14:00:00Z",
+          "energy_comp": "40",
+          "congestion_comp": "0",
+          "loss_comp": "0"
+        },
+        "rt_price": {
+          "node_id": "N",
+          "market_type": "RT",
+          "interval_start": "2026-07-15T14:00:00Z",
+          "energy_comp": "60",
+          "congestion_comp": "0",
+          "loss_comp": "0"
+        },
+        "rt_interval_prices": [
+          "20",
+          "20",
+          "20",
+          "20",
+          "20",
+          "20",
+          "100",
+          "100",
+          "100",
+          "100",
+          "100",
+          "100"
+        ],
+        "meter_intervals": [
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:00:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "5",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:05:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "5",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:10:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "5",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:15:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "5",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:20:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "5",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:25:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "5",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:30:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "15",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:35:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "15",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:40:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "15",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:45:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "15",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:50:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "15",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:55:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "15",
+            "quality_status": "VALID"
+          }
+        ]
+      },
+      "expected": {
+        "idempotency_key": "A:N:2026-07-15T14:00:00+00:00:v1",
+        "run_version": 1,
+        "da_scheduled_mwh": "120.0000",
+        "rt_actual_mwh": "120.0000",
+        "imbalance_mwh": "0.0000",
+        "da_lmp": "40.0000",
+        "rt_lmp": "60.0000",
+        "da_charge_cad": "4800.0000",
+        "imbalance_charge_cad": "2400.0000",
+        "fin_swap_pnl_cad": "0.0000",
+        "net_settlement_cad": "7200.0000",
+        "rt_interval_prices": [
+          "20",
+          "20",
+          "20",
+          "20",
+          "20",
+          "20",
+          "100",
+          "100",
+          "100",
+          "100",
+          "100",
+          "100"
+        ]
+      }
+    },
+    {
+      "id": "slots_swap_settles_on_the_average",
+      "description": "10 MWh swap struck at $50 against an average real-time price of $60: swap result 100.",
+      "input": {
+        "account_id": "A",
+        "node_id": "N",
+        "delivery_hour": "2026-07-15T14:00:00+00:00",
+        "run_version": 1,
+        "apply_scheduling": false,
+        "trades": [
+          {
+            "trade_id": "T-1",
+            "account_id": "A",
+            "node_id": "N",
+            "instrument": "DA_PHYSICAL",
+            "side": "BUY",
+            "delivery_hour": "2026-07-15T14:00:00Z",
+            "volume_mwh": "120",
+            "contract_price": "40"
+          },
+          {
+            "trade_id": "T-2",
+            "account_id": "A",
+            "node_id": "N",
+            "instrument": "FIN_SWAP",
+            "side": "BUY",
+            "delivery_hour": "2026-07-15T14:00:00Z",
+            "volume_mwh": "10",
+            "contract_price": "50"
+          }
+        ],
+        "da_price": {
+          "node_id": "N",
+          "market_type": "DA",
+          "interval_start": "2026-07-15T14:00:00Z",
+          "energy_comp": "40",
+          "congestion_comp": "0",
+          "loss_comp": "0"
+        },
+        "rt_price": {
+          "node_id": "N",
+          "market_type": "RT",
+          "interval_start": "2026-07-15T14:00:00Z",
+          "energy_comp": "60",
+          "congestion_comp": "0",
+          "loss_comp": "0"
+        },
+        "rt_interval_prices": [
+          "20",
+          "20",
+          "20",
+          "20",
+          "20",
+          "20",
+          "100",
+          "100",
+          "100",
+          "100",
+          "100",
+          "100"
+        ],
+        "meter_intervals": [
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:00:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "5",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:05:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "5",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:10:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "5",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:15:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "5",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:20:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "5",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:25:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "5",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:30:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "15",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:35:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "15",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:40:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "15",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:45:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "15",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:50:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "15",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:55:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "15",
+            "quality_status": "VALID"
+          }
+        ]
+      },
+      "expected": {
+        "idempotency_key": "A:N:2026-07-15T14:00:00+00:00:v1",
+        "run_version": 1,
+        "da_scheduled_mwh": "120.0000",
+        "rt_actual_mwh": "120.0000",
+        "imbalance_mwh": "0.0000",
+        "da_lmp": "40.0000",
+        "rt_lmp": "60.0000",
+        "da_charge_cad": "4800.0000",
+        "imbalance_charge_cad": "2400.0000",
+        "fin_swap_pnl_cad": "100.0000",
+        "net_settlement_cad": "7100.0000",
+        "rt_interval_prices": [
+          "20",
+          "20",
+          "20",
+          "20",
+          "20",
+          "20",
+          "100",
+          "100",
+          "100",
+          "100",
+          "100",
+          "100"
+        ]
+      }
+    },
+    {
+      "id": "slots_wrong_count_is_rejected",
+      "description": "Eleven slot prices: refused.",
+      "input": {
+        "account_id": "A",
+        "node_id": "N",
+        "delivery_hour": "2026-07-15T14:00:00+00:00",
+        "run_version": 1,
+        "apply_scheduling": false,
+        "trades": [
+          {
+            "trade_id": "T-1",
+            "account_id": "A",
+            "node_id": "N",
+            "instrument": "DA_PHYSICAL",
+            "side": "BUY",
+            "delivery_hour": "2026-07-15T14:00:00Z",
+            "volume_mwh": "120",
+            "contract_price": "40"
+          }
+        ],
+        "da_price": {
+          "node_id": "N",
+          "market_type": "DA",
+          "interval_start": "2026-07-15T14:00:00Z",
+          "energy_comp": "40",
+          "congestion_comp": "0",
+          "loss_comp": "0"
+        },
+        "rt_price": {
+          "node_id": "N",
+          "market_type": "DA",
+          "interval_start": "2026-07-15T14:00:00Z",
+          "energy_comp": "40",
+          "congestion_comp": "0",
+          "loss_comp": "0"
+        },
+        "rt_interval_prices": [
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1"
+        ],
+        "meter_intervals": [
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:00:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "5",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:05:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "5",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:10:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "5",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:15:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "5",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:20:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "5",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:25:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "5",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:30:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "15",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:35:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "15",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:40:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "15",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:45:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "15",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:50:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "15",
+            "quality_status": "VALID"
+          },
+          {
+            "meter_id": "MTR-HAM-01",
+            "interval_start": "2026-07-15T14:55:00Z",
+            "interval_duration_minutes": 5,
+            "actual_mwh": "15",
+            "quality_status": "VALID"
+          }
+        ]
+      },
+      "expected_error": {
+        "type": "ValueError",
+        "message": "Expected 12 five-minute RT prices, got 11"
+      }
+    }
+  ]
+}

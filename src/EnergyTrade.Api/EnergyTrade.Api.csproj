@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.16" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\EnergyTrade.Application\EnergyTrade.Application.csproj" />
+    <ProjectReference Include="..\EnergyTrade.Infrastructure\EnergyTrade.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

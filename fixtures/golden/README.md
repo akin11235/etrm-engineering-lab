@@ -1,0 +1,27 @@
+# Golden fixtures
+
+Inputs and expected outputs of the simulator's settlement engine. The C# engine must reproduce every case exactly.
+
+**Do not edit these files here.** They are generated in the simulator repo (`etrm-settlement`) by running its real
+engine:
+
+```bash
+# in etrm-settlement
+PYTHONPATH=src python scripts/export_golden_fixtures.py --copy-to ../etrm-workshop/fixtures/golden
+```
+
+| File | Contents |
+|---|---|
+| `settle_hour_scenarios.json` | The five engine lessons and the slot-pricing cases (11 cases, one an expected error) |
+| `settle_hour_real_days.json` | Every hour (24) of three real IESO days, settled the way the simulator does (72 cases) |
+| `restatement.json` | A meter revision and the restatement delta (+200.00) |
+| `is_scheduled.json` | The day-ahead clearing rule as a table (20 rows) |
+
+**Reading them.**
+- Amounts are JSON **strings**, never numbers, so no precision is lost. Parse them as `decimal` and compare as decimals:
+  `"4000.0000"` and `"4000"` are the same amount.
+- A case has `input` and either `expected` (a statement) or `expected_error` (the engine must refuse).
+- `apply_scheduling: true` means the input trades are *all* trades for the hour, and only those that clear the
+  day-ahead auction (see `is_scheduled.json`) go into settlement. `expected_scheduled_trade_ids` lists them.
+- Rounding: money is rounded to four decimal places, half up. The engine rounds each charge, then the net.
+- Timestamps are ISO 8601. The real-day hours use the IESO hour-ending clock at a fixed UTC-5.

@@ -1,0 +1,3 @@
+# Test method names read as sentences (Health_returns_ok), so the underscore rule does not apply here.
+[*.cs]
+dotnet_diagnostic.CA1707.severity = none

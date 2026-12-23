@@ -1,0 +1,167 @@
+{
+  "generated_by": "scripts/export_golden_fixtures.py",
+  "engine": "domain.settlement_engine",
+  "rule": "A day-ahead BUY is scheduled if its limit >= the day-ahead ENERGY component; a SELL if its limit <= it. The limit is compared with the energy component, not the total LMP. Swaps are always scheduled.",
+  "cases": [
+    {
+      "instrument": "DA_PHYSICAL",
+      "side": "BUY",
+      "limit": "30",
+      "da_energy": "35",
+      "da_total_lmp": "40",
+      "expected": false
+    },
+    {
+      "instrument": "DA_PHYSICAL",
+      "side": "BUY",
+      "limit": "35",
+      "da_energy": "35",
+      "da_total_lmp": "40",
+      "expected": true
+    },
+    {
+      "instrument": "DA_PHYSICAL",
+      "side": "BUY",
+      "limit": "36",
+      "da_energy": "35",
+      "da_total_lmp": "40",
+      "expected": true
+    },
+    {
+      "instrument": "DA_PHYSICAL",
+      "side": "BUY",
+      "limit": "40",
+      "da_energy": "35",
+      "da_total_lmp": "40",
+      "expected": true
+    },
+    {
+      "instrument": "DA_PHYSICAL",
+      "side": "BUY",
+      "limit": "45",
+      "da_energy": "35",
+      "da_total_lmp": "40",
+      "expected": true
+    },
+    {
+      "instrument": "DA_PHYSICAL",
+      "side": "SELL",
+      "limit": "30",
+      "da_energy": "35",
+      "da_total_lmp": "40",
+      "expected": true
+    },
+    {
+      "instrument": "DA_PHYSICAL",
+      "side": "SELL",
+      "limit": "35",
+      "da_energy": "35",
+      "da_total_lmp": "40",
+      "expected": true
+    },
+    {
+      "instrument": "DA_PHYSICAL",
+      "side": "SELL",
+      "limit": "36",
+      "da_energy": "35",
+      "da_total_lmp": "40",
+      "expected": false
+    },
+    {
+      "instrument": "DA_PHYSICAL",
+      "side": "SELL",
+      "limit": "40",
+      "da_energy": "35",
+      "da_total_lmp": "40",
+      "expected": false
+    },
+    {
+      "instrument": "DA_PHYSICAL",
+      "side": "SELL",
+      "limit": "45",
+      "da_energy": "35",
+      "da_total_lmp": "40",
+      "expected": false
+    },
+    {
+      "instrument": "FIN_SWAP",
+      "side": "BUY",
+      "limit": "30",
+      "da_energy": "35",
+      "da_total_lmp": "40",
+      "expected": true
+    },
+    {
+      "instrument": "FIN_SWAP",
+      "side": "BUY",
+      "limit": "35",
+      "da_energy": "35",
+      "da_total_lmp": "40",
+      "expected": true
+    },
+    {
+      "instrument": "FIN_SWAP",
+      "side": "BUY",
+      "limit": "36",
+      "da_energy": "35",
+      "da_total_lmp": "40",
+      "expected": true
+    },
+    {
+      "instrument": "FIN_SWAP",
+      "side": "BUY",
+      "limit": "40",
+      "da_energy": "35",
+      "da_total_lmp": "40",
+      "expected": true
+    },
+    {
+      "instrument": "FIN_SWAP",
+      "side": "BUY",
+      "limit": "45",
+      "da_energy": "35",
+      "da_total_lmp": "40",
+      "expected": true
+    },
+    {
+      "instrument": "FIN_SWAP",
+      "side": "SELL",
+      "limit": "30",
+      "da_energy": "35",
+      "da_total_lmp": "40",
+      "expected": true
+    },
+    {
+      "instrument": "FIN_SWAP",
+      "side": "SELL",
+      "limit": "35",
+      "da_energy": "35",
+      "da_total_lmp": "40",
+      "expected": true
+    },
+    {
+      "instrument": "FIN_SWAP",
+      "side": "SELL",
+      "limit": "36",
+      "da_energy": "35",
+      "da_total_lmp": "40",
+      "expected": true
+    },
+    {
+      "instrument": "FIN_SWAP",
+      "side": "SELL",
+      "limit": "40",
+      "da_energy": "35",
+      "da_total_lmp": "40",
+      "expected": true
+    },
+    {
+      "instrument": "FIN_SWAP",
+      "side": "SELL",
+      "limit": "45",
+      "da_energy": "35",
+      "da_total_lmp": "40",
+      "expected": true
+    }
+  ]
+}

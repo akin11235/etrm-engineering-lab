@@ -1,0 +1,9 @@
+{
+  "generated_by": "scripts/export_golden_fixtures.py",
+  "engine": "domain.settlement_engine",
+  "description": "A corrected meter file revises 100 MWh to 104 MWh. Run v2 is a new statement; v1 is never changed. The restatement delta is the difference in net settlement.",
+  "prior_case": "scenario_4_meter_revision_v1",
+  "revised_case": "scenario_4_meter_revision_v2",
+  "expected_delta_cad": "200.0000",
+  "must_reject": "a revised statement whose run_version is not higher than the prior one"
+}

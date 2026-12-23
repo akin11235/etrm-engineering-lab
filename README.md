@@ -2,7 +2,7 @@
 
 Practical engineering training for developers building Energy Trading and Risk Management (ETRM) systems.
 
-**Status: concept. Nothing is built.** This repo holds the product thinking only: what it is, who it is for, the environment design, the curriculum, and the open risks. There is no code yet.
+**Status: concept plus a skeleton.** The product thinking is in `docs/`. The code is a C# reference system skeleton: four empty layers, one health route and the golden fixtures from the simulator. No domain logic is ported yet and there are no lessons.
 
 **Understand the business. Engineer the solution. Prove it works.**
 
@@ -18,13 +18,26 @@ Each lesson starts from a realistic business event (a market price is corrected 
 | [docs/02-curriculum.md](docs/02-curriculum.md) | The lessons by level, the core set, and the three pilot lessons |
 | [docs/03-environment.md](docs/03-environment.md) | How a lesson environment is built, started, saved, reset and verified |
 | [docs/04-decisions-and-risks.md](docs/04-decisions-and-risks.md) | Decisions made, open questions, and the risks |
+| [docs/reference-system/](docs/reference-system/) | Architecture, glossary, simulator relationship and decision records for the C# reference system |
 
 ## How this relates to the other repos
 
 | Repo | Role |
 |---|---|
 | `etrm-workshop` (this one) | The product: lessons, environment design, verification |
-| `../energytrade` | The C# / ASP.NET Core reference system the lessons are built from |
-| `../etrm-settlement` | The Python and React simulator: market reference, teaching scenarios and the golden fixtures that give lessons their expected answers |
+| `src/`, `tests/` (this repo) | The C# / ASP.NET Core reference system the lessons are built from. No dependency on the other repos |
+| `../etrm-settlement` | The Python and React simulator: market reference, teaching scenarios, and the source of the golden fixtures, which are exported into `fixtures/golden/` |
+| `../energytrade` | The earlier skeleton, now superseded and not developed. See [ADR 0004](docs/reference-system/adr/0004-reference-system-inside-the-workshop.md) |
 
-The first milestone depends on the C# foundations in `energytrade`. That work is tracked in the Focus list of `../etrm-settlement/docs/05-roadmap.md`, not here.
+## Run it
+
+You need the .NET 10 SDK (`dotnet --version` should print 10.0.x) and Docker.
+
+```bash
+docker compose up -d            # PostgreSQL on localhost:5432 (not used by the code yet)
+dotnet build
+dotnet test
+dotnet run --project src/EnergyTrade.Api      # then open http://localhost:5254/health
+```
+
+Warnings are errors, nullable reference types are on, money is `decimal`, and the Domain project references nothing outside itself. The architecture is in [docs/reference-system/architecture.md](docs/reference-system/architecture.md).

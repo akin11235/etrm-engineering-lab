@@ -4,7 +4,7 @@ Status of the whole project lives here. Add a line when you decide something som
 
 ## Where things stand
 
-Concept only. Nothing is built. The first milestone depends on the C# reference system, which is at the foundations stage in `../energytrade` and tracked in the Focus list of `../etrm-settlement/docs/05-roadmap.md`.
+Concept, plus a skeleton of the C# reference system (moved here from `energytrade`). No domain code is ported and there are no lessons. The next step is the slice pilot 1 needs: port settlement against the golden fixtures, then versioned prices, run inputs, the ledger and restatement.
 
 ## Milestones
 
@@ -27,9 +27,12 @@ Do not start milestone 3 or 4 before milestone 2 has told you the format works.
 - **Core is lessons 1 to 19.** Market optimization (28) is out of scope for now.
 - **Vocabulary:** Level (curriculum), Milestone (product plan), Understand / Engineer / Prove (lesson steps). Avoid Stage and Phase, which the simulator roadmap uses.
 
+- **The reference system lives in this repository** (2026-12-22), with no dependency on `energytrade` or the simulator at build or run time. `energytrade` is superseded. The workshop is the priority, and the reference system is built in slices lessons need. See [ADR 0004](reference-system/adr/0004-reference-system-inside-the-workshop.md).
+- **Namespaces and project names stay `EnergyTrade.*` for now.** A rename to match the product is cheap today and costly later. Decide before the first lesson ships.
+- **A browser-only experience is the target; a local Dev Container is the pilot** (2026-12-23). Adoption is best when a learner clicks a link and starts, with nothing to install. A hosted workspace costs compute per learner, needs isolation and account handling, and has unchecked billing and terms, so it is built only after the pilot shows the lessons work. The same Dev Container file serves both, so every learner-facing choice is made hosted-ready: nothing depends on the learner's machine, verification runs outside the workspace, and each lesson's start state can be exported as a history-free repo. Order: local pilot, then a hosted trial for testers without Docker (which also measures cost per hour), then a website and launch flow only if both work. One cheap check comes early: whether a workspace can be created from a script and opened from a link.
+
 ## Open questions
 
-- **Where does the reference system live?** Stay as `../energytrade` with this repo pulling from it, or move a copy into this repo. Leave open until the pilot shows which works better.
 - **Final schema and domain boundaries.**
 - **Local or hosted editing?** Learners editing locally in a Dev Container is the pilot default.
 - **How automated assessment handles different valid solutions** beyond testing behaviour at the API and database level.
