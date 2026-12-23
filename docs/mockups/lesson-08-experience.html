@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ETRM Engineering Lab, lesson 8: late meter data (mockup)</title>
+<style>
+  :root { --ink:#14181F; --muted:#4B5563; --line:#D5D9E0; --bg:#F4F5F7; --card:#fff; --amber:#B45309; --teal:#0F766E; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family: Inter, system-ui, sans-serif; line-height:1.5; }
+  .page { max-width:1200px; margin:0 auto; padding:28px 40px 48px; display:flex; flex-direction:column; gap:22px; }
+  header.bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding-bottom:14px; border-bottom:1px solid var(--line); }
+  .banner { background:#FEF3C7; color:#78350F; font-size:13px; font-weight:600; padding:6px 12px; border-radius:6px; }
+  .eyebrow { font-size:13px; font-weight:600; color:var(--teal); text-transform:uppercase; letter-spacing:.06em; }
+  h1 { margin:0; font-size:30px; line-height:1.2; }
+  h2 { margin:0 0 6px; font-size:18px; }
+  .lead { margin:0; font-size:16px; color:#1F2937; max-width:800px; }
+  nav { display:flex; flex-wrap:wrap; gap:8px; }
+  button { font-family:inherit; cursor:pointer; min-height:44px; border-radius:8px; border:1px solid #B8BEC9; background:#fff; color:var(--ink); font-weight:600; padding:10px 18px; font-size:15px; }
+  button[aria-current="step"], button[aria-pressed="true"] { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .cols { display:flex; flex-wrap:wrap; gap:24px; align-items:flex-start; }
+  .main { flex:3 1 600px; min-width:0; display:flex; flex-direction:column; gap:20px; }
+  .side { flex:2 1 340px; min-width:0; display:flex; flex-direction:column; gap:20px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:24px; }
+  .card.small { padding:22px; }
+  .card p { margin:0; font-size:15px; color:#1F2937; }
+  .stack { display:flex; flex-direction:column; gap:18px; }
+  ul, ol { margin:0; padding-left:20px; font-size:15px; line-height:1.7; color:#1F2937; }
+  dl { margin:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 24px; font-size:14px; }
+  dt { font-weight:700; } dd { margin:2px 0 0; color:#374151; }
+  .note { font-size:13px; color:var(--muted); }
+  .term { border-top:1px solid #E5E7EB; padding-top:16px; }
+  .dark { background:#14181F; color:#E6EAF0; border-radius:8px; padding:16px 18px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:13px; line-height:1.7; }
+  .dark .label { color:#A8B0BD; margin-bottom:6px; }
+  .pair { display:flex; flex-wrap:wrap; gap:20px; }
+  .pair .dark { flex:1 1 260px; }
+  .pass { color:#6EE7B7; font-weight:700; } .fail { color:#FCA5A5; font-weight:700; }
+  .tests div { display:flex; gap:10px; margin-bottom:8px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th { text-align:right; color:var(--muted); font-size:12px; font-weight:600; padding:6px 8px; }
+  th:first-child, td:first-child { text-align:left; }
+  td { padding:8px; border-top:1px solid #E5E7EB; text-align:right; font-variant-numeric:tabular-nums; }
+  tr.changed { background:#FFF7E6; } tr.total td { font-weight:700; }
+  td.delta { font-weight:700; color:var(--amber); } td.same { color:#6B7280; }
+  .toggle { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 14px; } .toggle button { font-size:13px; padding:8px 12px; }
+  .step { display:flex; gap:12px; } .rail { display:flex; flex-direction:column; align-items:center; }
+  .dot { width:12px; height:12px; border-radius:6px; margin-top:4px; border:2px solid; }
+  .line { width:2px; flex-grow:1; min-height:20px; background:var(--line); }
+  .step .t { font-weight:600; font-size:13px; } .step .d { font-size:12px; color:var(--muted); margin:2px 0 14px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="bar">
+    <div><strong>ETRM Engineering Lab</strong> <span class="note">&nbsp; Level 2 · Market operations and settlement</span></div>
+    <span class="banner">Mockup of the target experience. None of it is built yet.</span>
+  </header>
+
+  <div>
+    <div class="eyebrow">Lesson 8 · Pilot lesson</div>
+    <h1>Late meter data</h1>
+    <p class="lead">In one sentence: the meter first said we used 100 MWh, we were billed on that, and now it says 104. The system has to produce a corrected statement without rewriting the old one.</p>
+  </div>
+
+  <nav aria-label="Lesson steps">
+    <button type="button" data-step="U" aria-current="step">1 Understand</button>
+    <button type="button" data-step="E">2 Engineer</button>
+    <button type="button" data-step="P">3 Prove</button>
+  </nav>
+
+  <div class="cols">
+    <div class="main">
+
+      <section class="card stack" id="step-U">
+        <div><h2>The business situation</h2><p>Settlement for the 14:00 hour on 15 July already ran. It was based on the meter reading of 100 MWh, which matched the 100 MWh we scheduled. Later, a corrected meter file arrives. The reading is now 104 MWh. We took 4 MWh more than we scheduled, and that difference is charged at the real-time price.</p></div>
+        <div><h2>The engineering problem</h2><p>The system must accept the revised reading and produce a new statement with the right amounts. The statement that was already issued must stay exactly as it was, so there is a record of what we said and when.</p></div>
+        <div><h2>Constraints</h2><ul>
+          <li>The new statement is a new run. Run v1 is never changed.</li>
+          <li>A revised run whose version is not higher than the one before it must be refused.</li>
+          <li>The restatement delta is the difference in net settlement between the two runs.</li></ul></div>
+        <div class="term"><h2 style="font-size:16px">Terms in this lesson</h2>
+          <dl>
+            <div><dt>Day-ahead (DA)</dt><dd>Energy bought or sold the day before delivery, at the day-ahead price.</dd></div>
+            <div><dt>Real-time (RT)</dt><dd>The price actually paid for the hour as it is delivered.</dd></div>
+            <div><dt>Imbalance</dt><dd>The gap between what we used and what we scheduled. It is charged at the real-time price.</dd></div>
+            <div><dt>Restatement</dt><dd>A new version of a settlement that replaces earlier figures, with the old version kept.</dd></div>
+            <div><dt>Run version</dt><dd>The number of the settlement run for an hour: v1 first, v2 after a correction.</dd></div>
+            <div><dt>Net settlement</dt><dd>The total we owe for the hour after all charges. Positive means we owe.</dd></div>
+          </dl>
+          <p class="note" style="margin-top:12px">General definitions. How a real market operator treats late meter data is not yet checked against its published rules.</p></div>
+      </section>
+
+      <section class="card stack" id="step-E" hidden>
+        <div><h2>Your task</h2>
+          <p style="margin-bottom:10px">The reference system settles an hour but does not yet handle a revised meter file. You work in your own copy of the code, in the editor, with the database already loaded.</p>
+          <ol><li>Accept the revised meter readings for the hour.</li><li>Settle the hour again as a new run with the next version number.</li><li>Refuse a revised run whose version is not higher than the prior one.</li><li>Report the restatement delta between the two runs.</li></ol></div>
+        <div class="pair">
+          <div class="dark"><div class="label">Your workspace (illustrative)</div>src/EngineeringLab.Domain<br>src/EngineeringLab.Application<br>src/EngineeringLab.Infrastructure<br>src/EngineeringLab.Api<br>tests/</div>
+          <div class="dark"><div class="label">Commands</div>lesson start 8<br>lesson save<br>lesson resume 8<br>dotnet test --filter Lesson08</div>
+        </div>
+        <p class="note">Start gives you a clean copy. Reset returns to the starting state and never deletes a save.</p>
+      </section>
+
+      <section class="card stack" id="step-P" hidden>
+        <div><h2>Prove it works</h2><p>Passing means the business outcome is right, not that the code compiles. The tests run outside your workspace, so they can't be edited to pass.</p></div>
+        <div class="dark" style="padding:18px 20px">
+          <div class="label">dotnet test --filter Lesson08 (illustrative output)</div>
+          <div class="tests" style="margin-top:10px">
+            <div><span class="pass">PASS</span><span>A corrected reading creates run v2 and leaves v1 unchanged</span></div>
+            <div><span class="pass">PASS</span><span>The restatement delta equals the difference in net settlement between the two runs</span></div>
+            <div><span class="fail">FAIL</span><span>A revised run whose version is not higher is rejected</span></div>
+          </div>
+          <div class="label" style="margin:12px 0 0">2 passed, 1 failed</div>
+        </div>
+        <p style="font-size:14px;color:#374151">The failing line tells you which business rule is still missing. Fix it, run again, and the state panel shows what the system now holds.</p>
+      </section>
+    </div>
+
+    <aside class="side">
+      <div class="card small">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px"><h2 style="font-size:16px;margin:0">What the system holds</h2><span class="note">read only</span></div>
+        <div class="note" style="margin-bottom:12px">ACCT-TOR · TORONTO-ZONE · 2026-07-15 14:00 UTC · positive means we owe</div>
+        <div class="toggle" role="group" aria-label="Which state to show">
+          <button type="button" data-view="start" aria-pressed="true">At the start</button>
+          <button type="button" data-view="after" aria-pressed="false">After your code runs (example)</button>
+        </div>
+        <table>
+          <thead><tr><th>Line</th><th>v1</th><th>v2</th><th>Change</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <p class="note" id="viewNote" style="margin-top:12px"></p>
+      </div>
+      <div class="card small">
+        <h2 style="font-size:16px;margin-bottom:14px">What happened, in order</h2>
+        <div id="steps"></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+  // Figures come from fixtures/golden (the meter-revision cases). Nothing here is a real system.
+  const rowsStart = [
+    ['Metered (MWh)', '100', '–', ''], ['Imbalance charge', '0.00', '–', ''],
+    ['Day-ahead charge', '4,000.00', '–', ''], ['Net settlement', '4,000.00', '–', '', true]];
+  const rowsAfter = [
+    ['Metered (MWh)', '100', '104', '+4'], ['Imbalance charge', '0.00', '200.00', '+200.00'],
+    ['Day-ahead charge', '4,000.00', '4,000.00', ''], ['Net settlement', '4,000.00', '4,200.00', '+200.00', true]];
+  const stepsStart = [
+    ['Run v1, original', 'Meter 100 MWh against a 100 MWh schedule. Net 4,000.00.', '#6B7280', '#6B7280'],
+    ['Corrected meter file arrives', 'It says 104 MWh. Nothing has processed it yet.', '#B45309', '#B45309'],
+    ['Run v2, not produced yet', 'This is the part you build.', '#FFFFFF', '#6B7280']];
+  const stepsAfter = [
+    stepsStart[0],
+    ['Corrected meter file arrives', 'The reading becomes 104 MWh after settlement has run.', '#B45309', '#B45309'],
+    ['Run v2, produced by your code', 'A new statement. Net 4,200.00. v1 is untouched.', '#0F766E', '#0F766E']];
+  const notes = {
+    start: 'The corrected meter file has arrived but has not been processed. Only run v1 exists. Your task is to produce run v2.',
+    after: 'This is what your code produced. It is not a verdict: the tests decide whether it is right, and a wrong answer would show here too.' };
+
+  function renderState(view) {
+    const rows = view === 'start' ? rowsStart : rowsAfter;
+    document.getElementById('rows').innerHTML = rows.map(([l, a, b, d, bold]) =>
+      `<tr class="${d ? 'changed' : ''} ${bold ? 'total' : ''}"><td>${l}</td><td>${a}</td><td>${b}</td><td class="${d ? 'delta' : 'same'}">${d || '–'}</td></tr>`).join('');
+    const steps = view === 'start' ? stepsStart : stepsAfter;
+    document.getElementById('steps').innerHTML = steps.map(([t, d, fill, ring], i) =>
+      `<div class="step"><div class="rail"><div class="dot" style="background:${fill};border-color:${ring}"></div>${i < steps.length - 1 ? '<div class="line"></div>' : ''}</div><div><div class="t">${t}</div><div class="d">${d}</div></div></div>`).join('');
+    document.getElementById('viewNote').textContent = notes[view];
+    document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
+  }
+  function showStep(id) {
+    ['U', 'E', 'P'].forEach(k => { document.getElementById('step-' + k).hidden = k !== id; });
+    document.querySelectorAll('[data-step]').forEach(b => {
+      if (b.dataset.step === id) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+  }
+  document.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => showStep(b.dataset.step)));
+  document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => renderState(b.dataset.view)));
+  renderState('start');
+</script>
+</body>
+</html>

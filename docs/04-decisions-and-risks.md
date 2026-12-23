@@ -4,7 +4,7 @@ Status of the whole project lives here. Add a line when you decide something som
 
 ## Where things stand
 
-Concept, plus a skeleton of the C# reference system (moved here from `energytrade`). No domain code is ported and there are no lessons. The next step is the slice pilot 1 needs: port settlement against the golden fixtures, then versioned prices, run inputs, the ledger and restatement.
+Concept, plus a skeleton of the C# reference system (moved here from `energytrade`). It is on GitHub (private) and CI passes, since 2026-12-23. Projects and namespaces are `EngineeringLab.*`. A mockup of the lesson experience is in `mockups/`. No domain code is ported and there are no lessons. The next step is the slice pilot 1 needs: port settlement against the golden fixtures, then versioned prices, run inputs, the ledger and restatement.
 
 ## Milestones
 

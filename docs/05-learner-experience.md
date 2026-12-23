@@ -1,6 +1,6 @@
 # The learner experience
 
-**Status:** design. A clickable mockup of lesson 8 exists outside the repo. None of this is built yet.
+**Status:** design. A clickable mockup of lesson 8 is in [mockups/lesson-08-experience.html](mockups/lesson-08-experience.html): open it in a browser. None of this is built yet.
 
 This describes what a learner sees and does in one lesson. How the environment is built is in
 [03-environment.md](03-environment.md).
