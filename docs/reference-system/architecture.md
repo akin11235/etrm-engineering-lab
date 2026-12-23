@@ -16,10 +16,10 @@ Api  →  Infrastructure  →  Application
 
 | Project | Holds | May reference |
 |---|---|---|
-| `EnergyTrade.Domain` | Entities, value objects, domain rules. No framework, no I/O. | nothing |
-| `EnergyTrade.Application` | Use cases, ports (interfaces) for storage and external systems | Domain |
-| `EnergyTrade.Infrastructure` | EF Core, PostgreSQL, migrations, adapters for market data and messaging | Application |
-| `EnergyTrade.Api` | REST endpoints, OpenAPI, authentication, composition root | Application, Infrastructure |
+| `EngineeringLab.Domain` | Entities, value objects, domain rules. No framework, no I/O. | nothing |
+| `EngineeringLab.Application` | Use cases, ports (interfaces) for storage and external systems | Domain |
+| `EngineeringLab.Infrastructure` | EF Core, PostgreSQL, migrations, adapters for market data and messaging | Application |
+| `EngineeringLab.Api` | REST endpoints, OpenAPI, authentication, composition root | Application, Infrastructure |
 
 ## Modules (namespaces, not yet projects)
 

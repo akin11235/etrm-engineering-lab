@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <ProjectReference Include="..\EnergyTrade.Application\EnergyTrade.Application.csproj" />
+    <ProjectReference Include="..\EngineeringLab.Domain\EngineeringLab.Domain.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

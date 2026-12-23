@@ -38,7 +38,7 @@ You need the .NET 10 SDK (`dotnet --version` should print 10.0.x) and Docker.
 docker compose up -d            # PostgreSQL on localhost:5432 (not used by the code yet)
 dotnet build
 dotnet test
-dotnet run --project src/EnergyTrade.Api      # then open http://localhost:5254/health
+dotnet run --project src/EngineeringLab.Api      # then open http://localhost:5254/health
 ```
 
 Warnings are errors, nullable reference types are on, money is `decimal`, and the Domain project references nothing outside itself. The architecture is in [docs/reference-system/architecture.md](docs/reference-system/architecture.md).

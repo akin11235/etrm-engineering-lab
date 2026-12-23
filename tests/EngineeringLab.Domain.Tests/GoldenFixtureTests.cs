@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace EnergyTrade.Domain.Tests;
+namespace EngineeringLab.Domain.Tests;
 
 /// <summary>
 /// Checks that the golden fixtures exported from the simulator are present and well formed. They are the
