@@ -74,6 +74,28 @@ The cost of the simple version grows with every lesson: about 56 frozen states a
 
 Each lesson costs a patch, tests, seed data and text to maintain for as long as the core changes. That is the reason to stop at the core 19.
 
+## How learners access it
+
+Access depends on the stage. The learner always works in the same kind of workspace (a Dev Container with .NET and Postgres) and always starts from a baseline the author built. Only the way they reach it changes.
+
+**Pilot (two or three developers you know).** No account on the author's side. Each tester gets one of:
+
+- **Local:** a link to the repo and these steps: install Docker and VS Code, open the folder, choose Reopen in Container, run `lesson start 8`. This is the only path that does not depend on a hosting provider.
+- **Cloud:** a link that opens a Codespace. It needs a GitHub account, and who pays is unchecked. Easier for testers without Docker.
+
+Lesson text is hand-fed (for example a markdown file in the repo). There is no website, login or progress tracking.
+
+**If the pilot works (no platform yet).** Lessons are packaged and released by tag. Learners get an exported starting repo for a lesson, as a download or a generated repo, and run the same scripts. Saves are branches and dump files in their own copy. Access is still "get a repo, open it in a container". Selling or licensing access means deciding who gets the repo; no platform is needed.
+
+**If people want more (a real product).**
+
+1. The learner goes to a website, signs up and picks a lesson.
+2. They press Start lesson. The platform creates a cloud workspace from that lesson's release and opens browser VS Code with the code, Postgres and tests running.
+3. They work in the browser. The platform shows the lesson text, runs verification, records progress and stops idle workspaces.
+4. Their work is saved to their own branch, with a database dump alongside.
+
+This stage needs accounts, billing, a provisioning service, idle shutdown and per-learner isolation, which is why it comes last. Two things to check before building it: whether the platform can create workspaces programmatically from a lesson, and who pays for the compute. Both are unchecked.
+
 ## Illustrative layout
 
 Not a commitment. The reference system might live in this repo or stay in `../energytrade` (undecided).
