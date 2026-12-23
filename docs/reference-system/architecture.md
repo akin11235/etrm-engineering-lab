@@ -1,7 +1,7 @@
 # Architecture (target)
 
-This describes where the project is heading. Today only the skeleton exists: four empty layers, one health route and the
-golden fixtures. Update this file as decisions are made and code lands.
+This describes where the project is heading. Today the Domain project holds the hourly settlement engine, checked against the
+golden fixtures. The other layers are empty apart from one health route. Update this file as decisions are made and code lands.
 
 ## Shape
 

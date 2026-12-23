@@ -2,7 +2,7 @@
 
 Practical engineering training for developers building Energy Trading and Risk Management (ETRM) systems.
 
-**Status: concept plus a skeleton.** The product thinking is in `docs/`. The code is a C# reference system skeleton: four empty layers, one health route and the golden fixtures. No domain logic is ported yet and there are no lessons.
+**Status: concept plus a first slice.** The product thinking is in `docs/`. The code is a C# reference system: the hourly settlement engine, which reproduces every golden fixture case, and a health route. The Application, Infrastructure and Api layers are otherwise empty, and there are no lessons.
 
 **Understand the business. Engineer the solution. Prove it works.**
 
