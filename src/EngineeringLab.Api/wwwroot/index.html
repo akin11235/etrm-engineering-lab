@@ -62,6 +62,10 @@
   .task .task-title { font-size:14px; color:#115E59; text-transform:uppercase; letter-spacing:.05em; font-weight:700; }
   .task .task-line { font-size:14px; font-weight:500; color:#1F2937; }
   .task[open] summary { margin-bottom:8px; }
+  .dup-note { margin:12px 0 0; padding:10px 12px; border-left:4px solid var(--amber); background:#FFFBEB; color:#78350F; font-size:14px; border-radius:0 6px 6px 0; }
+  .repro summary { cursor:pointer; font-size:16px; font-weight:700; }
+  .repro[open] summary { margin-bottom:8px; }
+  .repro ol { margin:0; padding-left:22px; display:flex; flex-direction:column; gap:6px; font-size:14px; }
   .task summary { cursor:pointer; list-style:none; } .task summary::-webkit-details-marker { display:none; }
   .task summary::after { content:"Show steps"; margin-left:auto; font-size:13px; font-weight:600; color:var(--teal); text-decoration:underline; }
   .task[open] summary::after { content:"Hide"; }
@@ -324,6 +328,16 @@ dotnet tools/lesson.dll attempts    # list your attempts</pre></details></div>
   <div class="stack">
   <p class="note" style="margin:0"><strong>This is the app you are fixing.</strong> Use it to reproduce the problem, and again after your change to check it. It is read from the running API and its database, and read only apart from the buttons.</p>
 
+  <details class="card small repro" open>
+    <summary>Reproduce the problem</summary>
+    <ol>
+      <li>Click <strong>Settle the sample hour</strong>. One run appears: v1, and the account owes 4,000.</li>
+      <li>Click <strong>Send the corrected meter file</strong>. A second run appears: v2, owing 4,200, with a change of +200. That is correct.</li>
+      <li>Click <strong>Send the corrected meter file</strong> again. A third run appears, but this is the same file sent twice, so Finance now has two corrected statements. That is the bug.</li>
+    </ol>
+    <p class="note" style="margin:8px 0 0">After your change, do the same steps. The third click should not add a run.</p>
+  </details>
+
   <section class="card" aria-label="Actions">
     <div class="controls">
       <button type="button" class="primary" id="settle">Settle the sample hour</button>
@@ -489,6 +503,14 @@ function renderRuns() {
     }
     return tr;
   });
+  // The same source file should not have produced more than one run. Shown only while it has.
+  const bySource = new Map();
+  for (const r of runs) if (r.sourceFileId) bySource.set(r.sourceFileId, [...(bySource.get(r.sourceFileId) ?? []), r.runVersion]);
+  const repeats = [...bySource].filter(([, v]) => v.length > 1)
+    .map(([id, v]) => `${v.map((n) => 'v' + n).join(' and ')} came from the same source file (${id}).`);
+  const dupNote = repeats.length
+    ? el('p', { class: 'dup-note', role: 'status', text: `${repeats.join(' ')} One file produced more than one run. That is the problem in the ticket.` })
+    : '';
   const cards = runs.map((r) => {
     const meta = el('dl', { class: 'runmeta' },
       el('dt', { text: 'Source file' }), el('dd', { text: r.sourceFileId ?? 'none (the first run)' }),
@@ -502,6 +524,7 @@ function renderRuns() {
     el('h2', { text: 'Runs for this hour' }),
     el('div', { class: 'note', style: 'margin-bottom:12px', text: `${d.accountId} · ${d.nodeId} · ${fmtHour(d.deliveryHour)} · positive means the account owes` }),
     el('table', {}, el('thead', {}, head), el('tbody', {}, ...body)),
+    dupNote,
     el('div', { style: 'margin-top:18px' }, ...cards));
 }
 

@@ -353,3 +353,11 @@ The "Your task" step 2 now reads "Open Engineer, read the ticket, and choose how
 - The tabs now sit directly under the title and stay at the top while you scroll. "Your task" is below them and folds to one line ("Your task: LAB-408 ...", with Show steps / Hide). It folds by itself the first time the app is opened, and the choice is remembered.
 - The app panel has a pale teal background so it reads as a different thing from the lesson text. Cards inside stay white.
 - Checked in a headless browser at 1400 wide: first visit, after opening the app, tabs stay at the top when scrolled, fold state kept after reload, no console errors.
+
+### Log: "Reproduce the problem" box
+- Top of the app panel, three plain steps and a closing line about repeating them after the fix. No file names. It starts open and can be folded.
+- Numbers checked on a throwaway app and database against the starting build: v1 owes 4,000, v2 owes 4,200 with +200, and the third click of the corrected file adds a third run (the bug).
+
+### Log: "same source file" note
+- Under the runs table, a yellow note appears only while one source file has produced more than one run: "v2 and v3 came from the same source file (...)". It names no fix.
+- Checked on two throwaway apps: the starting build shows it after the third click; the fixed build never does (the repeat returns the original run, so there is no v3).
