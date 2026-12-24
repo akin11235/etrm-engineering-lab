@@ -1,10 +1,10 @@
 # Curriculum
 
-Five levels and 28 proposed lessons. Lessons 1 to 19 are the **core**. Lessons 20 to 27 extend it into enterprise and advanced engineering. Lesson 28 is out of scope until the core is proven.
+Five parts and 28 proposed lessons. Lessons 1 to 19 are the **core**. Lessons 20 to 27 extend it into enterprise and advanced engineering. Lesson 28 is out of scope until the core is proven.
 
-"Level" is a curriculum level. Levels 1 to 3 follow the order a transaction needs things: trustworthy data first, then settlement, then trading and risk.
+"Part" is a group of lessons by topic, numbered 1 to 5. (A lesson also has a separate **help level**, Guided, Standard or Senior Dev, which is how much help the learner gets. The two are unrelated.) Parts 1 to 3 follow the order a transaction needs things: trustworthy data first, then settlement, then trading and risk.
 
-## Level 1: Data integrity and foundations
+## Part 1: Data integrity and foundations
 
 Objective: trustworthy data and reproducible calculations.
 Concepts: ingestion, validation, idempotency, versioning, temporal data, provenance, input lineage, reproducibility.
@@ -16,7 +16,7 @@ Concepts: ingestion, validation, idempotency, versioning, temporal data, provena
 5. **Delivery periods and calendars.** Delivery intervals meet time-zone complexity.
 6. **Calculation auditability.** An auditor questions how a historical result was produced.
 
-## Level 2: Market operations and settlement
+## Part 2: Market operations and settlement
 
 Objective: turn market commitments and physical measurements into financial obligations.
 Concepts: state management, asynchronous processing, reconciliation, dependency tracking, calculation engines, transactions, recovery.
@@ -29,7 +29,7 @@ Concepts: state management, asynchronous processing, reconciliation, dependency 
 12. **Failed settlement runs.** A calculation fails part-way.
 13. **Settlement reconciliation.** Internal results differ from the operator's statement.
 
-## Level 3: Trading, positions and risk
+## Part 3: Trading, positions and risk
 
 Objective: extend the system into commercial trading and portfolio management.
 Concepts: domain modelling, lifecycle management, effective dating, aggregation, valuation, concurrency, locking, financial calculation.
@@ -41,7 +41,7 @@ Concepts: domain modelling, lifecycle management, effective dating, aggregation,
 18. **Concurrent risk limits.** Several trades compete for the same remaining capacity. *(Pilot 3)*
 19. **Hedging and swaps.** A financial instrument offsets physical exposure.
 
-## Level 4: Enterprise processing and integration
+## Part 4: Enterprise processing and integration
 
 Objective: bring in external dependencies and enterprise reliability needs.
 Concepts: API contracts, adapters, retries, circuit breakers, outbox pattern, background workers, backpressure.
@@ -51,7 +51,7 @@ Concepts: API contracts, adapters, retries, circuit breakers, outbox pattern, ba
 22. **Financial system integration.** Settlement results must reach an accounting system.
 23. **Processing backlogs.** Incoming data exceeds processing capacity.
 
-## Level 5: Advanced architecture and optimization
+## Part 5: Advanced architecture and optimization
 
 Objective: processing, performance and computation at scale.
 Concepts: Kafka, partitioning, distributed coordination, eventual consistency, profiling, database optimization, bulk processing.

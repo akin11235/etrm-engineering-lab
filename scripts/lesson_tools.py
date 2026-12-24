@@ -6,7 +6,7 @@ Lesson tooling for the ETRM Engineering Lab. Python standard library only.
       Builds the learner's starting repo in OUT_DIR: the reference system with the lesson's patch applied,
       cut down to an allowlist, with no history and none of the lesson's author/, tests/ or patch/.
 
-  python3 scripts/lesson_tools.py package lessons/008-late-meter-data <out.zip>
+  python3 scripts/lesson_tools.py package lessons/008-late-meter-data <out.zip> [--levels standard,guided]
       The learner's download: the export plus one commit of history, tagged lesson-start.
   python3 scripts/lesson_tools.py check lessons/008-late-meter-data [--skip-export-tests]
       The red-green check. Runs the lesson's verification tests
@@ -38,9 +38,11 @@ EXPORT_TOP_LEVEL = [
     "src", "tests", "fixtures", "global.json", "Directory.Build.props", "EngineeringLab.slnx",
     "docker-compose.yml", "dotnet-tools.json", ".editorconfig", ".gitignore",
 ]
-LESSON_EXCLUDED_DIRS = ["author", "tests", "patch"]
+LESSON_EXCLUDED_DIRS = ["author", "tests", "patch", "levels"]
 
 LEARNER_README = """# ETRM Engineering Lab: {title}
+
+Help levels in this download: **{levels}**
 
 This is your starting repository. The lesson itself is a web page that your own copy of the app serves. First get it running.
 
@@ -124,7 +126,26 @@ def apply_start_patch(tree: Path, lesson_dir: Path) -> None:
     run(["git", "apply", "--whitespace=nowarn", str(patch)], tree)
 
 
-def build_export(tree: Path, lesson_rel: str, manifest: dict, out: Path) -> None:
+STANDARD = "standard"
+
+
+def available_levels(lesson_dir: Path) -> list[str]:
+    """Standard always exists (it lives in the app). Other help levels live in lessons/<id>/levels/<name>/."""
+    levels_dir = lesson_dir / "levels"
+    others = sorted(p.name for p in levels_dir.iterdir() if p.is_dir()) if levels_dir.is_dir() else []
+    return [STANDARD, *others]
+
+
+def parse_levels(lesson_dir: Path, text: str) -> list[str]:
+    """`--levels standard,guided`. Standard is always included. Unknown names are refused."""
+    chosen = [name.strip() for name in text.split(",") if name.strip()]
+    unknown = [name for name in chosen if name not in available_levels(lesson_dir)]
+    if unknown:
+        raise SystemExit(f"unknown level(s): {', '.join(unknown)}. Available: {', '.join(available_levels(lesson_dir))}")
+    return [STANDARD, *[name for name in chosen if name != STANDARD]]
+
+
+def build_export(tree: Path, lesson_rel: str, manifest: dict, out: Path, levels: list[str] | None = None) -> None:
     """Copy the allowlisted parts of `tree` (already in its starting state) into `out`."""
     if out.exists():
         shutil.rmtree(out)
@@ -147,9 +168,15 @@ def build_export(tree: Path, lesson_rel: str, manifest: dict, out: Path) -> None
             root.remove(folder)
     ET.indent(document)
     document.write(slnx, encoding="utf-8")
+    # Only the listed help levels ship. A level that is not listed is not in the download at all.
+    levels = levels or [STANDARD]
+    for level in levels:
+        if level != STANDARD:
+            shutil.copytree(tree / lesson_rel / "levels" / level, out / "src/EngineeringLab.Api/wwwroot/level" / level)
     publish_verifier(lesson_rel, manifest, out)
     run(["dotnet", "publish", "tools/lesson", "-c", "Release", "-o", str(out / "tools"), "-p:DebugType=none"], REPO, quiet=True)
-    (out / "README.md").write_text(LEARNER_README.format(title=manifest["title"], lesson_id=manifest["id"]), encoding="utf-8")
+    (out / "README.md").write_text(
+        LEARNER_README.format(title=manifest["title"], lesson_id=manifest["id"], levels=", ".join(levels)), encoding="utf-8")
 
 
 def publish_verifier(lesson_rel: str, manifest: dict, out: Path) -> None:
@@ -217,13 +244,14 @@ def run_tests(tree: Path, project: str, label: str) -> dict[str, str]:
 
 def cmd_export(args: argparse.Namespace) -> int:
     lesson_dir = (REPO / args.lesson).resolve()
+    levels = parse_levels(lesson_dir, args.levels)
     lesson_rel = lesson_dir.relative_to(REPO).as_posix()
     manifest = load_manifest(lesson_dir)
     with tempfile.TemporaryDirectory(prefix="lab-start-") as tmp:
         tree = Path(tmp)
         copy_working_tree(tree)
         apply_start_patch(tree, lesson_dir)
-        build_export(tree, lesson_rel, manifest, Path(args.out).resolve())
+        build_export(tree, lesson_rel, manifest, Path(args.out).resolve(), levels)
     problems = scan_for_spoilers(Path(args.out).resolve(), manifest, lesson_rel)
     if problems:
         print("The export is not clean:")
@@ -234,11 +262,11 @@ def cmd_export(args: argparse.Namespace) -> int:
     return 0
 
 
-def package_zip(tree: Path, lesson_rel: str, manifest: dict, zip_path: Path) -> None:
+def package_zip(tree: Path, lesson_rel: str, manifest: dict, zip_path: Path, levels: list[str] | None = None) -> None:
     """The learner's download: the exported starting repo plus a git history of one commit, tagged lesson-start."""
     with tempfile.TemporaryDirectory(prefix="lab-package-") as tmp:
         out = Path(tmp) / "workspace"
-        build_export(tree, lesson_rel, manifest, out)
+        build_export(tree, lesson_rel, manifest, out, levels)
         problems = scan_for_spoilers(out, manifest, lesson_rel)
         if problems:
             raise SystemExit("The export is not clean:\n  - " + "\n  - ".join(problems))
@@ -258,13 +286,14 @@ def package_zip(tree: Path, lesson_rel: str, manifest: dict, zip_path: Path) -> 
 
 def cmd_package(args: argparse.Namespace) -> int:
     lesson_dir = (REPO / args.lesson).resolve()
+    levels = parse_levels(lesson_dir, args.levels)
     lesson_rel = lesson_dir.relative_to(REPO).as_posix()
     manifest = load_manifest(lesson_dir)
     with tempfile.TemporaryDirectory(prefix="lab-start-") as tmp:
         tree = Path(tmp)
         copy_working_tree(tree)
         apply_start_patch(tree, lesson_dir)
-        package_zip(tree, lesson_rel, manifest, Path(args.out).resolve())
+        package_zip(tree, lesson_rel, manifest, Path(args.out).resolve(), levels)
     print(f"Packaged {manifest['id']} to {args.out}")
     return 0
 
@@ -392,10 +421,12 @@ def main() -> int:
     exp = sub.add_parser("export")
     exp.add_argument("lesson")
     exp.add_argument("out")
+    exp.add_argument("--levels", default=STANDARD, help="comma list of help levels to include, e.g. standard,guided")
     exp.set_defaults(func=cmd_export)
     pkg = sub.add_parser("package")
     pkg.add_argument("lesson")
     pkg.add_argument("out")
+    pkg.add_argument("--levels", default=STANDARD, help="comma list of help levels to include, e.g. standard,guided")
     pkg.set_defaults(func=cmd_package)
     chk = sub.add_parser("check")
     chk.add_argument("lesson")

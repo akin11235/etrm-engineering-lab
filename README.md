@@ -15,7 +15,7 @@ Each lesson starts from a realistic business event (a market price is corrected 
 | File | What it is |
 |---|---|
 | [docs/01-product.md](docs/01-product.md) | Vision, problem, principles, lesson format, audience, positioning |
-| [docs/02-curriculum.md](docs/02-curriculum.md) | The lessons by level, the core set, and the three pilot lessons |
+| [docs/02-curriculum.md](docs/02-curriculum.md) | The lessons by part, the core set, and the three pilot lessons |
 | [docs/03-environment.md](docs/03-environment.md) | How a lesson environment is built, started, saved, reset and verified |
 | [docs/04-decisions-and-risks.md](docs/04-decisions-and-risks.md) | Decisions made, open questions, and the risks |
 | [docs/05-learner-experience.md](docs/05-learner-experience.md) | What a learner sees in a lesson: the steps, the commands, the result viewer and its rules |

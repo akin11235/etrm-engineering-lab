@@ -273,3 +273,29 @@ All recorded in `docs/04-decisions-and-risks.md`.
 **Decision recorded:** skill levels change the help, not the lesson (owner). Not built: the owner will say when to proceed. The levels are named Guided, Standard and Senior Dev ("Open" was not liked).
 
 **Mistake to avoid:** a check app pointed at port 5432 can land on the learner's database (it created a database in the owner's zip container once). Use a different port for check databases.
+
+### Skill levels, step 1: the mechanism (2026-12-24)
+
+**Plan (owner approved):** levels change the help, not the lesson. Guided adds a marked outline in the code, names the file and gives a three-step approach, with six gentle hints. Standard is as built. Senior Dev has a two-sentence ticket, no hand-check table, and one hint. Same nine checks and same ending for all. Senior Dev gets no extra hard checks yet (they need the concurrency harness).
+
+**Built (no visible change for Standard):**
+- The page has three slots, filled from `/level/ticket.html`, `/level/verify.html`, `/level/hints.html`, plus `/level/level.json` (id and name, shown as a badge, "Level: Standard"). The Standard files are the old page text moved out unchanged.
+- `package` and `export` take `--level <name>` (default `standard`). A level lives in `lessons/<id>/levels/<name>/`: those four files, and optionally a `start-state.patch` applied on top of the starting state (for Guided's outline). Only the chosen level's files go into the zip, and `levels/` is never exported, so a learner cannot read the other levels' text. The zip README says the level.
+- Tests: the four level files are served, and the default level is Standard.
+
+**Checked:** the Engineer and Verify tab text is character-for-character identical to the previous commit (6018 and 3114 characters), the ticket tick boxes still persist after a reload, the badge shows, no console errors. A throwaway level proved the switch (its text replaced the standard files in the export, the README named it, other levels did not ship, an unknown level is refused); the throwaway was removed. **Not yet:** the red-green check does not loop over levels (step 4), and there is no real second level yet (steps 2 and 3).
+
+### Skill levels, step 1 reworked: sub-tabs under Engineer (2026-12-24)
+
+**Decision (owner):** the level is chosen on the page, not at download. Engineer holds three sub-tabs, **Guided | Standard | Senior Dev**, each with that level's **ticket and hints**. Verify is the same for every level (it only points to the hints now). The "Help level" pill is gone. All levels change help, not the lesson.
+
+**Built:**
+- Content per level at `/level/<id>/ticket.html` and `/level/<id>/hints.html`, listed most help first in `/level/levels.json`. A level is fetched only when shown. A level whose files are not in the download shows "<name> is not part of this download." (this is the locked state, ready for a hosted service later).
+- Switching to a level with **more help** asks first ("Show Guided help? This is noted on this page") and records "Help used: Guided, <date>" in the browser; it asks once per level. Switching to less help asks nothing. The choice and the note survive a reload. Local only: an honour system, not protection.
+- `package` and `export` take `--levels standard,guided,...` (default `standard`). Only the listed levels' folders from `lessons/<id>/levels/<id>/` ship; unlisted levels are not in the zip at all. `levels/` is never exported as a folder.
+
+**Checked in a browser (separate copies):** compared with the previous commit, no line of the Engineer or Verify text was lost (only the sub-tab strip and the Stuck? pointer are new); ticks persist across sub-tab switches; Guided and Senior Dev show "not part of this download" on a Standard-only copy; on a copy with a temporary Guided level, the card appears, Cancel keeps Standard, Confirm shows the text and records the note, a reload keeps both, Standard needs no card, Guided a second time needs none; phone width has no sideways scroll; no console errors. The temporary level was deleted. **Not yet:** Guided and Senior Dev text (step 3), and the red-green check does not yet loop over level combinations (step 4).
+
+### Rename: curriculum "Level" is now "Part" (2026-12-24)
+
+So that "level" can only mean the help level. Parts 1 to 5 in `docs/02-curriculum.md`, the vocabulary lines in `CLAUDE.md` and `docs/04-decisions-and-risks.md` (with a recorded decision), the README link text, the page's eyebrow ("Lesson 8 · Part 2, market operations and settlement") and the old mockup. The word "tier" is avoided because it suggests paid plans.

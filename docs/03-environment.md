@@ -43,11 +43,11 @@ The cost of the simple version grows with every lesson: about 56 frozen states a
 
 - **One reference system** with its tests. It is the finished, correct product.
 - **A lesson is a package:** manifest, business text, seed data, verification tests, and a **patch** that removes or breaks the part the learner must build.
-- **Start state = reference at the right level + the lesson's patch.** The solution is the reference without the patch. Fix the core once and every lesson picks it up at the next build.
+- **Start state = reference as it stands before the lesson + the lesson's patch.** The solution is the reference without the patch. Fix the core once and every lesson picks it up at the next build.
 - **Baselines are built, never hand-edited.** CI builds each from migrations plus deterministic seed code and publishes it as a build artifact (not committed to git). A SQL dump is only a cache.
 - **Red-green check on every lesson, in CI.** Build the start state and expect the verification tests to fail. Apply the reference solution and expect them to pass. A lesson that fails either check is not published. This catches most breakage when the core changes.
 - **Release tags** (for example `v1.3`) name a whole set of lessons. Per-lesson tags are unnecessary. Fixes ship in a new release. Learners mid-lesson stay on their release; new starts get the latest.
-- **Forward-only migrations**, replayed from empty for every level, so a schema change at level 6 cannot silently break level 20.
+- **Forward-only migrations**, replayed from empty for every lesson, so a schema change in lesson 6 cannot silently break lesson 20.
 - **Everything pinned:** images, package versions, fixed clock, seeded data. A lesson built next year starts the same as today.
 - **One place for versions:** the Dev Container pins SDK and database versions. The manifest refers to it and holds only lesson-specific facts.
 - **Lessons are data,** validated by tests like any other data in this repo, so the catalogue, the docs and any later platform read the same files.

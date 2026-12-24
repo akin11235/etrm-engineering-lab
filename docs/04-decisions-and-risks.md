@@ -25,7 +25,7 @@ Do not start milestone 3 or 4 before milestone 2 has told you the format works.
 - **Git is the source of truth for lesson content.** Environments are built from it, never hand-edited.
 - **Build with a Dev Container, not a custom hosted editor.** A Dev Container supplies the environment and git supplies the code. They are not alternatives.
 - **Core is lessons 1 to 19.** Market optimization (28) is out of scope for now.
-- **Vocabulary:** Level (curriculum), Milestone (product plan), Understand / Engineer / Prove (lesson steps). Each term means one thing.
+- **Vocabulary:** Part (curriculum group, 1 to 5), Help level (Guided, Standard, Senior Dev), Milestone (product plan), Understand / Engineer / Prove (lesson steps). Each term means one thing.
 
 - **The reference system lives in this repository** (2026-12-22), with no dependency on `energytrade` or the simulator at build or run time. `energytrade` is superseded. The lab is the priority, and the reference system is built in slices lessons need. See [ADR 0004](reference-system/adr/0004-reference-system-inside-the-lab.md).
 - **Namespaces and project names are `EngineeringLab.*`** (2026-12-23), renamed from `EnergyTrade.*` to match the product while there was almost no code. Renaming later would touch every lesson patch, baseline and learner copy. If the product name changes after the name check, rename again before the first lesson ships.
@@ -43,6 +43,7 @@ Do not start milestone 3 or 4 before milestone 2 has told you the format works.
 - **The lesson page tabs are Scenario, Explore, Engineer, Verify** (owner, 2026-12-24). The duplicate-file rule is discovered in Explore, then stated in Engineer and Verify. The product-level format (Understand, Engineer, Prove) is unchanged: Verify is only the page tab that carries the Prove step.
 - **The lesson does not say which file to change** (owner, 2026-12-24). Finding where a corrected file is handled is part of the skill, as it is in a real office, so the ticket names only the four projects and what each is for. Do not add "edit this file" to the ticket, the page or the hints. The line to hold: help with **friction** that teaches nothing (how to create a migration, which command to run, a port that is busy), never with **where to look** or **what the answer is**.
 - **Skill levels change the help, not the lesson** (owner, 2026-12-24). A lesson has one reference system and one story. Levels differ only in how much help there is: the starting code, the ticket's detail, the hints, and the extra checks. Names: Guided, Standard and Senior Dev (owner, 2026-12-24). Not built yet: the owner will say when to proceed.
+- **Curriculum groups are called "Part", not "Level"** (owner, 2026-12-24), so "level" can mean only the help level (Guided, Standard, Senior Dev). Do not use "tier" (it suggests paid plans), "stage" or "phase" (see the vocabulary rule).
 - **One folder per lesson, with an `author/` subfolder.** Everything for a lesson lives in `lessons/<number>-<name>/`. The `author/` folder holds the design card and the solution notes. The export of a learner's starting repo leaves out `author/`, `tests/` and `patch/`, and the red-green check in CI fails if any of them appears in the export.
 
 ## Open questions
@@ -63,7 +64,7 @@ Do not start milestone 3 or 4 before milestone 2 has told you the format works.
 | Concurrency tests are flaky | Pilot 3 depends on them | Build a deterministic harness before pilot 3 |
 | Spoilers | A full clone contains the solution | Export the start state as a repo with no history |
 | Tests can be weakened | Tests inside the learner's tree are editable | Run verification from outside, or from a checked copy |
-| Scope | Levels 4 and 5 are separate disciplines | Core 19 first; optimization deferred |
+| Scope | Parts 4 and 5 are separate disciplines | Core 19 first; optimization deferred |
 | More than one stack for one person | C#, a small result viewer, later Next.js | Keep the viewer small and defer the platform until the pilot works |
 | Unchecked market claims | Lessons could teach wrong rules | Verify against the operator's published rules before writing lesson text |
 | Data terms | Redistributing operator data in a product | Check the operator's data licence before distributing any |

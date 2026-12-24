@@ -1,0 +1,30 @@
+    <article class="ticket" aria-label="The ticket">
+      <div class="ticket-top">
+        <span class="key">LAB-408</span><span class="pill bug">Bug</span><span class="pill high">High</span><span class="pill">To Do</span>
+        <span class="note" style="margin-left:auto">A made-up ticket for this exercise</span>
+      </div>
+      <div class="ticket-body">
+        <h2>Corrected meter file applied twice after a sender retry</h2>
+        <dl class="fields">
+          <div><dt>Reporter</dt><dd>Settlement Operations</dd></div>
+          <div><dt>Assignee</dt><dd>You</dd></div>
+          <div><dt>Component</dt><dd>Settlement, late meter data</dd></div>
+        </dl>
+        <div><h3>Description</h3>
+          <p>Operations received two corrected statements for ACCT-TOR at TORONTO-ZONE, for the hour starting 14:00 UTC on 15 July 2026. Both came from the same meter file. The sender's system had retried after a timeout. Finance has asked which statement is right.</p>
+          <p style="margin-top:8px"><strong>Expected:</strong> a retry changes nothing. There should only ever have been one corrected statement.</p></div>
+        <div><h3>Acceptance criteria</h3>
+          <ul class="ac">
+            <li><input type="checkbox" id="ac1" data-ac><label for="ac1">A corrected file is recognised by its <strong>source file id</strong>.</label> <span class="ref">Check 7</span></li>
+            <li><input type="checkbox" id="ac2" data-ac><label for="ac2">The same file sent again changes nothing. The answer is the run that file already produced, with status <strong>200</strong> instead of 201.</label> <span class="ref">Check 7, 8</span></li>
+            <li><input type="checkbox" id="ac3" data-ac><label for="ac3">The same source file id with different readings is refused with status <strong>409</strong>, and nothing changes. Readings are the same if every interval has the same start time and value, in any order.</label> <span class="ref">Check 9</span></li>
+            <li><input type="checkbox" id="ac4" data-ac><label for="ac4">It still holds if two copies of a file arrive at the same moment.</label> <span class="ref">No automated check: reason about it</span></li>
+            <li><input type="checkbox" id="ac5" data-ac><label for="ac5">Everything that worked before still works.</label> <span class="ref">Check 1 to 6</span></li></ul>
+          <p class="note" style="margin-top:8px">The boxes are for you. They are saved in this browser and nothing checks them.</p></div>
+        <div><h3>Out of scope</h3>
+          <ul><li>Changing prices or how an hour is settled.</li><li>Changing or deleting any run that already exists.</li></ul></div>
+        <div><h3>Comments</h3>
+          <div class="comment"><div class="who">Settlement Operations <span class="when">added a comment</span></div>
+            <p>Every duplicate statement we issue has to be explained to the customer. We cannot ask senders to stop retrying, so please make retries safe.</p></div></div>
+      </div>
+    </article>

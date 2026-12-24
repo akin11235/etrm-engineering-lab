@@ -47,4 +47,33 @@ public class PageTests(ApiFixture api)
         Assert.Equal("settlement_runs", link.GetProperty("fromTable").GetString());
         Assert.Equal("settlement_hours", link.GetProperty("toTable").GetString());
     }
+
+    [Theory]
+    [InlineData("levels.json")]
+    [InlineData("standard/ticket.html")]
+    [InlineData("standard/hints.html")]
+    public async Task The_level_content_the_page_fills_in_is_served(string file)
+    {
+        var response = await api.Client.GetAsync($"/level/{file}");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.False(string.IsNullOrWhiteSpace(await response.Content.ReadAsStringAsync()));
+    }
+
+    [Fact]
+    public async Task The_three_help_levels_are_listed_most_help_first()
+    {
+        using var list = JsonDocument.Parse(await api.Client.GetStringAsync("/level/levels.json"));
+
+        var ids = list.RootElement.GetProperty("levels").EnumerateArray().Select(l => l.GetProperty("id").GetString()!).ToArray();
+        Assert.Equal(["guided", "standard", "senior-dev"], ids);
+    }
+
+    [Fact]
+    public async Task A_level_that_is_not_in_this_download_is_not_served()
+    {
+        var response = await api.Client.GetAsync("/level/guided/ticket.html");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
 }

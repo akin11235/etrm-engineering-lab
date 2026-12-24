@@ -1,0 +1,19 @@
+{
+  "levels": [
+    {
+      "id": "guided",
+      "name": "Guided",
+      "help": "most help"
+    },
+    {
+      "id": "standard",
+      "name": "Standard",
+      "help": "the default"
+    },
+    {
+      "id": "senior-dev",
+      "name": "Senior Dev",
+      "help": "least help"
+    }
+  ]
+}
