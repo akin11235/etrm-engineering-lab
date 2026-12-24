@@ -4,6 +4,8 @@ namespace EngineeringLab.Infrastructure.Persistence;
 
 public sealed class LabDbContext(DbContextOptions<LabDbContext> options) : DbContext(options)
 {
+    public const string SourceFileIndexName = "ux_settlement_runs_hour_source_file";
+
     public DbSet<SettlementHourRow> SettlementHours => Set<SettlementHourRow>();
     public DbSet<SettlementRunRow> SettlementRuns => Set<SettlementRunRow>();
 
@@ -45,8 +47,9 @@ public sealed class LabDbContext(DbContextOptions<LabDbContext> options) : DbCon
             e.Property(x => x.RecordedAt).HasColumnName("recorded_at");
 
             e.HasOne(x => x.SettlementHour).WithMany(h => h.Runs).HasForeignKey(x => x.SettlementHourId).OnDelete(DeleteBehavior.Restrict);
-            // One run per version per hour. The unique index on (hour, source file) is deliberately absent:
-            // adding it is the fix that lesson 8 teaches.
+            // One run per version per hour.
+            // And one run per source file per hour: a meter file that arrives again must not create another run.
+            e.HasIndex(x => new { x.SettlementHourId, x.SourceFileId }).IsUnique().HasDatabaseName(SourceFileIndexName);
             e.HasIndex(x => new { x.SettlementHourId, x.RunVersion }).IsUnique();
         });
     }

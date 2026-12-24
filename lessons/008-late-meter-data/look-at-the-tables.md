@@ -72,4 +72,4 @@ There are two tables.
 
 Each run row holds the statement figures (`net_settlement_cad` is what the account owes) and an `inputs` column with the exact trades, prices and meter readings that were used. Money columns are `numeric(18,4)`: exact decimals with four places, never floating point.
 
-Two things to notice before you start. Each hour can have only one run for each version number, and the database refuses a second. And `source_file_id` records which meter file a run came from.
+Each hour can have only one run for each version number, and the database refuses a second.

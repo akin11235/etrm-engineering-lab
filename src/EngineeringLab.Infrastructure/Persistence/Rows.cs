@@ -25,7 +25,7 @@ public sealed class SettlementRunRow
 
     public int RunVersion { get; set; }
 
-    /// <summary>Which meter-data file produced this run. Null for the first run. Lesson 8 is about this column.</summary>
+    /// <summary>Which meter-data file produced this run. Null for the first run.</summary>
     public string? SourceFileId { get; set; }
 
     public required string IdempotencyKey { get; set; }

@@ -39,9 +39,10 @@ public sealed class SettlementRunService(ISettlementRunStore store, TimeProvider
 
     /// <summary>
     /// A corrected meter file arrives for an hour that was already settled. Settles the hour again with the new readings,
-    /// as the next run, and records the difference from the run before it.
+    /// as the next run, and records the difference from the run before it. A file already received is not applied twice:
+    /// the run it produced is returned. The same file id with different readings is refused.
     /// </summary>
-    public async Task<StoredRun> ReviseHourAsync(
+    public async Task<RevisionResult> ReviseHourAsync(
         Guid settlementHourId,
         string sourceFileId,
         IReadOnlyList<MeterInterval> meterIntervals,
@@ -71,9 +72,46 @@ public sealed class SettlementRunService(ISettlementRunStore store, TimeProvider
             rtIntervalPrices: inputs.RtIntervalPrices);
         var delta = SettlementEngine.CalculateRestatementDelta(prior.Statement, statement);
 
-        var run = new StoredRun(statement, sourceFileId, delta, inputs, clock.GetUtcNow());
-        await store.AddRunAsync(settlementHourId, run, cancellationToken);
-        return run;
+        var already = hour.Runs.FirstOrDefault(r => r.SourceFileId == sourceFileId);
+        if (already is not null)
+        {
+            return Received(already, sourceFileId, meterIntervals);
+        }
+
+        // The database keeps microseconds. Rounding here means the answer to a repeat, read back from the database,
+        // is identical to the answer given the first time.
+        var recordedAt = new DateTimeOffset(clock.GetUtcNow().Ticks / 10 * 10, TimeSpan.Zero);
+        var run = new StoredRun(statement, sourceFileId, delta, inputs, recordedAt);
+        try
+        {
+            await store.AddRunAsync(settlementHourId, run, cancellationToken);
+            return new RevisionResult(run, Created: true);
+        }
+        catch (DuplicateSourceFileException)
+        {
+            // The same file arrived twice at once and the other request stored it first. Answer as if we had seen it earlier.
+            var latest = await store.FindAsync(settlementHourId, cancellationToken)
+                ?? throw new SettlementHourNotFoundException($"No settlement hour {settlementHourId}");
+            return Received(latest.Runs.First(r => r.SourceFileId == sourceFileId), sourceFileId, meterIntervals);
+        }
+    }
+
+    private static RevisionResult Received(StoredRun existing, string sourceFileId, IReadOnlyList<MeterInterval> meterIntervals) =>
+        SameReadings(existing.Inputs.MeterIntervals, meterIntervals)
+            ? new RevisionResult(existing, Created: false)
+            : throw new SourceFileConflictException($"Source file {sourceFileId} was already received with different readings");
+
+    /// <summary>Readings are the same if every interval start has the same value, whatever the order or the formatting.</summary>
+    private static bool SameReadings(IReadOnlyList<MeterInterval> stored, IReadOnlyList<MeterInterval> received)
+    {
+        if (stored.Count != received.Count)
+        {
+            return false;
+        }
+
+        return stored.OrderBy(m => m.IntervalStart.UtcDateTime)
+            .Zip(received.OrderBy(m => m.IntervalStart.UtcDateTime), (a, b) => a.IntervalStart == b.IntervalStart && a.ActualMwh == b.ActualMwh)
+            .All(same => same);
     }
 
     public Task ResetAllAsync(CancellationToken cancellationToken) => store.ResetAllAsync(cancellationToken);

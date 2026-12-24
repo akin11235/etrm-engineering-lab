@@ -57,7 +57,14 @@ public sealed class EfSettlementRunStore(LabDbContext db) : ISettlementRunStore
     public async Task AddRunAsync(Guid settlementHourId, StoredRun run, CancellationToken cancellationToken)
     {
         db.SettlementRuns.Add(ToRow(settlementHourId, run));
-        await db.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation, ConstraintName: LabDbContext.SourceFileIndexName })
+        {
+            throw new DuplicateSourceFileException();
+        }
     }
 
     public async Task<IReadOnlyList<StoredHourSummary>> ListRecentAsync(int limit, CancellationToken cancellationToken)

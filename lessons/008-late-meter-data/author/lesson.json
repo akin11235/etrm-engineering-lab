@@ -1,0 +1,24 @@
+{
+  "id": "008-late-meter-data",
+  "title": "Late meter data",
+  "verification": {
+    "project": "lessons/008-late-meter-data/tests/EngineeringLab.Lesson08.Tests.csproj",
+    "mustFailAtStart": [
+      "The_same_corrected_file_sent_twice_leaves_exactly_two_runs",
+      "The_repeat_returns_the_original_run_2_and_its_delta_not_a_new_run",
+      "The_same_file_id_with_different_readings_is_refused_and_changes_nothing"
+    ]
+  },
+  "spoilerTerms": [
+    "KNOWN_BUG",
+    "deliberately absent",
+    "lesson 8 teaches",
+    "reference solution",
+    "ux_settlement_runs_hour_source_file",
+    "OneRunPerSourceFile",
+    "SourceFileConflictException",
+    "DuplicateSourceFileException",
+    "RevisionResult",
+    "Lesson08.Tests"
+  ]
+}

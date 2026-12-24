@@ -11,4 +11,7 @@
     <Project Path="tests/EngineeringLab.TestSupport/EngineeringLab.TestSupport.csproj" />
     <Project Path="tests/EngineeringLab.Infrastructure.Tests/EngineeringLab.Infrastructure.Tests.csproj" />
   </Folder>
+  <Folder Name="/lessons/">
+    <Project Path="lessons/008-late-meter-data/tests/EngineeringLab.Lesson08.Tests.csproj" />
+  </Folder>
 </Solution>

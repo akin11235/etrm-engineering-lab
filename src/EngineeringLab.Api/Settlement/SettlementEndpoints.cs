@@ -60,8 +60,9 @@ public static class SettlementEndpoints
         {
             try
             {
-                var run = await service.ReviseHourAsync(settlementHourId, request.SourceFileId, request.MeterIntervals, ct);
-                return Results.Created($"/settlement-runs/{settlementHourId}", SettlementRunResponse.From(run));
+                var result = await service.ReviseHourAsync(settlementHourId, request.SourceFileId, request.MeterIntervals, ct);
+                var body = SettlementRunResponse.From(result.Run);
+                return result.Created ? Results.Created($"/settlement-runs/{settlementHourId}", body) : Results.Ok(body);
             }
             catch (SettlementHourNotFoundException ex)
             {
@@ -70,6 +71,10 @@ public static class SettlementEndpoints
             catch (InvalidSettlementInputException ex)
             {
                 return Results.Problem(detail: ex.Message, title: "The inputs cannot be settled", statusCode: StatusCodes.Status422UnprocessableEntity);
+            }
+            catch (SourceFileConflictException ex)
+            {
+                return Results.Problem(detail: ex.Message, title: "Source file conflict", statusCode: StatusCodes.Status409Conflict);
             }
         }).WithName("ReviseHour");
 

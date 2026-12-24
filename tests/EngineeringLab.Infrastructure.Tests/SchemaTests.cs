@@ -26,7 +26,7 @@ public sealed class SchemaTests(PostgresFixture postgres) : IClassFixture<Postgr
         await using var db = postgres.NewContext();
 
         Assert.Empty(await db.Database.GetPendingMigrationsAsync());
-        Assert.Contains("CreateSettlementTables", (await db.Database.GetAppliedMigrationsAsync()).Single());
+        Assert.Contains(await db.Database.GetAppliedMigrationsAsync(), m => m.EndsWith("CreateSettlementTables", StringComparison.Ordinal));
         // The tables exist and can be queried. (The tests share one database, so they are not necessarily empty.)
         Assert.True(await db.SettlementHours.CountAsync() >= 0);
         Assert.True(await db.SettlementRuns.CountAsync() >= 0);

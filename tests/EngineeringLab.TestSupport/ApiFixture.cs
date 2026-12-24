@@ -1,8 +1,8 @@
 using EngineeringLab.Infrastructure.Persistence;
-using EngineeringLab.TestSupport;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Xunit;
 
-namespace EngineeringLab.Api.Tests;
+namespace EngineeringLab.TestSupport;
 
 /// <summary>The real app, in memory, talking to a real PostgreSQL in Docker. One per test run, shared by every test.</summary>
 public sealed class ApiFixture : IAsyncLifetime
@@ -38,6 +38,3 @@ public sealed class ApiFixture : IAsyncLifetime
         await _database.DisposeAsync();
     }
 }
-
-[CollectionDefinition("api")]
-public sealed class ApiTestGroup : ICollectionFixture<ApiFixture>;

@@ -22,7 +22,7 @@ Each step pairs one backend piece with the learner-facing piece that matches it,
 | 2 | `POST` an hour's inputs: run the engine, store run 1 with a snapshot of its inputs | The state view shows run 1 (the "At the start" mockup state), and curl commands in the lesson text | The API returns the 4,000 statement from the fixture | Built 2026-12-24, waiting for review |
 | 3 | The naive revision endpoint: creates run 2 from run 1's stored inputs, and creates another run each time it is called | The "After" state of the view, and lesson text that tells the learner to submit the same file twice and watch | One test shows run 2 at +200. One shows the duplicate bug: the file sent twice creates two runs | Built 2026-12-24, waiting for review |
 | 4 | The read-only state view, a plain static page served by the API, growing from steps 2 and 3 | It becomes the page the learner uses, matching the mockup | The owner opens it and compares it with the mockup | Built 2026-12-24, waiting for review |
-| 5 | The verification tests (`Lesson08...`) and the reference solution | The Prove step text, with test names that state business outcomes | Red-green: tests 7 to 9 in the card fail on the starting state and pass on the solution, and tests 1 to 6 pass on both. The export of the starting repo contains no `author/`, `tests/` or `patch/` | Not started |
+| 5 | The verification tests (`Lesson08...`) and the reference solution | The Prove step text, with test names that state business outcomes | Red-green: tests 7 to 9 in the card fail on the starting state and pass on the solution, and tests 1 to 6 pass on both. The export of the starting repo contains no `author/`, `tests/` or `patch/` | Built 2026-12-24, waiting for review |
 | 6 | The starting-state branch and the setup commands | The finished lesson, ready to follow | The owner does the lesson cold, from a clean checkout, using only what is written | Not started |
 | 7 | Nothing | Two or three developers try it while the owner watches | Note where each gets stuck | Not started |
 
@@ -162,3 +162,32 @@ All recorded in `docs/04-decisions-and-risks.md`.
 **Process note:** the owner was using the page in a browser on the shared development database while checks were being run. Clearing that database between checks wiped their practice data. From now on, browser checks run against a separate database and port.
 
 **Still not built:** reset the code (step 6); the Engineer and Prove tabs (steps 5 and 6).
+
+### Step 5: the reference solution, the verification tests and the red-green check (2026-12-24)
+
+**The shape (from `docs/03-environment.md`, now built):** `src/` is the finished reference system, with the lesson's fix in it. `patch/start-state.patch` takes the fix out again, which gives the starting state learners get. So `main` is always green.
+
+**Built:**
+- **The reference solution.** A repeat of a corrected file returns the run it already produced (`200`). The same file id with different readings is refused (`409`). Readings are compared by interval start and value, not by order or text. A unique index on (hour, source file id) enforces it in the database, and if two copies arrive at once the loser is answered as a repeat. New migration `OneRunPerSourceFile`.
+- **The nine verification tests**, `lessons/008-late-meter-data/tests/`, named as business outcomes and talking to the app over HTTP only. Shared helpers (`ApiFixture`, `SampleHour`) moved into `tests/EngineeringLab.TestSupport`.
+- **`patch/start-state.patch`**: the eight solution files, generated as the difference from the reference to the starting state used in steps 1 to 4 (the page is not in it).
+- **`scripts/lesson_tools.py`** with `export` and `check`, plus `author/lesson.json` (which tests must fail at the start, and the banned spoiler terms). The export is an allowlist, built from the working tree, with no history.
+- **CI job `lesson-check`** runs the check for lesson 8.
+- **Page:** tabs are now Scenario, Explore, Engineer, Prove. Engineer has the task, where to work and commands. Prove has the nine statements with how to check each by hand, and three hints. Notifications are a running list, and Start again uses a custom confirmation card and now clears both lists.
+
+**Results:**
+- Green: the reference passes all 9. Red: on the starting state exactly 7, 8 and 9 fail; 1 to 6 pass.
+- The export has 63 files, no `author/`, `tests/`, `patch/`, `docs/`, `CLAUDE.md`, `.github/` or history, none of the banned terms, and it builds and passes its own tests (Domain, Api, Infrastructure).
+- Whole repository: 125 tests pass in Debug and Release (91 Domain, 21 Api, 9 lesson, 4 Infrastructure).
+
+**Found by the check, fixed:** the first run failed because removing the lessons folder from the export's solution file left a dangling tag. The first run of the tests also found that the answer to a repeat differed from the first answer by one digit of recorded time (the app has 7 decimal digits, the database keeps 6). The reference now rounds the clock to microseconds in the revision path.
+
+**Spoilers removed from the starting state:** a test named after the bug, two code comments naming the fix, and a message on the page that hinted at a 200 reply.
+
+**Seen in a browser:** the Engineer and Prove tabs, tab switching and the address, the notification list and the confirmation card, on a separate copy of the app. Not seen: phone width after these changes.
+
+**Open (needs the owner):**
+1. **How does a learner run the nine tests themselves?** The tests must not sit in their workspace, where they could be edited. Options: ship them compiled and run them over HTTP against the learner's running app (black box, which the tests already are), or a hosted runner later. The Prove tab says honestly that a one-command way is not built yet. Step 6 needs a decision.
+2. **A ticket in the Engineer tab** (proposed, awaiting a yes): a fictional Jira-style ticket that carries the acceptance criteria and links each one to a Prove statement.
+3. **Reset the code** (step 6).
+4. The Explore tab's text and the Scenario "Where to start" pointer say "Explore". The older step 4 log entry still says "Understand" and "Try it".

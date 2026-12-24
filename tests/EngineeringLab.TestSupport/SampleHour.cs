@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace EngineeringLab.Api.Tests;
+namespace EngineeringLab.TestSupport;
 
 /// <summary>
 /// The worked example from the lesson card: 100 MWh bought day-ahead at 40, real-time price 50, for 14:00 UTC on 15 July 2026.

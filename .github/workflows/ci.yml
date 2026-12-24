@@ -16,3 +16,14 @@ jobs:
       - run: dotnet restore
       - run: dotnet build --no-restore --configuration Release
       - run: dotnet test --no-build --configuration Release
+
+  # Proves each lesson is solvable and not already solved: its tests fail on the starting state and pass on the reference,
+  # and the learner export has no author material or solution in it.
+  lesson-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: python3 scripts/lesson_tools.py check lessons/008-late-meter-data

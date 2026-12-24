@@ -139,6 +139,10 @@ namespace EngineeringLab.Infrastructure.Persistence.Migrations
                     b.HasIndex("SettlementHourId", "RunVersion")
                         .IsUnique();
 
+                    b.HasIndex("SettlementHourId", "SourceFileId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_settlement_runs_hour_source_file");
+
                     b.ToTable("settlement_runs", (string)null);
                 });
 

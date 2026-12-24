@@ -101,18 +101,4 @@ public class ReviseHourTests(ApiFixture api)
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
-
-    [Fact]
-    [Trait("Lesson08", "bug-in-the-starting-system")]
-    public async Task KNOWN_BUG_the_same_file_sent_twice_creates_a_third_run()
-    {
-        // This test records what the starting system does wrong. The lesson is to make it stop. It is not part of the
-        // verification tests: the reference solution deletes it, and the learner's tests say the opposite.
-        var (hourId, _) = await SettledHour();
-
-        await Revise(hourId, "FILE-A");
-        await Revise(hourId, "FILE-A");
-
-        Assert.Equal(3, (await Runs(hourId)).GetArrayLength());
-    }
 }

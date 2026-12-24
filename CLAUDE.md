@@ -17,9 +17,11 @@ docker compose up -d --wait                             # local PostgreSQL (stop
 dotnet tool restore                                    # pins dotnet-ef to the version in dotnet-tools.json
 dotnet ef database update --project src/EngineeringLab.Infrastructure   # apply migrations to the local database
 dotnet ef migrations add <Name> --project src/EngineeringLab.Infrastructure --output-dir Persistence/Migrations
+python3 scripts/lesson_tools.py check lessons/008-late-meter-data     # the red-green check (needs Docker; a few minutes)
+python3 scripts/lesson_tools.py export lessons/008-late-meter-data OUT_DIR   # build the learner's starting repo
 ```
 
-CI (`.github/workflows/ci.yml`) restores, builds in Release and tests. It is green on GitHub (private repo `akin11235/etrm-engineering-lab`). The `gh` tool is not installed in the agent environment, so ask the owner to look at the Actions tab.
+CI (`.github/workflows/ci.yml`) restores, builds in Release and tests, and runs the red-green check for each lesson. It is green on GitHub (private repo `akin11235/etrm-engineering-lab`). The `gh` tool is not installed in the agent environment, so ask the owner to look at the Actions tab.
 
 ## Where things are
 
@@ -32,7 +34,9 @@ CI (`.github/workflows/ci.yml`) restores, builds in Release and tests. It is gre
 | Fixture tests | `tests/EngineeringLab.Domain.Tests/` (`Golden.cs` reads and maps the fixtures; `SettlementGoldenTests.cs` runs every case) |
 | Golden fixtures, owned here | `fixtures/golden/` (see its README) |
 | Product, curriculum, environment design | `docs/01-product.md`, `02-curriculum.md`, `03-environment.md` |
-| One folder per lesson. `author/` holds the card, mockup, build plan and solution, and is never exported to learners. Lesson 8's step status is in `author/build-plan.md` | `lessons/<number>-<name>/` |
+| One folder per lesson. `author/` (card, mockup, build plan, `lesson.json`), `tests/` (verification tests) and `patch/` are never exported to learners. Lesson 8's step status is in `author/build-plan.md` | `lessons/<number>-<name>/` |
+| The lesson page learners use (tabs Scenario, Explore, Engineer, Prove), served by the API | `src/EngineeringLab.Api/wwwroot/index.html` |
+| Export and red-green tooling, shared by every lesson | `scripts/lesson_tools.py` |
 | A guided tour of the code and tests, with exercises | `docs/06-tutorial-whats-in-the-lab.md` |
 | What a learner sees, and a clickable mockup | `docs/05-learner-experience.md`, `lessons/008-late-meter-data/author/mockup.html` |
 | Architecture and decision records | `docs/reference-system/` (ADRs 0001 to 0005) |
@@ -43,7 +47,10 @@ CI (`.github/workflows/ci.yml`) restores, builds in Release and tests. It is gre
 - **Nothing about the name is verified.** Trademark and domain availability for "ETRM Engineering Lab" have not been checked.
 - **Lesson numbers come from the golden fixtures in this repo** (`fixtures/golden/`), or from a case run in this repo's own tests, never from invented figures. A figure worked by hand is labelled as such.
 - **Golden fixtures belong to this repo.** They were first exported from the separate simulator and copied here. Change an expected value only with a stated reason in the decisions document.
-- **Vocabulary:** "Level" is a curriculum level (1 to 5). "Milestone" is a step in the product plan. Lesson steps are Understand, Engineer, Prove. Do not mix in other words for these (for example "Stage" or "Phase"), so each term means one thing.
+- **Vocabulary:** "Level" is a curriculum level (1 to 5). "Milestone" is a step in the product plan. The lesson page has four tabs: Scenario, Explore, Engineer, Prove. Do not mix in other words for these (for example "Stage" or "Phase"), so each term means one thing.
+- **`src/` is the finished reference system, and a lesson's starting state is generated from it.** `lessons/<n>/patch/start-state.patch` takes the solution back out. Never hand-edit the patch: change the code, then regenerate it (the diff from the reference to the starting state, limited to the files the lesson changes). `main` is always all green; the red-green check proves the lesson's tests fail on the starting state and pass on the reference.
+- **Nothing in the starting state may hint at the solution:** no comments, test names or messages that name it. The list of banned terms is `spoilerTerms` in `author/lesson.json`, and the export check fails on them.
+- **Verification tests talk to the app over HTTP only** (`lessons/<n>/tests/`), so any correct solution passes.
 - Keep the Domain project free of framework and I/O references. Money is `decimal`, rounded half away from zero to four places. Warnings are errors. The reference system is built in slices a lesson needs, starting with pilot 1.
 - **Parsing stays out of the Domain project.** Fixture JSON is read and mapped in the test project.
 - The mockup is a picture of the target, not working software. Do not claim a UI works unless it was seen in a browser.

@@ -1,0 +1,381 @@
+diff --git a/src/EngineeringLab.Api/Settlement/SettlementEndpoints.cs b/src/EngineeringLab.Api/Settlement/SettlementEndpoints.cs
+index bb0dc8e..af3be42 100644
+--- a/src/EngineeringLab.Api/Settlement/SettlementEndpoints.cs
++++ b/src/EngineeringLab.Api/Settlement/SettlementEndpoints.cs
+@@ -60,9 +60,8 @@ public static class SettlementEndpoints
+         {
+             try
+             {
+-                var result = await service.ReviseHourAsync(settlementHourId, request.SourceFileId, request.MeterIntervals, ct);
+-                var body = SettlementRunResponse.From(result.Run);
+-                return result.Created ? Results.Created($"/settlement-runs/{settlementHourId}", body) : Results.Ok(body);
++                var run = await service.ReviseHourAsync(settlementHourId, request.SourceFileId, request.MeterIntervals, ct);
++                return Results.Created($"/settlement-runs/{settlementHourId}", SettlementRunResponse.From(run));
+             }
+             catch (SettlementHourNotFoundException ex)
+             {
+@@ -72,10 +71,6 @@ public static class SettlementEndpoints
+             {
+                 return Results.Problem(detail: ex.Message, title: "The inputs cannot be settled", statusCode: StatusCodes.Status422UnprocessableEntity);
+             }
+-            catch (SourceFileConflictException ex)
+-            {
+-                return Results.Problem(detail: ex.Message, title: "Source file conflict", statusCode: StatusCodes.Status409Conflict);
+-            }
+         }).WithName("ReviseHour");
+ 
+         // The sample request from the lesson folder, embedded in the app so the page and the lesson text share one file.
+diff --git a/src/EngineeringLab.Application/Settlement/SettlementRunService.cs b/src/EngineeringLab.Application/Settlement/SettlementRunService.cs
+index 1314df5..e6c6c47 100644
+--- a/src/EngineeringLab.Application/Settlement/SettlementRunService.cs
++++ b/src/EngineeringLab.Application/Settlement/SettlementRunService.cs
+@@ -39,10 +39,9 @@ public sealed class SettlementRunService(ISettlementRunStore store, TimeProvider
+ 
+     /// <summary>
+     /// A corrected meter file arrives for an hour that was already settled. Settles the hour again with the new readings,
+-    /// as the next run, and records the difference from the run before it. A file already received is not applied twice:
+-    /// the run it produced is returned. The same file id with different readings is refused.
++    /// as the next run, and records the difference from the run before it.
+     /// </summary>
+-    public async Task<RevisionResult> ReviseHourAsync(
++    public async Task<StoredRun> ReviseHourAsync(
+         Guid settlementHourId,
+         string sourceFileId,
+         IReadOnlyList<MeterInterval> meterIntervals,
+@@ -72,46 +71,9 @@ public sealed class SettlementRunService(ISettlementRunStore store, TimeProvider
+             rtIntervalPrices: inputs.RtIntervalPrices);
+         var delta = SettlementEngine.CalculateRestatementDelta(prior.Statement, statement);
+ 
+-        var already = hour.Runs.FirstOrDefault(r => r.SourceFileId == sourceFileId);
+-        if (already is not null)
+-        {
+-            return Received(already, sourceFileId, meterIntervals);
+-        }
+-
+-        // The database keeps microseconds. Rounding here means the answer to a repeat, read back from the database,
+-        // is identical to the answer given the first time.
+-        var recordedAt = new DateTimeOffset(clock.GetUtcNow().Ticks / 10 * 10, TimeSpan.Zero);
+-        var run = new StoredRun(statement, sourceFileId, delta, inputs, recordedAt);
+-        try
+-        {
+-            await store.AddRunAsync(settlementHourId, run, cancellationToken);
+-            return new RevisionResult(run, Created: true);
+-        }
+-        catch (DuplicateSourceFileException)
+-        {
+-            // The same file arrived twice at once and the other request stored it first. Answer as if we had seen it earlier.
+-            var latest = await store.FindAsync(settlementHourId, cancellationToken)
+-                ?? throw new SettlementHourNotFoundException($"No settlement hour {settlementHourId}");
+-            return Received(latest.Runs.First(r => r.SourceFileId == sourceFileId), sourceFileId, meterIntervals);
+-        }
+-    }
+-
+-    private static RevisionResult Received(StoredRun existing, string sourceFileId, IReadOnlyList<MeterInterval> meterIntervals) =>
+-        SameReadings(existing.Inputs.MeterIntervals, meterIntervals)
+-            ? new RevisionResult(existing, Created: false)
+-            : throw new SourceFileConflictException($"Source file {sourceFileId} was already received with different readings");
+-
+-    /// <summary>Readings are the same if every interval start has the same value, whatever the order or the formatting.</summary>
+-    private static bool SameReadings(IReadOnlyList<MeterInterval> stored, IReadOnlyList<MeterInterval> received)
+-    {
+-        if (stored.Count != received.Count)
+-        {
+-            return false;
+-        }
+-
+-        return stored.OrderBy(m => m.IntervalStart.UtcDateTime)
+-            .Zip(received.OrderBy(m => m.IntervalStart.UtcDateTime), (a, b) => a.IntervalStart == b.IntervalStart && a.ActualMwh == b.ActualMwh)
+-            .All(same => same);
++        var run = new StoredRun(statement, sourceFileId, delta, inputs, clock.GetUtcNow());
++        await store.AddRunAsync(settlementHourId, run, cancellationToken);
++        return run;
+     }
+ 
+     public Task ResetAllAsync(CancellationToken cancellationToken) => store.ResetAllAsync(cancellationToken);
+diff --git a/src/EngineeringLab.Application/Settlement/Types.cs b/src/EngineeringLab.Application/Settlement/Types.cs
+index 4288e0d..9443563 100644
+--- a/src/EngineeringLab.Application/Settlement/Types.cs
++++ b/src/EngineeringLab.Application/Settlement/Types.cs
+@@ -46,15 +46,6 @@ public sealed record StoredHourSummary(
+     int RunCount,
+     decimal LatestNetSettlementCad);
+ 
+-/// <summary>The outcome of a corrected file: the run it belongs to, and whether this call created it.</summary>
+-public sealed record RevisionResult(StoredRun Run, bool Created);
+-
+-/// <summary>A source file id has already been received for this hour, with different readings.</summary>
+-public sealed class SourceFileConflictException(string message) : Exception(message);
+-
+-/// <summary>The store found that this hour already has a run from this source file. Another request got there first.</summary>
+-public sealed class DuplicateSourceFileException : Exception;
+-
+ /// <summary>There is no settlement hour with that id.</summary>
+ public sealed class SettlementHourNotFoundException(string message) : Exception(message);
+ 
+diff --git a/src/EngineeringLab.Infrastructure/Persistence/EfSettlementRunStore.cs b/src/EngineeringLab.Infrastructure/Persistence/EfSettlementRunStore.cs
+index 6b82738..18c03dd 100644
+--- a/src/EngineeringLab.Infrastructure/Persistence/EfSettlementRunStore.cs
++++ b/src/EngineeringLab.Infrastructure/Persistence/EfSettlementRunStore.cs
+@@ -57,14 +57,7 @@ public sealed class EfSettlementRunStore(LabDbContext db) : ISettlementRunStore
+     public async Task AddRunAsync(Guid settlementHourId, StoredRun run, CancellationToken cancellationToken)
+     {
+         db.SettlementRuns.Add(ToRow(settlementHourId, run));
+-        try
+-        {
+-            await db.SaveChangesAsync(cancellationToken);
+-        }
+-        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation, ConstraintName: LabDbContext.SourceFileIndexName })
+-        {
+-            throw new DuplicateSourceFileException();
+-        }
++        await db.SaveChangesAsync(cancellationToken);
+     }
+ 
+     public async Task<IReadOnlyList<StoredHourSummary>> ListRecentAsync(int limit, CancellationToken cancellationToken)
+diff --git a/src/EngineeringLab.Infrastructure/Persistence/LabDbContext.cs b/src/EngineeringLab.Infrastructure/Persistence/LabDbContext.cs
+index bdd3f6f..08d8fe8 100644
+--- a/src/EngineeringLab.Infrastructure/Persistence/LabDbContext.cs
++++ b/src/EngineeringLab.Infrastructure/Persistence/LabDbContext.cs
+@@ -4,8 +4,6 @@ namespace EngineeringLab.Infrastructure.Persistence;
+ 
+ public sealed class LabDbContext(DbContextOptions<LabDbContext> options) : DbContext(options)
+ {
+-    public const string SourceFileIndexName = "ux_settlement_runs_hour_source_file";
+-
+     public DbSet<SettlementHourRow> SettlementHours => Set<SettlementHourRow>();
+     public DbSet<SettlementRunRow> SettlementRuns => Set<SettlementRunRow>();
+ 
+@@ -48,8 +46,6 @@ public sealed class LabDbContext(DbContextOptions<LabDbContext> options) : DbCon
+ 
+             e.HasOne(x => x.SettlementHour).WithMany(h => h.Runs).HasForeignKey(x => x.SettlementHourId).OnDelete(DeleteBehavior.Restrict);
+             // One run per version per hour.
+-            // And one run per source file per hour: a meter file that arrives again must not create another run.
+-            e.HasIndex(x => new { x.SettlementHourId, x.SourceFileId }).IsUnique().HasDatabaseName(SourceFileIndexName);
+             e.HasIndex(x => new { x.SettlementHourId, x.RunVersion }).IsUnique();
+         });
+     }
+diff --git a/src/EngineeringLab.Infrastructure/Persistence/Migrations/20261224144118_OneRunPerSourceFile.Designer.cs b/src/EngineeringLab.Infrastructure/Persistence/Migrations/20261224144118_OneRunPerSourceFile.Designer.cs
+deleted file mode 100644
+index c50e184..0000000
+--- a/src/EngineeringLab.Infrastructure/Persistence/Migrations/20261224144118_OneRunPerSourceFile.Designer.cs
++++ /dev/null
+@@ -1,170 +0,0 @@
+-﻿// <auto-generated />
+-using System;
+-using EngineeringLab.Infrastructure.Persistence;
+-using Microsoft.EntityFrameworkCore;
+-using Microsoft.EntityFrameworkCore.Infrastructure;
+-using Microsoft.EntityFrameworkCore.Migrations;
+-using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+-using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
+-
+-#nullable disable
+-
+-namespace EngineeringLab.Infrastructure.Persistence.Migrations
+-{
+-    [DbContext(typeof(LabDbContext))]
+-    [Migration("20261224144118_OneRunPerSourceFile")]
+-    partial class OneRunPerSourceFile
+-    {
+-        /// <inheritdoc />
+-        protected override void BuildTargetModel(ModelBuilder modelBuilder)
+-        {
+-#pragma warning disable 612, 618
+-            modelBuilder
+-                .HasAnnotation("ProductVersion", "10.0.16")
+-                .HasAnnotation("Relational:MaxIdentifierLength", 63);
+-
+-            NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+-
+-            modelBuilder.Entity("EngineeringLab.Infrastructure.Persistence.SettlementHourRow", b =>
+-                {
+-                    b.Property<Guid>("Id")
+-                        .ValueGeneratedOnAdd()
+-                        .HasColumnType("uuid")
+-                        .HasColumnName("id");
+-
+-                    b.Property<string>("AccountId")
+-                        .IsRequired()
+-                        .HasColumnType("text")
+-                        .HasColumnName("account_id");
+-
+-                    b.Property<DateTimeOffset>("DeliveryHour")
+-                        .HasColumnType("timestamp with time zone")
+-                        .HasColumnName("delivery_hour");
+-
+-                    b.Property<string>("NodeId")
+-                        .IsRequired()
+-                        .HasColumnType("text")
+-                        .HasColumnName("node_id");
+-
+-                    b.HasKey("Id");
+-
+-                    b.HasIndex("AccountId", "NodeId", "DeliveryHour")
+-                        .IsUnique();
+-
+-                    b.ToTable("settlement_hours", (string)null);
+-                });
+-
+-            modelBuilder.Entity("EngineeringLab.Infrastructure.Persistence.SettlementRunRow", b =>
+-                {
+-                    b.Property<Guid>("Id")
+-                        .ValueGeneratedOnAdd()
+-                        .HasColumnType("uuid")
+-                        .HasColumnName("id");
+-
+-                    b.Property<decimal>("DaChargeCad")
+-                        .HasPrecision(18, 4)
+-                        .HasColumnType("numeric(18,4)")
+-                        .HasColumnName("da_charge_cad");
+-
+-                    b.Property<decimal>("DaLmp")
+-                        .HasPrecision(18, 4)
+-                        .HasColumnType("numeric(18,4)")
+-                        .HasColumnName("da_lmp");
+-
+-                    b.Property<decimal>("DaScheduledMwh")
+-                        .HasPrecision(18, 4)
+-                        .HasColumnType("numeric(18,4)")
+-                        .HasColumnName("da_scheduled_mwh");
+-
+-                    b.Property<decimal>("FinSwapPnlCad")
+-                        .HasPrecision(18, 4)
+-                        .HasColumnType("numeric(18,4)")
+-                        .HasColumnName("fin_swap_pnl_cad");
+-
+-                    b.Property<string>("IdempotencyKey")
+-                        .IsRequired()
+-                        .HasColumnType("text")
+-                        .HasColumnName("idempotency_key");
+-
+-                    b.Property<decimal>("ImbalanceChargeCad")
+-                        .HasPrecision(18, 4)
+-                        .HasColumnType("numeric(18,4)")
+-                        .HasColumnName("imbalance_charge_cad");
+-
+-                    b.Property<decimal>("ImbalanceMwh")
+-                        .HasPrecision(18, 4)
+-                        .HasColumnType("numeric(18,4)")
+-                        .HasColumnName("imbalance_mwh");
+-
+-                    b.Property<string>("InputsJson")
+-                        .IsRequired()
+-                        .HasColumnType("jsonb")
+-                        .HasColumnName("inputs");
+-
+-                    b.Property<decimal>("NetSettlementCad")
+-                        .HasPrecision(18, 4)
+-                        .HasColumnType("numeric(18,4)")
+-                        .HasColumnName("net_settlement_cad");
+-
+-                    b.Property<DateTimeOffset>("RecordedAt")
+-                        .HasColumnType("timestamp with time zone")
+-                        .HasColumnName("recorded_at");
+-
+-                    b.Property<decimal?>("RestatementDeltaCad")
+-                        .HasPrecision(18, 4)
+-                        .HasColumnType("numeric(18,4)")
+-                        .HasColumnName("restatement_delta_cad");
+-
+-                    b.Property<decimal>("RtActualMwh")
+-                        .HasPrecision(18, 4)
+-                        .HasColumnType("numeric(18,4)")
+-                        .HasColumnName("rt_actual_mwh");
+-
+-                    b.Property<decimal>("RtLmp")
+-                        .HasPrecision(18, 4)
+-                        .HasColumnType("numeric(18,4)")
+-                        .HasColumnName("rt_lmp");
+-
+-                    b.Property<int>("RunVersion")
+-                        .HasColumnType("integer")
+-                        .HasColumnName("run_version");
+-
+-                    b.Property<Guid>("SettlementHourId")
+-                        .HasColumnType("uuid")
+-                        .HasColumnName("settlement_hour_id");
+-
+-                    b.Property<string>("SourceFileId")
+-                        .HasColumnType("text")
+-                        .HasColumnName("source_file_id");
+-
+-                    b.HasKey("Id");
+-
+-                    b.HasIndex("SettlementHourId", "RunVersion")
+-                        .IsUnique();
+-
+-                    b.HasIndex("SettlementHourId", "SourceFileId")
+-                        .IsUnique()
+-                        .HasDatabaseName("ux_settlement_runs_hour_source_file");
+-
+-                    b.ToTable("settlement_runs", (string)null);
+-                });
+-
+-            modelBuilder.Entity("EngineeringLab.Infrastructure.Persistence.SettlementRunRow", b =>
+-                {
+-                    b.HasOne("EngineeringLab.Infrastructure.Persistence.SettlementHourRow", "SettlementHour")
+-                        .WithMany("Runs")
+-                        .HasForeignKey("SettlementHourId")
+-                        .OnDelete(DeleteBehavior.Restrict)
+-                        .IsRequired();
+-
+-                    b.Navigation("SettlementHour");
+-                });
+-
+-            modelBuilder.Entity("EngineeringLab.Infrastructure.Persistence.SettlementHourRow", b =>
+-                {
+-                    b.Navigation("Runs");
+-                });
+-#pragma warning restore 612, 618
+-        }
+-    }
+-}
+diff --git a/src/EngineeringLab.Infrastructure/Persistence/Migrations/20261224144118_OneRunPerSourceFile.cs b/src/EngineeringLab.Infrastructure/Persistence/Migrations/20261224144118_OneRunPerSourceFile.cs
+deleted file mode 100644
+index a2ccdee..0000000
+--- a/src/EngineeringLab.Infrastructure/Persistence/Migrations/20261224144118_OneRunPerSourceFile.cs
++++ /dev/null
+@@ -1,28 +0,0 @@
+-﻿using Microsoft.EntityFrameworkCore.Migrations;
+-
+-#nullable disable
+-
+-namespace EngineeringLab.Infrastructure.Persistence.Migrations
+-{
+-    /// <inheritdoc />
+-    public partial class OneRunPerSourceFile : Migration
+-    {
+-        /// <inheritdoc />
+-        protected override void Up(MigrationBuilder migrationBuilder)
+-        {
+-            migrationBuilder.CreateIndex(
+-                name: "ux_settlement_runs_hour_source_file",
+-                table: "settlement_runs",
+-                columns: new[] { "settlement_hour_id", "source_file_id" },
+-                unique: true);
+-        }
+-
+-        /// <inheritdoc />
+-        protected override void Down(MigrationBuilder migrationBuilder)
+-        {
+-            migrationBuilder.DropIndex(
+-                name: "ux_settlement_runs_hour_source_file",
+-                table: "settlement_runs");
+-        }
+-    }
+-}
+diff --git a/src/EngineeringLab.Infrastructure/Persistence/Migrations/LabDbContextModelSnapshot.cs b/src/EngineeringLab.Infrastructure/Persistence/Migrations/LabDbContextModelSnapshot.cs
+index 6c941ff..f929487 100644
+--- a/src/EngineeringLab.Infrastructure/Persistence/Migrations/LabDbContextModelSnapshot.cs
++++ b/src/EngineeringLab.Infrastructure/Persistence/Migrations/LabDbContextModelSnapshot.cs
+@@ -139,10 +139,6 @@ namespace EngineeringLab.Infrastructure.Persistence.Migrations
+                     b.HasIndex("SettlementHourId", "RunVersion")
+                         .IsUnique();
+ 
+-                    b.HasIndex("SettlementHourId", "SourceFileId")
+-                        .IsUnique()
+-                        .HasDatabaseName("ux_settlement_runs_hour_source_file");
+-
+                     b.ToTable("settlement_runs", (string)null);
+                 });
+ 

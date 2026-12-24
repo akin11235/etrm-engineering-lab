@@ -46,6 +46,15 @@ public sealed record StoredHourSummary(
     int RunCount,
     decimal LatestNetSettlementCad);
 
+/// <summary>The outcome of a corrected file: the run it belongs to, and whether this call created it.</summary>
+public sealed record RevisionResult(StoredRun Run, bool Created);
+
+/// <summary>A source file id has already been received for this hour, with different readings.</summary>
+public sealed class SourceFileConflictException(string message) : Exception(message);
+
+/// <summary>The store found that this hour already has a run from this source file. Another request got there first.</summary>
+public sealed class DuplicateSourceFileException : Exception;
+
 /// <summary>There is no settlement hour with that id.</summary>
 public sealed class SettlementHourNotFoundException(string message) : Exception(message);
 
