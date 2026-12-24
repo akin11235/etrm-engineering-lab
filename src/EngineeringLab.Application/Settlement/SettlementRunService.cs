@@ -37,6 +37,45 @@ public sealed class SettlementRunService(ISettlementRunStore store, TimeProvider
         return await store.AddHourWithFirstRunAsync(command.AccountId, command.NodeId, deliveryHour, run, cancellationToken);
     }
 
+    /// <summary>
+    /// A corrected meter file arrives for an hour that was already settled. Settles the hour again with the new readings,
+    /// as the next run, and records the difference from the run before it.
+    /// </summary>
+    public async Task<StoredRun> ReviseHourAsync(
+        Guid settlementHourId,
+        string sourceFileId,
+        IReadOnlyList<MeterInterval> meterIntervals,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(meterIntervals);
+
+        if (string.IsNullOrWhiteSpace(sourceFileId))
+        {
+            throw new InvalidSettlementInputException("A source file id is required");
+        }
+
+        var hour = await store.FindAsync(settlementHourId, cancellationToken)
+            ?? throw new SettlementHourNotFoundException($"No settlement hour {settlementHourId}");
+
+        var prior = hour.Runs[^1];
+        var inputs = prior.Inputs with { MeterIntervals = meterIntervals };
+        var statement = SettlementEngine.SettleHour(
+            hour.AccountId,
+            hour.NodeId,
+            hour.DeliveryHour,
+            inputs.Trades,
+            inputs.DaPrice,
+            inputs.RtPrice,
+            inputs.MeterIntervals,
+            runVersion: prior.Statement.RunVersion + 1,
+            rtIntervalPrices: inputs.RtIntervalPrices);
+        var delta = SettlementEngine.CalculateRestatementDelta(prior.Statement, statement);
+
+        var run = new StoredRun(statement, sourceFileId, delta, inputs, clock.GetUtcNow());
+        await store.AddRunAsync(settlementHourId, run, cancellationToken);
+        return run;
+    }
+
     public Task<IReadOnlyList<StoredHourSummary>> ListRecentAsync(CancellationToken cancellationToken) =>
         store.ListRecentAsync(limit: 100, cancellationToken);
 

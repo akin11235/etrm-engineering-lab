@@ -46,5 +46,8 @@ public sealed record StoredHourSummary(
     int RunCount,
     decimal LatestNetSettlementCad);
 
+/// <summary>There is no settlement hour with that id.</summary>
+public sealed class SettlementHourNotFoundException(string message) : Exception(message);
+
 /// <summary>That account, node and hour has already been settled.</summary>
 public sealed class HourAlreadySettledException(string message) : Exception(message);

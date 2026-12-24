@@ -20,7 +20,7 @@ Each step pairs one backend piece with the learner-facing piece that matches it,
 | 0 | Nothing | **The lesson card:** the story, the numbers (100 revised to 104, 4,000 to 4,200, +200), what is broken at the start, what the learner must achieve, the request and response format, and the test names | The owner approves the card | Approved 2026-12-23 |
 | 1 | PostgreSQL through EF Core, a migration for stored runs, a Testcontainers test setup | "Look at the tables" section: how to open the database and what a run row holds | The migration builds a database from empty, and a test saves and reads a run | Built 2026-12-23, waiting for review |
 | 2 | `POST` an hour's inputs: run the engine, store run 1 with a snapshot of its inputs | The state view shows run 1 (the "At the start" mockup state), and curl commands in the lesson text | The API returns the 4,000 statement from the fixture | Built 2026-12-24, waiting for review |
-| 3 | The naive revision endpoint: creates run 2 from run 1's stored inputs, and creates another run each time it is called | The "After" state of the view, and lesson text that tells the learner to submit the same file twice and watch | One test shows run 2 at +200. One shows the duplicate bug: the file sent twice creates two runs | Not started |
+| 3 | The naive revision endpoint: creates run 2 from run 1's stored inputs, and creates another run each time it is called | The "After" state of the view, and lesson text that tells the learner to submit the same file twice and watch | One test shows run 2 at +200. One shows the duplicate bug: the file sent twice creates two runs | Built 2026-12-24, waiting for review |
 | 4 | The read-only state view, a plain static page served by the API, growing from steps 2 and 3 | It becomes the page the learner uses, matching the mockup | The owner opens it and compares it with the mockup | Not started |
 | 5 | The verification tests (`Lesson08...`) and the reference solution | The Prove step text, with test names that state business outcomes | Red-green: tests 7 to 9 in the card fail on the starting state and pass on the solution, and tests 1 to 6 pass on both. The export of the starting repo contains no `author/`, `tests/` or `patch/` | Not started |
 | 6 | The starting-state branch and the setup commands | The finished lesson, ready to follow | The owner does the lesson cold, from a clean checkout, using only what is written | Not started |
@@ -113,3 +113,21 @@ All recorded in `docs/04-decisions-and-risks.md`.
 **Decisions:** the button is the one write on an otherwise read-only page (owner's choice). Clicking it twice shows the 409, which is deliberate: it is the first lesson in "already done".
 
 **Not done:** the mockup has not been updated to match (start/after toggle and Understand/Engineer/Prove tabs are still only in the mockup); the page will show run 2 and the duplicate in step 3.
+
+### Step 3: the naive revision endpoint (2026-12-24)
+
+**Built:**
+- `POST /settlement-runs/{id}/revisions` with `sourceFileId` and `meterIntervals`. `SettlementRunService.ReviseHourAsync` takes the latest run's stored inputs, replaces the readings, settles as the next version, computes the delta with the engine's own `CalculateRestatementDelta`, and stores run N+1 with the file id. Refusals: `404` unknown hour, `422` wrong number of readings or no file id. Success is `201` with the new run.
+- **It is naive on purpose:** it never looks at the source file id, so every call creates a new run. The reference solution changes `ReviseHourAsync` and the store.
+- The page has a second button, "Send the corrected meter file", enabled once an hour is selected. Both sample files are embedded from `lessons/008-late-meter-data/samples/`.
+- Learner text: `try-a-corrected-file.md`. It tells the learner to send the file twice and asks whether that is what they would want. It does not name the problem.
+- 7 new API tests (114 in all). `KNOWN_BUG_the_same_file_sent_twice_creates_a_third_run` records the bug and is tagged `Lesson08=bug-in-the-starting-system`. Step 5 must delete it from the solution, and the learner's tests say the opposite.
+
+**Seen in a browser:** headless Chromium, driven by script: settle, send the corrected file (run 2, 4,200, +200.0000), send it again (run 3, change 0.0000). The log shortens ids to `{id}`. No console errors.
+**Found by looking:** the picker text was cut off and the log shortened paths badly (both fixed).
+
+**Known gaps, on purpose or deferred:**
+- Two revisions at the same moment can pick the same next version number. The unique index on (hour, version) stops the second, but the API would answer 500 rather than a clean error. Concurrency is lesson 18's subject, so this is left alone and noted.
+- Revisions use run 1's trades and prices, as the card says. Corrected prices are lesson 3.
+
+**Changed from the card or mockup:** nothing in the card. The mockup's "after" state is now real.

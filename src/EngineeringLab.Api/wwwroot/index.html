@@ -26,7 +26,7 @@
   .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:24px; }
   .card.small { padding:20px; }
   .controls { display:flex; flex-wrap:wrap; gap:14px 18px; align-items:center; }
-  .controls label { display:flex; flex:1 1 280px; min-width:0; flex-wrap:wrap; align-items:center; gap:8px; font-size:14px; font-weight:600; }
+  .controls label { display:flex; flex:2 1 360px; min-width:0; flex-wrap:wrap; align-items:center; gap:8px; font-size:14px; font-weight:600; }
   .controls select { flex:1 1 200px; min-width:0; }
   .msg { margin-top:14px; font-size:14px; padding:10px 14px; border-radius:8px; border:1px solid var(--line); background:#F9FAFB; }
   .msg.ok { background:#ECFDF5; border-color:#A7F3D0; color:#065F46; }
@@ -75,13 +75,16 @@
     <div class="controls">
       <button type="button" class="primary" id="settle">Settle the sample hour</button>
       <label>Settled hours <select id="hours" aria-label="Settled hours"></select></label>
+      <button type="button" id="revise" disabled>Send the corrected meter file</button>
       <button type="button" id="refresh">Refresh</button>
     </div>
     <div class="msg" id="msg" role="status" aria-live="polite">Nothing has happened yet.</div>
     <details>
-      <summary>The request the button sends</summary>
-      <p class="note">The same file as <span class="mono">lessons/008-late-meter-data/samples/settle-hour.json</span>. ACCT-TOR bought 100 MWh day-ahead at 40 for the hour starting 14:00 UTC on 15 July 2026, and the meter says 100 MWh.</p>
+      <summary>The requests the buttons send</summary>
+      <p class="note"><strong>Settle the sample hour</strong> sends <span class="mono">samples/settle-hour.json</span> to <span class="mono">POST /settlement-runs</span>. ACCT-TOR bought 100 MWh day-ahead at 40 for the hour starting 14:00 UTC on 15 July 2026, and the meter says 100 MWh.</p>
       <pre id="sample">Loading…</pre>
+      <p class="note" style="margin-top:12px"><strong>Send the corrected meter file</strong> sends <span class="mono">samples/corrected-meter-file.json</span> to <span class="mono">POST /settlement-runs/{id}/revisions</span> for the selected hour. The corrected reading is 104 MWh.</p>
+      <pre id="corrected">Loading…</pre>
     </details>
   </section>
 
@@ -114,7 +117,7 @@ const el = (tag, props = {}, ...kids) => {
   return e;
 };
 const $ = (id) => document.getElementById(id);
-const state = { hours: [], selected: null, detail: null, model: null, sample: null };
+const state = { hours: [], selected: null, detail: null, model: null, sample: null, corrected: null };
 
 // Amounts arrive as strings with four decimal places. Arithmetic is done on whole units of 1/10000, never on floats.
 const toUnits = (s) => BigInt(s.replace('.', ''));
@@ -136,7 +139,7 @@ async function call(method, path, body) {
   const res = await fetch(path, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
   const text = await res.text();
   let json = null; try { json = text ? JSON.parse(text) : null; } catch { /* not JSON */ }
-  logLine(`${method} ${path.length > 40 ? path.slice(0, 22) + '…' + path.slice(-8) : path} → ${res.status} ${res.statusText}`, res.ok);
+  logLine(`${method} ${path.replace(/[0-9a-f]{8}-[0-9a-f-]{27}/, '{id}')} → ${res.status} ${res.statusText}`, res.ok);
   return { status: res.status, ok: res.ok, json };
 }
 
@@ -169,7 +172,7 @@ const LINES = [
   ['netSettlementCad', 'Net settlement (owed)'], ['restatementDeltaCad', 'Restatement delta'],
 ];
 
-function render() { renderRuns(); renderModel(); }
+function render() { renderRuns(); renderModel(); $('revise').disabled = !state.detail; }
 
 function renderRuns() {
   const card = $('runs-card');
@@ -241,8 +244,23 @@ async function settleSample() {
   } finally { $('settle').disabled = false; }
 }
 
+async function reviseSelected() {
+  $('revise').disabled = true;
+  try {
+    const r = await call('POST', `/settlement-runs/${state.selected}/revisions`, state.corrected);
+    if (r.ok) {
+      const delta = r.json.restatementDeltaCad ? `, a change of ${fromUnits(toUnits(r.json.restatementDeltaCad), true)}` : '';
+      say(`${r.status === 201 ? 'Recorded' : 'The system returned'} run ${r.json.runVersion}: net settlement ${r.json.netSettlementCad}${delta}.`, 'ok');
+      await loadHours(state.selected);
+    } else {
+      say(`${r.status}: ${r.json?.detail ?? 'The request was refused.'}`, 'bad');
+    }
+  } finally { $('revise').disabled = !state.detail; }
+}
+
 async function init() {
   $('settle').addEventListener('click', settleSample);
+  $('revise').addEventListener('click', reviseSelected);
   $('refresh').addEventListener('click', () => loadHours(state.selected));
   $('hours').addEventListener('change', (e) => { state.selected = e.target.value; loadDetail(); });
   try {
@@ -250,6 +268,8 @@ async function init() {
     const text = await sample.text();
     state.sample = JSON.parse(text);
     $('sample').textContent = JSON.stringify(state.sample, null, 2);
+    state.corrected = await (await fetch('/samples/corrected-meter-file.json')).json();
+    $('corrected').textContent = JSON.stringify(state.corrected, null, 2);
     const model = await call('GET', '/data-model');
     state.model = model.json;
     $('conn').textContent = 'Connected to the API and database';

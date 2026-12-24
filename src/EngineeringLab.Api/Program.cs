@@ -30,7 +30,11 @@ if (app.Configuration.GetValue("Database:MigrateOnStart", false))
 }
 
 app.UseDefaultFiles();
-app.UseStaticFiles();
+// The page changes as the lesson is built. "no-cache" makes the browser check for a newer copy every time (it is cheap: an ETag).
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = context => context.Context.Response.Headers.CacheControl = "no-cache",
+});
 
 app.MapGet("/health", () => Results.Ok(new { status = "ok" }))
    .WithName("Health");

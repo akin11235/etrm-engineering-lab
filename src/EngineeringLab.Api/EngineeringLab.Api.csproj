@@ -7,6 +7,7 @@
   <ItemGroup>
     <!-- The page's button sends the same sample file the lesson text uses, so there is one copy. -->
     <EmbeddedResource Include="..\..\lessons\008-late-meter-data\samples\settle-hour.json" LogicalName="settle-hour.json" />
+    <EmbeddedResource Include="..\..\lessons\008-late-meter-data\samples\corrected-meter-file.json" LogicalName="corrected-meter-file.json" />
   </ItemGroup>
 
   <ItemGroup>

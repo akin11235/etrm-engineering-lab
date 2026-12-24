@@ -41,13 +41,32 @@ public static class SettlementEndpoints
             Results.Ok((await service.ListRecentAsync(ct)).Select(SettlementHourSummaryResponse.From)))
             .WithName("ListSettlementHours");
 
+        app.MapPost("/settlement-runs/{settlementHourId:guid}/revisions", async (Guid settlementHourId, ReviseHourRequest request, SettlementRunService service, CancellationToken ct) =>
+        {
+            try
+            {
+                var run = await service.ReviseHourAsync(settlementHourId, request.SourceFileId, request.MeterIntervals, ct);
+                return Results.Created($"/settlement-runs/{settlementHourId}", SettlementRunResponse.From(run));
+            }
+            catch (SettlementHourNotFoundException ex)
+            {
+                return Results.Problem(detail: ex.Message, title: "Not found", statusCode: StatusCodes.Status404NotFound);
+            }
+            catch (InvalidSettlementInputException ex)
+            {
+                return Results.Problem(detail: ex.Message, title: "The inputs cannot be settled", statusCode: StatusCodes.Status422UnprocessableEntity);
+            }
+        }).WithName("ReviseHour");
+
         // The sample request from the lesson folder, embedded in the app so the page and the lesson text share one file.
-        app.MapGet("/samples/settle-hour.json", () =>
-            Results.Stream(
-                typeof(SettlementEndpoints).Assembly.GetManifestResourceStream("settle-hour.json")
-                    ?? throw new InvalidOperationException("The embedded sample file is missing"),
-                "application/json"))
-            .WithName("SampleSettleHour");
+        app.MapGet("/samples/{name}", (string name) =>
+            name is "settle-hour.json" or "corrected-meter-file.json"
+                ? Results.Stream(
+                    typeof(SettlementEndpoints).Assembly.GetManifestResourceStream(name)
+                        ?? throw new InvalidOperationException($"The embedded sample file {name} is missing"),
+                    "application/json")
+                : Results.NotFound())
+            .WithName("Sample");
 
         app.MapGet("/data-model", (LabDbContext db) => Results.Ok(DataModelDescriber.Describe(db)))
             .WithName("DataModel");

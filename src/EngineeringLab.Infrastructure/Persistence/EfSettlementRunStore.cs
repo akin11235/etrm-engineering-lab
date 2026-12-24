@@ -46,6 +46,12 @@ public sealed class EfSettlementRunStore(LabDbContext db) : ISettlementRunStore
         return ToStoredHour(hour);
     }
 
+    public async Task AddRunAsync(Guid settlementHourId, StoredRun run, CancellationToken cancellationToken)
+    {
+        db.SettlementRuns.Add(ToRow(settlementHourId, run));
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
     public async Task<IReadOnlyList<StoredHourSummary>> ListRecentAsync(int limit, CancellationToken cancellationToken)
     {
         var rows = await db.SettlementHours.AsNoTracking()

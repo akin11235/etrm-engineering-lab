@@ -25,6 +25,13 @@ public static class SampleHour
         meterIntervals = MeterIntervals(meteredMwh, readings),
     };
 
+    /// <summary>A corrected meter file for the hour.</summary>
+    public static object Revision(string sourceFileId, decimal meteredMwh = 104m, int readings = 12) => new
+    {
+        sourceFileId,
+        meterIntervals = MeterIntervals(meteredMwh, readings),
+    };
+
     public static object[] MeterIntervals(decimal meteredMwh, int readings = 12)
     {
         var each = (meteredMwh / 12).ToString(CultureInfo.InvariantCulture);

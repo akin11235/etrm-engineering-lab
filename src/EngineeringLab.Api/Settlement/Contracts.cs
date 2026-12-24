@@ -14,6 +14,8 @@ public sealed record SettleHourRequest(
     IReadOnlyList<MeterInterval> MeterIntervals,
     IReadOnlyList<decimal>? RtIntervalPrices = null);
 
+public sealed record ReviseHourRequest(string SourceFileId, IReadOnlyList<MeterInterval> MeterIntervals);
+
 public sealed record SettlementHourSummaryResponse(
     Guid SettlementHourId,
     string AccountId,
