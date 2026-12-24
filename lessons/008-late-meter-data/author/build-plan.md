@@ -315,3 +315,15 @@ So that "level" can only mean the help level. Parts 1 to 5 in `docs/02-curriculu
 `levels/guided/hints.html`: six hints that go from the symptom to the answer. Hint 1 start from the symptom (the repeated Source file line), 2 where to look (three file paths and the method), 3 recognise a repeat, 4 decide what to answer (200 for a repeat, 409 for different readings, change what the method returns, add a new error, look at how the endpoint maps errors), 5 make the database enforce it (the unique rule and the migration commands), 6 when the database says no (catch it, answer as a repeat; the duplicate-data error). Guided uses the shared ticket. No banned solution terms, no em dashes.
 
 **Seen in a browser** against the running server: clicking Guided asks "Show Guided help?", confirming shows the shared ticket and the six hints, and the page notes "Help used: Guided". A zip built with `--levels standard,guided` contains the Guided hints, and its README lists both levels. The default zip still holds Standard only. **Not yet:** a cold run by someone using Guided; Senior Dev's files.
+
+### Senior Dev is written; the check covers every level (2026-12-24)
+
+`levels/senior-dev/ticket.html`: the LAB-408 frame with a two-sentence description ("Finance has received two corrected statements for one meter file. Senders retry, and we cannot stop them, so make retries safe."), no acceptance criteria, no tick boxes. `levels/senior-dev/hints.html`: one hint (run the check command, see "If something goes wrong", or choose more help; noted, nothing wrong with it).
+
+The "Your task" step 2 now reads "Open Engineer, read the ticket, and choose how much help you want", because the ticket no longer says what "fixed" means at every level and the level choice was easy to miss.
+
+**Seen in a browser** against the running server: Senior Dev shows its own ticket and one hint; moving up to Standard asks first and notes it; no console errors.
+
+**The red-green check now** exports and scans every level that exists, builds that export, puts all levels in the zip it tests, and also checks that a download made without `--levels` holds Standard only.
+
+**Not yet:** a real person doing the lesson at each level; a hosted source for locked levels; extra hard checks for Senior Dev.

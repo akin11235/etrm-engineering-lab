@@ -72,7 +72,8 @@ public class PageTests(ApiFixture api)
     [Fact]
     public async Task A_level_that_is_not_in_this_download_is_not_served()
     {
-        var response = await api.Client.GetAsync("/level/guided/hints.html");
+        // Which real levels exist depends on the download, so use a name that never exists.
+        var response = await api.Client.GetAsync("/level/no-such-level/hints.html");
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }

@@ -376,13 +376,23 @@ def cmd_check(args: argparse.Namespace) -> int:
 
         print("\n== 3. Export: no author material, no solution, and it builds ==")
         out = Path(tmp) / "export"
-        build_export(tree, lesson_rel, manifest, out)
+        levels = available_levels(lesson_dir)
+        print(f"  help levels checked: {', '.join(levels)}")
+        build_export(tree, lesson_rel, manifest, out, levels)
         problems = scan_for_spoilers(out, manifest, lesson_rel)
         for p in problems:
             print("  -", p)
         failures.extend(f"export: {p}" for p in problems)
         if not problems:
             print("  clean")
+        default_out = Path(tmp) / "export-default"
+        build_export(tree, lesson_rel, manifest, default_out)
+        leaked = [name for name in levels if name != STANDARD and (default_out / "src/EngineeringLab.Api/wwwroot/level" / name).exists()]
+        if leaked:
+            failures.append(f"export: a download made without --levels contains {', '.join(leaked)}")
+            print("  - the default download contains levels it should not:", ", ".join(leaked))
+        else:
+            print("  a download made without --levels holds Standard only")
         build = run(["dotnet", "build", "EngineeringLab.slnx"], out, check=False)
         if build.returncode != 0:
             sys.stdout.write(build.stdout[-3000:])
@@ -398,7 +408,7 @@ def cmd_check(args: argparse.Namespace) -> int:
         print("\n== 4. The learner's download: one commit of history, and save and restart never lose work ==")
         with tempfile.TemporaryDirectory(prefix="lab-zip-") as ztmp:
             zip_path = Path(ztmp) / "workspace.zip"
-            package_zip(tree, lesson_rel, manifest, zip_path)
+            package_zip(tree, lesson_rel, manifest, zip_path, levels)
             workspace_failures = check_workspace_commands(zip_path, manifest)
             failures.extend(workspace_failures)
             print("  " + ("save and restart work, and keep every attempt" if not workspace_failures else "problems found"))
