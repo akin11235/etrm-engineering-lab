@@ -228,7 +228,10 @@ dotnet test                                       # the tests already in the rep
           <tr><td>5</td><td>Send a copy of <span class="mono">samples/corrected-meter-file.json</span> with one reading removed.</td><td>Status 422 and no new run.</td></tr>
           <tr><td>6</td><td>Send the corrected file to a made-up hour id.</td><td>Status 404.</td></tr>
         </tbody></table></div>
-    <p class="note">The lesson also has automated tests for these nine. A one-command way for you to run them yourself is not built yet. Until then, do each by hand as above.</p>
+    <div><h2>Or run all nine at once</h2>
+      <p>With your app running, in another terminal, from the repository folder:</p>
+      <pre>dotnet lessons/008-late-meter-data/verify/verify.dll</pre>
+      <p class="note">It sends the same requests as the checks above to your app at http://localhost:5254 and prints PASS or FAIL for each. If your app uses another address, add it after the command. The checks add a few test accounts to your practice data: click <strong>Start again</strong> in Explore to clear them, and do that before you add a unique index.</p></div>
     <div><h2>Stuck? Hints, one at a time</h2>
       <details><summary>Hint 1</summary><p style="margin-top:6px">Look at the Source file line on each run, and at the data model panel. What tells you a file has been seen before?</p></details>
       <details><summary>Hint 2</summary><p style="margin-top:6px">Where could the system check, before it creates a run, whether this hour already has a run from this file id? And what should it do next, depending on whether the readings match?</p></details>

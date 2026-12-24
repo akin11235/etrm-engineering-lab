@@ -211,3 +211,17 @@ All recorded in `docs/04-decisions-and-risks.md`.
 **Seen in a browser (separate app and database, since removed):** Verify and Engineer tabs render; the address `#verify` opens the tab; the log survived a reload and was emptied by Start again; no console errors. **Not seen:** phone width.
 
 **Found by the owner:** after testing the bug, adding the unique index failed with "could not create unique index" because the practice data held two runs from one file. Engineer now says to click Start again first, and gives a truncate command for when the app will not start. A cleaner fix (a migration that removes duplicates) is possible but teaches a different lesson, so it is not done. Tab rename: "still true" is now "Existing rules" and the new group is "New rule".
+
+### Step 6a: the learner runs the nine checks (2026-12-24)
+
+**Decision (owner):** ship the checks compiled. The learner gets a program, not the test source.
+
+**Built:**
+- `tools/verify`: a small console program (`verify`). It checks the app answers on `/health`, runs the compiled checks against it, and prints PASS or FAIL per check in plain words. Exit code 0 all pass, 1 some fail, 2 app not reachable.
+- The lesson's test project builds two ways. Default (development and CI): with no `LAB_API_URL`, the tests start the app in memory, as before. Shipped (`-p:ShipBuild=true`): HTTP only, no reference to any app code, assembly named `Lesson08Checks`. The tests carry `[Trait("Check", "N")]` so the output can number them.
+- The export now publishes the verifier into `lessons/<id>/verify/`. The export scan fails if that folder is missing, or holds any app, database or test-container library, or any `.pdb`.
+- Verify tab: a "Or run all nine at once" section with the command `dotnet lessons/008-late-meter-data/verify/verify.dll`. The learner README mentions it too.
+
+**Checked by running:** against a separate app and database, the shipped verifier gave 9 of 9 on the reference and failed exactly checks 7, 8 and 9 on the starting state (the other six pass); with no app running it says so and exits 2. The red-green check and all 125 tests pass.
+
+**Known limits:** not tamper-proof (a learner could decompile it; this is teaching, not grading). The checks leave duplicate runs on the buggy version, so the output tells the learner to Start again before adding the unique index. The red-green check does not run the shipped verifier against a live app (it would need its own database); I did that by hand. **Not seen in a browser:** the new Verify tab section. Windows and Mac not tried.

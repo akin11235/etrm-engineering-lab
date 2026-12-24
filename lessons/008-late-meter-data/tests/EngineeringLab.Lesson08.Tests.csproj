@@ -2,12 +2,23 @@
 
   <!--
     Lesson 8 verification tests. They only talk to the running app over HTTP, so any correct solution passes.
-    They are never exported to learners. They run against whichever source tree this folder sits in.
+    Their source is never exported to learners. Two ways to run them:
+      - Development and CI (default build): with no LAB_API_URL, the tests start the app in memory (needs Docker).
+      - Shipped build (-p:ShipBuild=true): HTTP only, no reference to any app code. tools/verify publishes this one,
+        and learners run it against their own running app.
   -->
   <PropertyGroup>
     <IsPackable>false</IsPackable>
     <!-- Test names are sentences that state a business outcome, so underscores are intended. -->
     <NoWarn>$(NoWarn);CA1707</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(ShipBuild)' == 'true'">
+    <AssemblyName>Lesson08Checks</AssemblyName>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(ShipBuild)' != 'true'">
+    <DefineConstants>$(DefineConstants);INPROCESS</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>
@@ -22,7 +33,12 @@
     <Using Include="EngineeringLab.TestSupport" />
   </ItemGroup>
 
-  <ItemGroup>
+  <!-- The shipped build has no reference to TestSupport, so it compiles the sample data in directly. -->
+  <ItemGroup Condition="'$(ShipBuild)' == 'true'">
+    <Compile Include="..\..\..\tests\EngineeringLab.TestSupport\SampleHour.cs" Link="SampleHour.cs" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(ShipBuild)' != 'true'">
     <ProjectReference Include="..\..\..\tests\EngineeringLab.TestSupport\EngineeringLab.TestSupport.csproj" />
   </ItemGroup>
 

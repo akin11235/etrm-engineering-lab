@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The learner's "verify" command. It runs a lesson's compiled checks against the learner's running app and prints
+    the result in plain words. Publish it with the checks built for shipping:
+
+      dotnet publish tools/verify -c Release -o <out> -p:ShipBuild=true -p:DebugType=none \
+        -p:LessonTestsProject=<path to the lesson's tests csproj>
+
+    It is a tool for lesson authors. Learners get only the published output, never this source or the checks' source.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>verify</AssemblyName>
+    <RootNamespace>EngineeringLab.Verify</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <LessonTestsProject Condition="'$(LessonTestsProject)' == ''">..\..\lessons\008-late-meter-data\tests\EngineeringLab.Lesson08.Tests.csproj</LessonTestsProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.runner.utility" Version="2.9.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(LessonTestsProject)" />
+  </ItemGroup>
+
+</Project>

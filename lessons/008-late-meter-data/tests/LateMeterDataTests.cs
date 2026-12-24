@@ -10,7 +10,7 @@ namespace EngineeringLab.Lesson08.Tests;
 /// Every test goes through the API only, so any correct design passes.
 /// </summary>
 [Collection("api")]
-public class LateMeterDataTests(ApiFixture api)
+public class LateMeterDataTests(LessonApi api)
 {
     private async Task<Guid> SettleHour()
     {
@@ -34,6 +34,7 @@ public class LateMeterDataTests(ApiFixture api)
     // 1 to 6: what already worked before the lesson. They must still pass.
 
     [Fact]
+    [Trait("Check", "1")]
     public async Task Settling_an_hour_stores_run_1_with_a_net_settlement_of_4000()
     {
         var hourId = await SettleHour();
@@ -44,6 +45,7 @@ public class LateMeterDataTests(ApiFixture api)
     }
 
     [Fact]
+    [Trait("Check", "2")]
     public async Task A_corrected_file_creates_run_2_with_a_net_settlement_of_4200_and_a_restatement_delta_of_plus_200()
     {
         var hourId = await SettleHour();
@@ -58,6 +60,7 @@ public class LateMeterDataTests(ApiFixture api)
     }
 
     [Fact]
+    [Trait("Check", "3")]
     public async Task Run_1_is_unchanged_after_the_corrected_file_is_applied()
     {
         var hourId = await SettleHour();
@@ -69,6 +72,7 @@ public class LateMeterDataTests(ApiFixture api)
     }
 
     [Fact]
+    [Trait("Check", "4")]
     public async Task Each_run_keeps_the_readings_it_used()
     {
         var hourId = await SettleHour();
@@ -83,6 +87,7 @@ public class LateMeterDataTests(ApiFixture api)
     }
 
     [Fact]
+    [Trait("Check", "5")]
     public async Task A_corrected_file_with_11_readings_is_refused_and_nothing_is_stored()
     {
         var hourId = await SettleHour();
@@ -94,6 +99,7 @@ public class LateMeterDataTests(ApiFixture api)
     }
 
     [Fact]
+    [Trait("Check", "6")]
     public async Task A_corrected_file_for_an_unknown_hour_is_refused()
     {
         var response = await SendFile(Guid.NewGuid(), "FILE-A");
@@ -104,6 +110,7 @@ public class LateMeterDataTests(ApiFixture api)
     // 7 to 9: what the lesson asks for.
 
     [Fact]
+    [Trait("Check", "7")]
     public async Task The_same_corrected_file_sent_twice_leaves_exactly_two_runs()
     {
         var hourId = await SettleHour();
@@ -115,6 +122,7 @@ public class LateMeterDataTests(ApiFixture api)
     }
 
     [Fact]
+    [Trait("Check", "8")]
     public async Task The_repeat_returns_the_original_run_2_and_its_delta_not_a_new_run()
     {
         var hourId = await SettleHour();
@@ -130,6 +138,7 @@ public class LateMeterDataTests(ApiFixture api)
     }
 
     [Fact]
+    [Trait("Check", "9")]
     public async Task The_same_file_id_with_different_readings_is_refused_and_changes_nothing()
     {
         var hourId = await SettleHour();

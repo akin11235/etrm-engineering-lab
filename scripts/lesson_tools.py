@@ -47,6 +47,12 @@ dotnet run --project src/EngineeringLab.Api
 ```
 
 Then open http://localhost:5254/ in a browser. Stop the database with `docker compose down`.
+
+When you think you are done, with your app running, check your work:
+
+```bash
+dotnet lessons/{lesson_id}/verify/verify.dll
+```
 """
 
 
@@ -105,7 +111,22 @@ def build_export(tree: Path, lesson_rel: str, manifest: dict, out: Path) -> None
             root.remove(folder)
     ET.indent(document)
     document.write(slnx, encoding="utf-8")
+    publish_verifier(lesson_rel, manifest, out)
     (out / "README.md").write_text(LEARNER_README.format(title=manifest["title"], lesson_id=manifest["id"]), encoding="utf-8")
+
+
+def publish_verifier(lesson_rel: str, manifest: dict, out: Path) -> None:
+    """Build the lesson's checks as a program the learner runs against their own app. Only the built output is exported."""
+    checks = (REPO / manifest["verification"]["project"]).resolve()
+    run(
+        ["dotnet", "publish", "tools/verify", "-c", "Release", "-o", str(out / lesson_rel / "verify"),
+         "-p:ShipBuild=true", "-p:DebugType=none", f"-p:LessonTestsProject={checks}"],
+        REPO, quiet=True,
+    )
+
+
+# Nothing from the app itself may sit beside the compiled checks, or the learner could read the solution.
+VERIFIER_FORBIDDEN_PREFIXES = ("EngineeringLab.", "Npgsql", "Testcontainers", "Microsoft.AspNetCore", "Microsoft.EntityFrameworkCore")
 
 
 def scan_for_spoilers(out: Path, manifest: dict, lesson_rel: str) -> list[str]:
@@ -118,6 +139,13 @@ def scan_for_spoilers(out: Path, manifest: dict, lesson_rel: str) -> list[str]:
             problems.append(f"{forbidden} is in the export")
     if (out / ".git").exists():
         problems.append("the export has git history")
+    verify_dir = out / lesson_rel / "verify"
+    if not (verify_dir / "verify.dll").exists():
+        problems.append(f"{lesson_rel}/verify/verify.dll is missing")
+    if verify_dir.exists():
+        for path in verify_dir.iterdir():
+            if path.name.startswith(VERIFIER_FORBIDDEN_PREFIXES) or path.suffix == ".pdb":
+                problems.append(f"{lesson_rel}/verify/{path.name} must not be shipped")
     terms = [t.lower() for t in manifest["spoilerTerms"]]
     for path in out.rglob("*"):
         if not path.is_file() or any(part in ("bin", "obj") for part in path.parts):
