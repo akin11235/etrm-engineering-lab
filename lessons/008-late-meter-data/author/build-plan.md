@@ -365,3 +365,8 @@ The "Your task" step 2 now reads "Open Engineer, read the ticket, and choose how
 ### Log: Verify puts the command first
 - Verify now opens with the command ("Run the check"), then a folded "Check by hand in the app" section holding the two tables (new rule, existing rules). Each of the nine rows has an "Open the app" button.
 - Seen in a headless browser at 1400 wide: command block first, tables fold open, the button opens the app panel, no console errors. Not yet seen by a learner.
+
+### Log: the Lessons rail
+- A left rail, permanent but collapsible, lists all 27 lessons under their five Parts. Lesson 8 is dark with a "You are here" tag; the rest are grey and not clickable. Part 2 is open by default; open Parts and the rail's state are remembered. Hide and show is an arrow icon. Folded, the rail stays a full-height 44px strip (arrow plus the word Lessons) and the page keeps 44px for it. Open by default from 1400px wide, folded below. The "one is built so far" line was removed. Under 1100px it overlays the page; at 1100px and up it makes room.
+- The list is `wwwroot/lessons.json`. `lesson_tools.py check` now compares it with `docs/02-curriculum.md` and with the `lessons/` folders.
+- Headless browser at 1600, 1200 and 390 wide: opens, hides, remembers, makes room beside the docked app panel, no sideways scroll, no console errors. Not seen on a real phone.

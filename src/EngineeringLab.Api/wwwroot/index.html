@@ -66,6 +66,29 @@
   .byhand summary { cursor:pointer; font-size:16px; font-weight:700; }
   .byhand > div { margin-top:16px; }
   td button.small { margin-left:6px; vertical-align:baseline; }
+  .rail { position:fixed; top:0; left:0; bottom:0; width:44px; background:#fff; border-right:1px solid var(--line); overflow-x:hidden; overflow-y:auto; z-index:28; padding:0; transition:width .2s ease; }
+  .rail.open { width:264px; padding:0 14px 32px; }
+  body { padding-left:44px; }
+  body.rail-open { padding-left:264px; }
+  .rail-body { display:none; }
+  .rail.open .rail-body { display:block; }
+  .rail-label { display:block; writing-mode:vertical-rl; margin:14px auto 0; font-size:13px; font-weight:700; letter-spacing:.08em; color:var(--muted); }
+  .rail.open .rail-label, .rail.open #rail-title-collapsed { display:none; }
+  .rail:not(.open) .rail-head h2 { display:none; }
+  .rail:not(.open) .rail-head { justify-content:center; padding:10px 0 0; }
+  .rail-head button.icon { min-height:32px; min-width:32px; width:32px; padding:0; font-size:20px; line-height:1; border-radius:8px; }
+  .rail-head { position:sticky; top:0; background:#fff; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:14px 0 8px; z-index:1; }
+  .rail-head h2 { margin:0; font-size:18px; } .rail-head h2:focus { outline:none; }
+  .rail details { margin:0; border-top:1px solid #E5E7EB; padding:4px 0; }
+  .rail summary { font-size:13px; font-weight:700; padding:8px 0; line-height:1.3; }
+  .rail summary small { display:block; font-weight:500; color:var(--muted); font-size:12px; }
+  .rail ol { list-style:none; margin:0 0 6px; padding:0; }
+  .rail li { display:flex; gap:8px; align-items:baseline; padding:4px 6px; font-size:13px; border-radius:6px; color:#9AA1AC; }
+  .rail li .num { flex:none; width:22px; text-align:right; font-variant-numeric:tabular-nums; }
+  .rail li.built { color:var(--ink); font-weight:700; background:#F0FDFA; }
+  .rail li .here { margin-left:auto; flex:none; font-size:11px; font-weight:700; color:#fff; background:var(--teal); border-radius:10px; padding:1px 8px; white-space:nowrap; }
+  .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  @media (max-width:1099px) { body.rail-open { padding-left:44px; } .rail.open { box-shadow:12px 0 32px rgba(20,24,31,.2); } }
   .repro summary { cursor:pointer; font-size:16px; font-weight:700; }
   .repro[open] summary { margin-bottom:8px; }
   .repro ol { margin:0; padding-left:22px; display:flex; flex-direction:column; gap:6px; font-size:14px; }
@@ -159,6 +182,11 @@
 </style>
 </head>
 <body>
+<aside class="rail" id="rail" aria-label="Lessons">
+  <div class="rail-head"><h2 id="rail-title" tabindex="-1">Lessons</h2><button type="button" class="icon" id="rail-toggle" aria-expanded="false" aria-controls="rail-body" aria-label="Hide the lessons list" title="Hide the lessons list">&#8249;</button></div>
+  <span class="rail-label" aria-hidden="true">Lessons</span>
+  <div class="rail-body" id="rail-body"><div id="rail-parts"></div></div>
+</aside>
 <div class="page" id="page">
 
   <header class="bar">
@@ -708,6 +736,45 @@ function setApp(open, moveFocus) {
   if (moveFocus) (open ? $('app-title') : $('drawer-toggle')).focus();
 }
 
+// The lesson rail: all lessons by Part. Built lessons are dark, planned ones are grey. Open by default on wide screens.
+function setRail(open, moveFocus) {
+  $('rail').classList.toggle('open', open);
+  document.body.classList.toggle('rail-open', open);
+  const t = $('rail-toggle');
+  t.setAttribute('aria-expanded', String(open));
+  const label = open ? 'Hide the lessons list' : 'Show the lessons list';
+  t.setAttribute('aria-label', label); t.title = label;
+  t.textContent = open ? '\u2039' : '\u203A';
+  writeStore('lab8-rail-open', open);
+  if (moveFocus) t.focus();
+}
+async function loadRail() {
+  const box = $('rail-parts');
+  let parts;
+  try { parts = (await (await fetch('/lessons.json')).json()).parts; }
+  catch { box.textContent = 'The lesson list could not be loaded.'; return; }
+  const openParts = readStore('lab8-rail-parts', [2]);
+  box.replaceChildren(...parts.map((p) => {
+    const nb = p.lessons.filter((l) => l.status === 'built').length;
+    const d = el('details', {}, el('summary', {}, `Part ${p.part}: ${p.title}`, el('small', { text: `${nb} of ${p.lessons.length} built` })),
+      el('ol', {}, ...p.lessons.map((l) => {
+        const isBuilt = l.status === 'built';
+        const li = el('li', isBuilt ? { class: 'built', 'aria-current': 'page' } : { class: 'planned' },
+          el('span', { class: 'num', text: `${l.n}.` }), el('span', { text: l.title }));
+        if (isBuilt) li.append(el('span', { class: 'here', text: 'You are here' }));
+        else li.append(el('span', { class: 'sr-only', text: ' (not built yet)' }));
+        return li;
+      })));
+    d.open = openParts.includes(p.part);
+    d.addEventListener('toggle', () => {
+      const cur = new Set(readStore('lab8-rail-parts', [2]));
+      if (d.open) cur.add(p.part); else cur.delete(p.part);
+      writeStore('lab8-rail-parts', [...cur]);
+    });
+    return d;
+  }));
+}
+
 function showView(name) {
   for (const v of ['scenario', 'engineer', 'verify']) $(`view-${v}`).hidden = v !== name;
   for (const b of document.querySelectorAll('nav button')) b.setAttribute('aria-current', String(b.dataset.view === name));
@@ -750,6 +817,10 @@ async function init() {
   $('app-drawer').addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('confirm').open) setApp(false, true); });
   $('task').open = readStore('lab8-task-open', true);
   $('task').addEventListener('toggle', () => writeStore('lab8-task-open', $('task').open));
+  $('rail-toggle').addEventListener('click', () => setRail(!$('rail').classList.contains('open'), true));
+  $('rail').addEventListener('keydown', (e) => { if (e.key === 'Escape') setRail(false, true); });
+  setRail(readStore('lab8-rail-open', innerWidth >= 1400), false);
+  loadRail();
   restoreSizes(); initGrip();
   setApp(readStore('lab8-app-open', false), false);
   $('go-trouble').addEventListener('click', () => { showView('engineer'); $('trouble').scrollIntoView({ behavior: 'smooth' }); });

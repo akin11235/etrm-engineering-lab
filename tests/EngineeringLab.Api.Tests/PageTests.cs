@@ -78,4 +78,21 @@ public class PageTests(ApiFixture api)
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
+
+    [Fact]
+    public async Task The_lesson_rail_lists_27_lessons_in_5_parts_numbered_in_order()
+    {
+        var response = await api.Client.GetAsync("/lessons.json");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        var parts = doc.RootElement.GetProperty("parts").EnumerateArray().ToList();
+        Assert.Equal(5, parts.Count);
+        var numbers = parts.SelectMany(p => p.GetProperty("lessons").EnumerateArray())
+            .Select(l => l.GetProperty("n").GetInt32()).ToList();
+        Assert.Equal(Enumerable.Range(1, 27), numbers);
+        var built = parts.SelectMany(p => p.GetProperty("lessons").EnumerateArray())
+            .Where(l => l.GetProperty("status").GetString() == "built").Select(l => l.GetProperty("n").GetInt32());
+        Assert.Contains(8, built);
+    }
 }

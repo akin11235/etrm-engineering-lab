@@ -339,13 +339,39 @@ def check_workspace_commands(zip_path: Path, manifest: dict) -> list[str]:
     return failures
 
 
+def check_lesson_rail() -> list[str]:
+    """The page's lesson rail (wwwroot/lessons.json) must match the curriculum doc and the lessons folder."""
+    import re
+    problems: list[str] = []
+    rail = json.loads((REPO / "src/EngineeringLab.Api/wwwroot/lessons.json").read_text(encoding="utf-8"))
+    doc = (REPO / "docs/02-curriculum.md").read_text(encoding="utf-8")
+    expected: dict[int, tuple[int, str]] = {}
+    part = 0
+    for line in doc.splitlines():
+        m = re.match(r"## Part (\d): ", line)
+        if m:
+            part = int(m[1])
+            continue
+        m = re.match(r"(\d+)\. \*\*(.+?)\.\*\*", line)
+        if m and part and int(m[1]) <= 27:
+            expected[int(m[1])] = (part, m[2])
+    listed = {l["n"]: (p["part"], l["title"], l["status"]) for p in rail["parts"] for l in p["lessons"]}
+    if {n: (a, b) for n, (a, b, _) in listed.items()} != expected:
+        problems.append("lesson rail: lessons.json does not match docs/02-curriculum.md (numbers, parts or titles)")
+    for n, (_, _, status) in listed.items():
+        has_folder = any((REPO / "lessons").glob(f"{n:03d}-*"))
+        if (status == "built") != has_folder:
+            problems.append(f"lesson rail: lesson {n} is '{status}' but its lessons/ folder {'exists' if has_folder else 'is missing'}")
+    return problems
+
+
 def cmd_check(args: argparse.Namespace) -> int:
     lesson_dir = (REPO / args.lesson).resolve()
     lesson_rel = lesson_dir.relative_to(REPO).as_posix()
     manifest = load_manifest(lesson_dir)
     project = manifest["verification"]["project"]
     must_fail = set(manifest["verification"]["mustFailAtStart"])
-    failures: list[str] = []
+    failures: list[str] = check_lesson_rail()
 
     print("\n== 1. Green: the reference system passes every verification test ==")
     reference = run_tests(REPO, project, "reference")

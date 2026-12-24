@@ -1,0 +1,41 @@
+{
+ "parts": [
+  {"part": 1, "title": "Data integrity and foundations", "lessons": [
+   {"n": 1, "title": "Market data ingestion", "status": "planned"},
+   {"n": 2, "title": "Duplicate market publications", "status": "planned"},
+   {"n": 3, "title": "Corrected market prices", "status": "planned"},
+   {"n": 4, "title": "Historical data reconstruction", "status": "planned"},
+   {"n": 5, "title": "Delivery periods and calendars", "status": "planned"},
+   {"n": 6, "title": "Calculation auditability", "status": "planned"}
+  ]},
+  {"part": 2, "title": "Market operations and settlement", "lessons": [
+   {"n": 7, "title": "Schedule management", "status": "planned"},
+   {"n": 8, "title": "Late meter data", "status": "built"},
+   {"n": 9, "title": "Corrected meter readings", "status": "planned"},
+   {"n": 10, "title": "Actual versus scheduled", "status": "planned"},
+   {"n": 11, "title": "Settlement calculation", "status": "planned"},
+   {"n": 12, "title": "Failed settlement runs", "status": "planned"},
+   {"n": 13, "title": "Settlement reconciliation", "status": "planned"}
+  ]},
+  {"part": 3, "title": "Trading, positions and risk", "lessons": [
+   {"n": 14, "title": "Trade capture", "status": "planned"},
+   {"n": 15, "title": "Contract amendments", "status": "planned"},
+   {"n": 16, "title": "Position aggregation", "status": "planned"},
+   {"n": 17, "title": "Mark-to-market valuation", "status": "planned"},
+   {"n": 18, "title": "Concurrent risk limits", "status": "planned"},
+   {"n": 19, "title": "Hedging and swaps", "status": "planned"}
+  ]},
+  {"part": 4, "title": "Enterprise processing and integration", "lessons": [
+   {"n": 20, "title": "External market-data integration", "status": "planned"},
+   {"n": 21, "title": "External system failure", "status": "planned"},
+   {"n": 22, "title": "Financial system integration", "status": "planned"},
+   {"n": 23, "title": "Processing backlogs", "status": "planned"}
+  ]},
+  {"part": 5, "title": "Advanced architecture and optimization", "lessons": [
+   {"n": 24, "title": "Distributed settlement processing", "status": "planned"},
+   {"n": 25, "title": "Concurrent processing", "status": "planned"},
+   {"n": 26, "title": "Settlement performance", "status": "planned"},
+   {"n": 27, "title": "Large-scale market data", "status": "planned"}
+  ]}
+ ]
+}
