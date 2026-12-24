@@ -361,3 +361,7 @@ The "Your task" step 2 now reads "Open Engineer, read the ticket, and choose how
 ### Log: "same source file" note
 - Under the runs table, a yellow note appears only while one source file has produced more than one run: "v2 and v3 came from the same source file (...)". It names no fix.
 - Checked on two throwaway apps: the starting build shows it after the third click; the fixed build never does (the repeat returns the original run, so there is no v3).
+
+### Log: Verify puts the command first
+- Verify now opens with the command ("Run the check"), then a folded "Check by hand in the app" section holding the two tables (new rule, existing rules). Each of the nine rows has an "Open the app" button.
+- Seen in a headless browser at 1400 wide: command block first, tables fold open, the button opens the app panel, no console errors. Not yet seen by a learner.

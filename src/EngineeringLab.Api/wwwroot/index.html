@@ -63,6 +63,9 @@
   .task .task-line { font-size:14px; font-weight:500; color:#1F2937; }
   .task[open] summary { margin-bottom:8px; }
   .dup-note { margin:12px 0 0; padding:10px 12px; border-left:4px solid var(--amber); background:#FFFBEB; color:#78350F; font-size:14px; border-radius:0 6px 6px 0; }
+  .byhand summary { cursor:pointer; font-size:16px; font-weight:700; }
+  .byhand > div { margin-top:16px; }
+  td button.small { margin-left:6px; vertical-align:baseline; }
   .repro summary { cursor:pointer; font-size:16px; font-weight:700; }
   .repro[open] summary { margin-bottom:8px; }
   .repro ol { margin:0; padding-left:22px; display:flex; flex-direction:column; gap:6px; font-size:14px; }
@@ -290,32 +293,35 @@ dotnet tools/lesson.dll attempts    # list your attempts</pre></details></div>
 
   <section class="card stack lesson-text" id="view-verify" aria-label="Verify" hidden>
     <div><h2>Verify your work</h2>
-      <p>These are nine checks. Do each one in <strong>the app</strong>, and compare what you see with the right-hand column. When all nine match, you are done. They describe what the system does, not how you built it, so different designs can all be right.</p></div>
+      <p>Nine checks decide whether you are done. They describe what the system does, not how you built it, so different designs can all be right.</p></div>
+    <div><h2>Run the check</h2>
+      <p>This is the way to check your work. With your app running, open a <strong>second</strong> terminal in the repository folder (the one that contains <span class="mono">docker-compose.yml</span>) and run:</p>
+      <pre>dotnet lessons/008-late-meter-data/verify/verify.dll</pre>
+      <p class="note">It sends the same requests as the checks below to your app at http://localhost:5254 and prints PASS or FAIL for each. If your app uses another address, add it after the command. The checks add a few test accounts to your practice data: click <strong>Start again</strong> in the app to clear them, and do that before you add a unique index.</p></div>
+    <details class="byhand"><summary>Check by hand in the app</summary>
+      <p class="note" style="margin-top:8px">The same nine checks, one at a time. Do each one in the app and compare what you see with the right-hand column.</p>
     <div><h3>A. New rule: what you are adding (checks 7 to 9)</h3>
       <p class="note">These fail until you fix the bug in the ticket. Start here.</p>
       <table class="outcomes">
         <thead><tr><th>#</th><th>In the app, do this</th><th>You should see</th></tr></thead>
         <tbody>
-          <tr><td>7</td><td>Settle the sample hour. Click <em>Send the corrected meter file</em> twice.</td><td>Two runs, v1 and v2. Never a v3.</td></tr>
-          <tr><td>8</td><td>Look at the answer to the second click.</td><td>Status 200, not 201. It shows Run 2 with +200.0000 and the same recorded time as the first answer.</td></tr>
-          <tr><td>9</td><td>Send the corrected file again with the same <span class="mono">sourceFileId</span> but one reading changed.</td><td>Status 409 and no new run.</td></tr>
+          <tr><td>7</td><td>Settle the sample hour. Click <em>Send the corrected meter file</em> twice. <button type="button" class="small" data-open-app>Open the app</button></td><td>Two runs, v1 and v2. Never a v3.</td></tr>
+          <tr><td>8</td><td>Look at the answer to the second click. <button type="button" class="small" data-open-app>Open the app</button></td><td>Status 200, not 201. It shows Run 2 with +200.0000 and the same recorded time as the first answer.</td></tr>
+          <tr><td>9</td><td>Send the corrected file again with the same <span class="mono">sourceFileId</span> but one reading changed. <button type="button" class="small" data-open-app>Open the app</button></td><td>Status 409 and no new run.</td></tr>
         </tbody></table></div>
     <div><h3>B. Existing rules: what must keep working (checks 1 to 6)</h3>
       <p class="note">These pass before you change anything. They are here so your fix does not break them.</p>
       <table class="outcomes">
         <thead><tr><th>#</th><th>In the app, do this</th><th>You should see</th></tr></thead>
         <tbody>
-          <tr><td>1</td><td>Click <em>Settle the sample hour</em>.</td><td>Run v1 with a net settlement of 4000.0000.</td></tr>
-          <tr><td>2</td><td>Click <em>Send the corrected meter file</em> once.</td><td>A v2 column with 4200.0000 and a change of +200.0000.</td></tr>
-          <tr><td>3</td><td>Look at v1 after step 2.</td><td>v1 keeps its figures and its recorded time.</td></tr>
-          <tr><td>4</td><td>Open "12 meter readings" under each run.</td><td>Each run shows the readings it used.</td></tr>
-          <tr><td>5</td><td>Send a copy of <span class="mono">samples/corrected-meter-file.json</span> with one reading removed.</td><td>Status 422 and no new run.</td></tr>
-          <tr><td>6</td><td>Send the corrected file to a made-up hour id.</td><td>Status 404.</td></tr>
+          <tr><td>1</td><td>Click <em>Settle the sample hour</em>. <button type="button" class="small" data-open-app>Open the app</button></td><td>Run v1 with a net settlement of 4000.0000.</td></tr>
+          <tr><td>2</td><td>Click <em>Send the corrected meter file</em> once. <button type="button" class="small" data-open-app>Open the app</button></td><td>A v2 column with 4200.0000 and a change of +200.0000.</td></tr>
+          <tr><td>3</td><td>Look at v1 after step 2. <button type="button" class="small" data-open-app>Open the app</button></td><td>v1 keeps its figures and its recorded time.</td></tr>
+          <tr><td>4</td><td>Open "12 meter readings" under each run. <button type="button" class="small" data-open-app>Open the app</button></td><td>Each run shows the readings it used.</td></tr>
+          <tr><td>5</td><td>Send a copy of <span class="mono">samples/corrected-meter-file.json</span> with one reading removed. <button type="button" class="small" data-open-app>Open the app</button></td><td>Status 422 and no new run.</td></tr>
+          <tr><td>6</td><td>Send the corrected file to a made-up hour id. <button type="button" class="small" data-open-app>Open the app</button></td><td>Status 404.</td></tr>
         </tbody></table></div>
-    <div><h2>Or run all nine at once</h2>
-      <p>With your app running, open a <strong>second</strong> terminal in the repository folder (the one that contains <span class="mono">docker-compose.yml</span>) and run:</p>
-      <pre>dotnet lessons/008-late-meter-data/verify/verify.dll</pre>
-      <p class="note">It sends the same requests as the checks above to your app at http://localhost:5254 and prints PASS or FAIL for each. If your app uses another address, add it after the command. The checks add a few test accounts to your practice data: click <strong>Start again</strong> in the app to clear them, and do that before you add a unique index.</p></div>
+    </details>
     <div><h2>Stuck?</h2>
       <p>Your hints are on the <strong>Engineer</strong> tab, under the help level you chose.</p>
       <button type="button" id="go-hints">Open the hints</button></div>
@@ -738,6 +744,7 @@ async function startAgain() {
 async function init() {
   $('go-hints').addEventListener('click', () => { showView('engineer'); $('slot-level').scrollIntoView({ behavior: 'smooth' }); });
   $('go-explore').addEventListener('click', () => setApp(true, true));
+  for (const b of document.querySelectorAll('[data-open-app]')) b.addEventListener('click', () => setApp(true, true));
   $('drawer-toggle').addEventListener('click', () => setApp(true, true));
   $('drawer-close').addEventListener('click', () => setApp(false, true));
   $('app-drawer').addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('confirm').open) setApp(false, true); });
