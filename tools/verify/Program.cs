@@ -69,9 +69,21 @@ foreach (var (number, sentence, failure) in results.OrderBy(r => r.Number))
 
 var failed = results.Count(r => r.Failure is not null);
 Console.WriteLine();
-Console.WriteLine(failed == 0
-    ? $"All {results.Count} checks pass."
-    : $"{results.Count - failed} of {results.Count} checks pass. {failed} still to fix.");
-Console.WriteLine("These checks add a few test accounts to your practice data. Click Start again in Explore to clear them,");
-Console.WriteLine("and do that before you add a unique index, or the database will refuse it.");
+if (failed == 0)
+{
+    Console.WriteLine($"All {results.Count} checks pass.");
+    using var ending = System.Reflection.Assembly.LoadFrom(checksFile).GetManifestResourceStream("ending.txt");
+    if (ending is not null)
+    {
+        Console.WriteLine();
+        Console.WriteLine(new StreamReader(ending).ReadToEnd().TrimEnd());
+    }
+}
+else
+{
+    Console.WriteLine($"{results.Count - failed} of {results.Count} checks pass. {failed} still to fix.");
+    Console.WriteLine("These checks add a few test accounts to your practice data. Click Start again in Explore to clear them,");
+    Console.WriteLine("and do that before you add a unique index, or the database will refuse it.");
+}
+
 return failed == 0 ? 0 : 1;

@@ -290,7 +290,11 @@ dotnet tools/lesson.dll attempts    # list your attempts</pre></details></div>
     <div><h2>Stuck? Hints, one at a time</h2>
       <details><summary>Hint 1</summary><p style="margin-top:6px">Look at the Source file line on each run, and at the data model panel. What tells you a file has been seen before?</p></details>
       <details><summary>Hint 2</summary><p style="margin-top:6px">Where could the system check, before it creates a run, whether this hour already has a run from this file id? And what should it do next, depending on whether the readings match?</p></details>
-      <details><summary>Hint 3</summary><p style="margin-top:6px">A check in your code is not enough if two requests arrive together: both could pass it. Ask the database to enforce the rule as well. Which uniqueness rule would do it, and how will your code behave when the database says no?</p></details></div>
+      <details><summary>Hint 3</summary><p style="margin-top:6px">A check in your code is not enough if two requests arrive together: both could pass it. Ask the database to enforce the rule as well. Which uniqueness rule would do it, and how will your code behave when the database says no?</p></details>
+      <details><summary>Hint 4: changing the database in this project</summary><p style="margin-top:6px">The database layer describes the tables in code, and a <em>migration</em> is the recorded change that gets applied to the database. After you change the model, create one:</p>
+        <pre>dotnet tool restore
+dotnet ef migrations add NameYourChange --project src/EngineeringLab.Infrastructure</pre>
+        <p>A new file appears under <span class="mono">Migrations/</span>. Open it and check that it says what you meant to change before you run the app. In Development the app applies new migrations when it starts. If it stops with "could not create unique index", see "If something goes wrong" in Engineer.</p></details></div>
   </section>
 
   <div id="view-explore" class="stack" hidden>

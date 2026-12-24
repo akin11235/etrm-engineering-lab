@@ -1,0 +1,25 @@
+You are done. Here is what you just did.
+
+  1. The check in your code.
+     When a corrected file arrives, you look for a run that already came from that
+     file id. If there is one, you answer with it instead of making another. This
+     is what makes an ordinary retry safe.
+
+  2. The unique index in the database.
+     Two copies of the same file can arrive at the same moment. Both can pass the
+     check in your code before either is saved. Only the database can say no to the
+     second one, so you ask it to enforce the rule as well, and you answer the loser
+     as a repeat.
+
+  3. The 409.
+     The same file id with different readings is not a retry. It is a conflict.
+     Quietly accepting either version would be wrong, so you refuse it and change
+     nothing.
+
+Why it matters: every duplicate statement has to be explained to a customer, and
+may already have been invoiced. When a retry is safe, a sender can keep retrying
+until it gets an answer, and nobody has to clean up afterwards.
+
+Left out on purpose: deleting or correcting a run that already exists, and how a
+real market operator treats late meter data. Those market rules are not yet checked
+against the operator's published rules.

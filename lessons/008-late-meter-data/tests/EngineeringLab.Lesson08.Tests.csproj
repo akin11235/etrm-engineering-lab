@@ -28,6 +28,11 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
   </ItemGroup>
 
+  <!-- Shown by the verify command when every check passes. Compiled in, so it is not readable before then. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\author\ending.txt" LogicalName="ending.txt" />
+  </ItemGroup>
+
   <ItemGroup>
     <Using Include="Xunit" />
     <Using Include="EngineeringLab.TestSupport" />

@@ -261,3 +261,15 @@ All recorded in `docs/04-decisions-and-risks.md`.
 **Built:** a **Your task** block above the tabs, on every tab. One paragraph (you are the engineer on LAB-408; make a retry safe, then check your work), four plain-text steps (See it, Understand it, Fix it, Check it), a **Start: open Explore** button and a **Stuck or something will not start?** button that opens Engineer at the troubleshooting section. The steps do not tick themselves (owner's choice). Scenario's "Where to start" is now "Next". No time estimates yet: they would be guesses until the cold run is timed.
 
 **Seen in a browser:** the block renders at desktop and phone width; both buttons work; the block stays on every tab; no console errors.
+
+### Ending and Hint 4 (2026-12-24)
+
+**Built:**
+- **Hint 4** on the Verify tab: how to create a migration in this project (`dotnet tool restore`, then `dotnet ef migrations add <Name> --project src/EngineeringLab.Infrastructure`). Checked by running it on a copy of the starting state. It must NOT use `--startup-project src/EngineeringLab.Api`: that fails because the Api project does not carry the EF design package. A copy that has never been built also fails ("Assets file not found"), but a learner who has run the app has restored it.
+- **The ending**: `author/ending.txt`, embedded in the shipped checks, printed by `verify` right after "All 9 checks pass." Not shown on failure, so it is no spoiler. (It is compiled in, not encrypted, so a determined learner could still read it.) On failure the old reminder about Start again is shown instead; on success it is not.
+
+**Checked by running:** the shipped verifier against the solved app prints all 9 PASS and then the ending; Hint 4 seen in a browser, no console errors.
+
+**Decision recorded:** skill levels change the help, not the lesson (owner). Not built: the owner will say when to proceed. The levels are named Guided, Standard and Senior Dev ("Open" was not liked).
+
+**Mistake to avoid:** a check app pointed at port 5432 can land on the learner's database (it created a database in the owner's zip container once). Use a different port for check databases.
