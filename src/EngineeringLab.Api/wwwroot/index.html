@@ -65,6 +65,33 @@
   .level-tabs button[aria-selected="true"] { background:var(--ink); color:#fff; border-color:var(--ink); }
   .level-tabs button.locked { border-style:dashed; color:var(--muted); }
   #slot-level > * + * { margin-top:22px; }
+  .drawer { position:fixed; top:0; right:0; bottom:0; width:var(--dw,520px); max-width:94vw; background:var(--bg); border-left:1px solid var(--line); box-shadow:-12px 0 32px rgba(20,24,31,.2); overflow:auto; padding:0 20px 40px; z-index:30; transform:translateX(100%); visibility:hidden; transition:transform .2s ease, visibility 0s linear .2s; }
+  .drawer.open { transform:none; visibility:visible; transition:transform .2s ease; }
+  .drawer-head { position:sticky; top:0; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 0 10px; background:var(--bg); border-bottom:1px solid var(--line); margin-bottom:16px; z-index:1; }
+  .drawer-head h2 { margin:0; font-size:20px; } .drawer-head h2:focus { outline:none; }
+  .drawer-tab { position:fixed; right:0; top:38%; z-index:25; writing-mode:vertical-rl; min-height:0; min-width:44px; padding:16px 10px; border-radius:10px 0 0 10px; background:var(--teal); color:#fff; border-color:var(--teal); letter-spacing:.06em; box-shadow:-4px 0 14px rgba(20,24,31,.15); }
+  body.drawer-open .drawer-tab { display:none; }
+  .grip { position:fixed; z-index:31; display:none; background:transparent; touch-action:none; }
+  .grip::after { content:""; position:absolute; background:var(--line); border-radius:3px; }
+  .grip:hover::after, .grip:focus-visible::after, .grip.drag::after { background:var(--teal); }
+  body.drawer-open .grip { display:block; }
+  /* Wide: the app docks on the right and the page makes room. */
+  .grip { top:0; bottom:0; right:calc(var(--dw,520px) - 9px); width:18px; cursor:ew-resize; }
+  .grip::after { top:calc(50% - 32px); height:64px; left:6px; width:6px; background:#9aa3af; }
+  body.resizing, body.resizing * { user-select:none !important; cursor:inherit; }
+  @media (min-width:1100px) {
+    body.drawer-open .page { margin:0; max-width:none; width:calc(100% - var(--dw,520px)); }
+    .drawer { box-shadow:none; }
+  }
+  /* Narrower: the app is a sheet along the bottom, and the page keeps room above it. */
+  @media (max-width:1099px) {
+    .drawer { top:auto; left:0; right:0; width:auto; max-width:none; height:var(--dh,50vh); transform:translateY(100%); padding:0 16px 40px; border-left:0; border-top:1px solid var(--line); box-shadow:0 -12px 32px rgba(20,24,31,.2); }
+    .drawer.open { transform:none; }
+    body.drawer-open .page { padding-bottom:var(--dh,50vh); }
+    .grip { top:auto; bottom:calc(var(--dh,50vh) - 9px); left:0; right:0; width:auto; height:18px; cursor:ns-resize; }
+    .grip::after { left:calc(50% - 32px); width:64px; top:6px; height:6px; }
+  }
+  @media (prefers-reduced-motion:reduce) { .drawer, .drawer.open { transition:none; } }
   .levels { border:1px solid var(--line); border-radius:10px; padding:16px 18px; background:#FBFBFC; }
   .task p { margin:0 0 10px; max-width:820px; }
   .task ol { margin:0 0 14px; padding-left:22px; display:flex; flex-direction:column; gap:6px; max-width:900px; }
@@ -118,7 +145,7 @@
 </style>
 </head>
 <body>
-<div class="page">
+<div class="page" id="page">
 
   <header class="bar">
     <div><strong>ETRM Engineering Lab</strong> <span class="note">&nbsp; Lesson 8 · Late meter data</span></div>
@@ -135,19 +162,18 @@
     <h2>Your task</h2>
     <p>You are the engineer on ticket <strong>LAB-408</strong>. A corrected meter file was applied twice, and Finance now has two corrected statements. Make a retry safe, then check your work.</p>
     <ol>
-      <li><strong>See it.</strong> Read <em>Scenario</em>, then open <em>Explore</em>. Click <em>Settle the sample hour</em>, then click <em>Send the corrected meter file</em> twice. A third run appears. That is the bug.</li>
+      <li><strong>See it.</strong> Read <em>Scenario</em>, then open <em>the app</em> (the tab on the right edge). Click <em>Settle the sample hour</em>, then click <em>Send the corrected meter file</em> twice. A third run appears. That is the bug.</li>
       <li><strong>Understand it.</strong> Open <em>Engineer</em>, read the ticket, and choose how much help you want.</li>
       <li><strong>Fix it.</strong> Change the code in <span class="mono">src/</span> in your editor, then stop and start the app. Hints are on the <em>Engineer</em> tab, under your level, if you are stuck.</li>
       <li><strong>Check it.</strong> Open <em>Verify</em>. Run the check command in a second terminal until it says all 9 checks pass.</li></ol>
-    <div class="go"><button type="button" class="primary" id="go-explore">Start: open Explore</button>
+    <div class="go"><button type="button" class="primary" id="go-explore">Start: open the app</button>
       <button type="button" id="go-trouble">Stuck or something will not start?</button></div>
   </aside>
 
   <nav aria-label="Lesson sections">
     <button type="button" data-view="scenario" aria-current="true">1 Scenario</button>
-    <button type="button" data-view="explore" aria-current="false">2 Explore</button>
-    <button type="button" data-view="engineer" aria-current="false">3 Engineer</button>
-    <button type="button" data-view="verify" aria-current="false">4 Verify</button>
+    <button type="button" data-view="engineer" aria-current="false">2 Engineer</button>
+    <button type="button" data-view="verify" aria-current="false">3 Verify</button>
   </nav>
 
   <section class="card stack lesson-text" id="view-scenario" aria-label="Scenario">
@@ -163,7 +189,7 @@
       <li>The restatement delta is the difference in net settlement between the two runs.</li>
       <li>A file without exactly 12 five-minute readings is refused, and nothing is stored.</li></ul></div>
     <div><h2>Next</h2>
-      <p>Open <strong>Explore</strong> and try it: settle the hour, send the corrected file, and look at what the system holds. As you go, ask whether it does everything an auditor and a sender would need.</p></div>
+      <p>Open <strong>the app</strong> (the tab on the right edge) and try it: settle the hour, send the corrected file, and look at what the system holds. As you go, ask whether it does everything an auditor and a sender would need.</p></div>
     <div class="terms"><h2 style="font-size:16px">Terms in this lesson</h2>
       <dl class="terms-list">
         <div><dt>Day-ahead (DA)</dt><dd>Energy bought or sold the day before delivery, at the day-ahead price.</dd></div>
@@ -185,6 +211,9 @@
       <p class="note" id="help-used" style="margin:0 0 10px"></p>
       <div id="slot-level" role="tabpanel"></div>
     </div>
+    <div id="data-model"><h2>The data model</h2>
+      <p class="note" style="margin:0 0 10px">What the database holds, read from the model your code describes. Open it when you need to see tables, keys and unique rules.</p>
+      <div id="model">Loading…</div></div>
     <div><h2>What you are working with</h2>
       <ul>
         <li><strong>C# on .NET 10</strong> and <strong>ASP.NET Core</strong> for the web API.</li>
@@ -202,7 +231,7 @@
       <pre>docker compose up -d --wait                       # the database
 dotnet run --project src/EngineeringLab.Api       # the app, then open http://localhost:5254/
 dotnet test                                       # the tests already in the repo (needs Docker)</pre>
-      <p class="note" style="margin-top:8px">After a code change, stop the app and run it again. <strong>Start again</strong> on the Explore tab clears the practice data. It does not touch your code.</p>
+      <p class="note" style="margin-top:8px">After a code change, stop the app and run it again. <strong>Start again</strong> in the app clears the practice data. It does not touch your code.</p>
       <p class="note" style="margin-top:8px"><strong>If you tested the bug first,</strong> click Start again before you run your fix. Your practice data holds two runs from the same file, and the database will refuse your new rule until they are gone. If the app will not start and the error mentions a unique index, clear the practice data by hand:</p>
       <pre>docker compose exec -T postgres psql -U engineeringlab -d engineeringlab -c "truncate settlement_runs, settlement_hours"</pre></div>
     <div id="trouble"><h2>If something goes wrong</h2>
@@ -230,6 +259,11 @@ dotnet run --project src/EngineeringLab.Api</pre>
 docker compose up -d --wait</pre>
         <p>If Docker itself says it cannot connect, start Docker Desktop (or the Docker service) first.</p>
         <p>If an earlier start failed on a busy port, the container may be running without its port. Recreate it: <span class="mono">docker compose down</span>, then <span class="mono">docker compose up -d --wait</span>. <span class="mono">docker compose ps</span> should show <span class="mono">5432-&gt;5432</span>.</p></details>
+      <details><summary>A 500 error when you send the same file twice, after you started your code over</summary>
+        <p style="margin-top:6px">Your database is not part of your code. It still has the changes from your earlier attempt, such as the unique rule, while your code no longer does. <strong>Start again</strong> clears the rows only, not those changes. To get a database that matches the starting code, run:</p>
+        <pre>docker compose down -v
+docker compose up -d --wait</pre>
+        <p class="note">This deletes everything in your practice database. It does not touch your code.</p></details>
       <details><summary>"could not create unique index" when the app starts</summary>
         <p style="margin-top:6px">Your practice data holds two runs from the same file, and the new rule forbids that. Clear the practice data (the command is above, under Commands), then start the app again.</p></details>
       <details><summary><span class="mono">verify</span> says it could not reach your app</summary>
@@ -245,11 +279,11 @@ dotnet tools/lesson.dll attempts    # list your attempts</pre></details></div>
 
   <section class="card stack lesson-text" id="view-verify" aria-label="Verify" hidden>
     <div><h2>Verify your work</h2>
-      <p>These are nine checks. Do each one in <strong>Explore</strong>, and compare what you see with the right-hand column. When all nine match, you are done. They describe what the system does, not how you built it, so different designs can all be right.</p></div>
+      <p>These are nine checks. Do each one in <strong>the app</strong>, and compare what you see with the right-hand column. When all nine match, you are done. They describe what the system does, not how you built it, so different designs can all be right.</p></div>
     <div><h3>A. New rule: what you are adding (checks 7 to 9)</h3>
       <p class="note">These fail until you fix the bug in the ticket. Start here.</p>
       <table class="outcomes">
-        <thead><tr><th>#</th><th>In Explore, do this</th><th>You should see</th></tr></thead>
+        <thead><tr><th>#</th><th>In the app, do this</th><th>You should see</th></tr></thead>
         <tbody>
           <tr><td>7</td><td>Settle the sample hour. Click <em>Send the corrected meter file</em> twice.</td><td>Two runs, v1 and v2. Never a v3.</td></tr>
           <tr><td>8</td><td>Look at the answer to the second click.</td><td>Status 200, not 201. It shows Run 2 with +200.0000 and the same recorded time as the first answer.</td></tr>
@@ -258,7 +292,7 @@ dotnet tools/lesson.dll attempts    # list your attempts</pre></details></div>
     <div><h3>B. Existing rules: what must keep working (checks 1 to 6)</h3>
       <p class="note">These pass before you change anything. They are here so your fix does not break them.</p>
       <table class="outcomes">
-        <thead><tr><th>#</th><th>In Explore, do this</th><th>You should see</th></tr></thead>
+        <thead><tr><th>#</th><th>In the app, do this</th><th>You should see</th></tr></thead>
         <tbody>
           <tr><td>1</td><td>Click <em>Settle the sample hour</em>.</td><td>Run v1 with a net settlement of 4000.0000.</td></tr>
           <tr><td>2</td><td>Click <em>Send the corrected meter file</em> once.</td><td>A v2 column with 4200.0000 and a change of +200.0000.</td></tr>
@@ -270,17 +304,18 @@ dotnet tools/lesson.dll attempts    # list your attempts</pre></details></div>
     <div><h2>Or run all nine at once</h2>
       <p>With your app running, open a <strong>second</strong> terminal in the repository folder (the one that contains <span class="mono">docker-compose.yml</span>) and run:</p>
       <pre>dotnet lessons/008-late-meter-data/verify/verify.dll</pre>
-      <p class="note">It sends the same requests as the checks above to your app at http://localhost:5254 and prints PASS or FAIL for each. If your app uses another address, add it after the command. The checks add a few test accounts to your practice data: click <strong>Start again</strong> in Explore to clear them, and do that before you add a unique index.</p></div>
+      <p class="note">It sends the same requests as the checks above to your app at http://localhost:5254 and prints PASS or FAIL for each. If your app uses another address, add it after the command. The checks add a few test accounts to your practice data: click <strong>Start again</strong> in the app to clear them, and do that before you add a unique index.</p></div>
     <div><h2>Stuck?</h2>
       <p>Your hints are on the <strong>Engineer</strong> tab, under the help level you chose.</p>
       <button type="button" id="go-hints">Open the hints</button></div>
   </section>
 
-  <div id="view-explore" class="stack" hidden>
-  <div>
-    <h2 style="font-size:22px;margin:0">What the system holds</h2>
-    <p class="note" style="margin-top:4px">Read from the running API and its database. Read only, apart from the two buttons. Use it to see what your code does.</p>
-  </div>
+</div>
+
+<aside class="drawer" id="app-drawer" aria-label="The app" role="complementary">
+  <div class="drawer-head"><h2 id="app-title" tabindex="-1">The app</h2><button type="button" id="drawer-close">Close</button></div>
+  <div class="stack">
+  <p class="note" style="margin:0"><strong>This is the app you are fixing.</strong> Use it to reproduce the problem, and again after your change to check it. It is read from the running API and its database, and read only apart from the buttons.</p>
 
   <section class="card" aria-label="Actions">
     <div class="controls">
@@ -303,24 +338,17 @@ dotnet tools/lesson.dll attempts    # list your attempts</pre></details></div>
     </details>
   </section>
 
-  <div class="cols">
-    <div class="main">
-      <section class="card" id="runs-card" aria-label="Runs for the selected hour"></section>
-    </div>
-    <aside class="side">
-      <div class="card small">
-        <h2 style="font-size:16px">The data model</h2>
-        <p class="note" style="margin:0 0 12px">Read from the database model the migrations build.</p>
-        <div id="model">Loading…</div>
-      </div>
-      <div class="card small">
+  <section class="card" id="runs-card" aria-label="Runs for the selected hour"></section>
+  <div class="card small">
         <h2 style="font-size:16px;margin-bottom:4px">What happened, in order</h2>
         <p class="note" style="margin:0 0 12px">The last 10 steps. Kept in this browser, so a reload keeps them. <strong>Start again</strong> clears them.</p>
         <ol class="log" id="log"><li class="note">Nothing yet.</li></ol>
       </div>
-    </aside>
+
   </div>
-  </div>
+</aside>
+<div class="grip" id="drawer-grip" role="separator" tabindex="0" aria-label="Resize the app panel. Use the arrow keys."></div>
+<button type="button" class="drawer-tab" id="drawer-toggle" aria-expanded="false" aria-controls="app-drawer">The app</button>
 </div>
 
 <dialog id="confirm" aria-labelledby="confirm-title">
@@ -458,7 +486,7 @@ function renderRuns() {
     const meta = el('dl', { class: 'runmeta' },
       el('dt', { text: 'Source file' }), el('dd', { text: r.sourceFileId ?? 'none (the first run)' }),
       el('dt', { text: 'Recorded' }), el('dd', { text: r.recordedAt }),
-      el('dt', { text: 'Idempotency key' }), el('dd', { class: 'mono', text: r.idempotencyKey }));
+      el('dt', { text: 'Run key' }), el('dd', { class: 'mono', text: r.idempotencyKey }));
     const readings = el('details', {}, el('summary', { text: `${r.meterIntervals.length} meter readings` }),
       el('pre', { text: r.meterIntervals.map((m) => `${m.intervalStart}  ${m.actualMwh}`).join('\n') }));
     return el('div', { class: 'run' }, el('h3', { text: `Run v${r.runVersion}` }), meta, readings);
@@ -588,8 +616,63 @@ function restoreTicks() {
   }
 }
 
+// The app is a panel. On wide screens (1100px and up) it docks on the right and the page makes room;
+// on narrower ones it is a sheet along the bottom. The learner can drag the edge to resize it.
+const sheetMode = () => matchMedia('(max-width:1099px)').matches;
+function sizeLimits() {
+  return sheetMode()
+    ? { prop: '--dh', key: 'lab8-app-h', min: 160, max: Math.round(innerHeight * 0.85), def: Math.round(innerHeight * 0.5) }
+    : { prop: '--dw', key: 'lab8-app-w', min: 360, max: Math.min(900, Math.round(innerWidth * 0.7)), def: 520 };
+}
+function applySize(px, save) {
+  const l = sizeLimits();
+  const v = Math.max(l.min, Math.min(l.max, Math.round(px)));
+  document.documentElement.style.setProperty(l.prop, v + 'px');
+  if (save) writeStore(l.key, v);
+  return v;
+}
+function restoreSizes() {
+  const w = readStore('lab8-app-w', 520), h = readStore('lab8-app-h', 0);
+  const r = document.documentElement.style;
+  r.setProperty('--dw', Math.max(360, Math.min(900, Math.round(innerWidth * 0.7), w)) + 'px');
+  r.setProperty('--dh', Math.max(160, Math.min(Math.round(innerHeight * 0.85), h || Math.round(innerHeight * 0.5))) + 'px');
+}
+function initGrip() {
+  const grip = $('drawer-grip');
+  const current = () => (sheetMode() ? $('app-drawer').getBoundingClientRect().height : $('app-drawer').getBoundingClientRect().width);
+  grip.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    grip.setPointerCapture(e.pointerId); grip.classList.add('drag'); document.body.classList.add('resizing');
+    $('app-drawer').style.transition = 'none';
+  });
+  grip.addEventListener('pointermove', (e) => {
+    if (!grip.classList.contains('drag')) return;
+    applySize(sheetMode() ? innerHeight - e.clientY : innerWidth - e.clientX, false);
+  });
+  const end = () => {
+    if (!grip.classList.contains('drag')) return;
+    grip.classList.remove('drag'); document.body.classList.remove('resizing'); $('app-drawer').style.transition = '';
+    applySize(current(), true);
+  };
+  grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end);
+  grip.addEventListener('keydown', (e) => {
+    const grow = sheetMode() ? 'ArrowUp' : 'ArrowLeft', shrink = sheetMode() ? 'ArrowDown' : 'ArrowRight';
+    if (e.key !== grow && e.key !== shrink) return;
+    e.preventDefault(); e.stopPropagation();
+    applySize(current() + (e.key === grow ? 40 : -40), true);
+  });
+  addEventListener('resize', restoreSizes);
+}
+function setApp(open, moveFocus) {
+  $('app-drawer').classList.toggle('open', open);
+  document.body.classList.toggle('drawer-open', open);
+  $('drawer-toggle').setAttribute('aria-expanded', String(open));
+  writeStore('lab8-app-open', open);
+  if (moveFocus) (open ? $('app-title') : $('drawer-toggle')).focus();
+}
+
 function showView(name) {
-  for (const v of ['scenario', 'explore', 'engineer', 'verify']) $(`view-${v}`).hidden = v !== name;
+  for (const v of ['scenario', 'engineer', 'verify']) $(`view-${v}`).hidden = v !== name;
   for (const b of document.querySelectorAll('nav button')) b.setAttribute('aria-current', String(b.dataset.view === name));
   history.replaceState(null, '', name === 'scenario' ? '#' : `#${name}`);
 }
@@ -623,14 +706,20 @@ async function startAgain() {
 
 async function init() {
   $('go-hints').addEventListener('click', () => { showView('engineer'); $('slot-level').scrollIntoView({ behavior: 'smooth' }); });
-  $('go-explore').addEventListener('click', () => { showView('explore'); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  $('go-explore').addEventListener('click', () => setApp(true, true));
+  $('drawer-toggle').addEventListener('click', () => setApp(true, true));
+  $('drawer-close').addEventListener('click', () => setApp(false, true));
+  $('app-drawer').addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('confirm').open) setApp(false, true); });
+  restoreSizes(); initGrip();
+  setApp(readStore('lab8-app-open', false), false);
   $('go-trouble').addEventListener('click', () => { showView('engineer'); $('trouble').scrollIntoView({ behavior: 'smooth' }); });
   $('reset').addEventListener('click', startAgain);
   $('clear-notes').addEventListener('click', clearNotes);
   for (const b of document.querySelectorAll('nav button')) b.addEventListener('click', () => showView(b.dataset.view));
   await loadLevels();
   renderLog(loadLog());
-  showView(['explore', 'engineer', 'verify'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'scenario');
+  if (location.hash === '#explore') setApp(true, false);
+  showView(['engineer', 'verify'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'scenario');
   $('settle').addEventListener('click', settleSample);
   $('revise').addEventListener('click', reviseSelected);
   $('refresh').addEventListener('click', refreshNow);

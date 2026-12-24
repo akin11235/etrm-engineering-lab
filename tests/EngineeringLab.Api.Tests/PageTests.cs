@@ -14,7 +14,8 @@ public class PageTests(ApiFixture api)
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("text/html", response.Content.Headers.ContentType?.MediaType);
         var html = await response.Content.ReadAsStringAsync();
-        Assert.Contains("What the system holds", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"app-drawer\"", html, StringComparison.Ordinal);
+        Assert.Contains("The data model", html, StringComparison.Ordinal);
         Assert.Contains("The business situation", html, StringComparison.Ordinal);
     }
 

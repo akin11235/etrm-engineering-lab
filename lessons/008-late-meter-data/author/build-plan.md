@@ -327,3 +327,24 @@ The "Your task" step 2 now reads "Open Engineer, read the ticket, and choose how
 **The red-green check now** exports and scans every level that exists, builds that export, puts all levels in the zip it tests, and also checks that a download made without `--levels` holds Standard only.
 
 **Not yet:** a real person doing the lesson at each level; a hosted source for locked levels; extra hard checks for Senior Dev.
+
+### Found by the owner: a 500 instead of run 3 (2026-12-24)
+
+**What happened:** after sending the corrected file twice on the starting build, the second send gave a 500. The database held the migration `OneRunPerSourceFile` (the unique rule, applied earlier when the fixed app ran against it) while the running app was the starting build without it, so the duplicate insert hit "duplicate key value violates unique constraint". I dropped the index and its migration record from the dev database by hand (rows kept) to match the running code.
+
+**Why it matters for learners:** `lesson restart` restores the starting code but not the database. After a restart, the old schema change remains, and Start again only clears rows. Fixed: `restart` now says so and gives `docker compose down -v` then `docker compose up -d --wait`; the README table and the Engineer troubleshooting list have a row for "500 when I send the same file twice after starting over".
+
+**Also noticed, not changed:** the run details show a field called "Idempotency key". It comes from the settlement engine's own output. The Scenario avoids the word idempotent on purpose, so a learner can read the hint in that label. Needs an owner decision.
+
+### Log: The app drawer replaces the Explore tab
+- Explore is now a right-edge drawer called "The app". Docks at 1400px and wider (page shrinks to make room), overlays below, full-screen sheet on a phone. Escape and Close shut it; focus moves in and returns; open state is remembered; `#explore` in the address opens it.
+- The data model moved to the Engineer tab. "What happened, in order" stays in the drawer.
+- Label "Idempotency key" renamed "Run key" (a spoiler for the rule). The column is still `idempotency_key` in the data model panel.
+- Checked in a headless browser at 1600, 1100 and 390 wide: open, close, Escape, reload, hash, settle, no console errors.
+- Page test now looks for the drawer and the data model heading.
+- Still to do: "Reproduce the problem" box, "same source file" note under the runs table, Verify command first with "open the app" buttons.
+
+### Log: the app panel docks from 1100px and can be resized
+- Docks on the right from 1100px wide (default 520px). Below 1100px it is a bottom sheet, half the screen high, and the page keeps room above it so text stays readable.
+- Drag the edge to resize (arrow keys work too). Sizes are remembered separately for the side panel and the sheet.
+- Checked in a headless browser at 1600, 1200, 1000 and 390 wide: open, drag, reload keeps the size, keyboard resize, no page-wide sideways scroll, no console errors. Not tried on a real touch device.

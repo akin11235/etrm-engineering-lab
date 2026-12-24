@@ -51,7 +51,11 @@ switch (args[0])
         Console.WriteLine(kept ? $"Your work was saved on {from}." : $"{from} had no new changes, so it is as you left it.");
         Console.WriteLine($"You are now on {name}, a fresh copy of the starting point.");
         Console.WriteLine($"To go back to your earlier work: git switch {from}");
-        Console.WriteLine("Stop and start your app again so it runs the new files. Click Start again in Explore if you want clean practice data too.");
+        Console.WriteLine("Stop and start your app again so it runs the new files.");
+        Console.WriteLine("Your database is not part of your code. It still has any changes your earlier attempt made (a new rule or index, for example).");
+        Console.WriteLine("Start again in the app clears the rows only. For a database that matches the starting code, run:");
+        Console.WriteLine("    docker compose down -v");
+        Console.WriteLine("    docker compose up -d --wait");
         return 0;
 
     case "attempts":

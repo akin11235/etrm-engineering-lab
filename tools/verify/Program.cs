@@ -82,7 +82,7 @@ if (failed == 0)
 else
 {
     Console.WriteLine($"{results.Count - failed} of {results.Count} checks pass. {failed} still to fix.");
-    Console.WriteLine("These checks add a few test accounts to your practice data. Click Start again in Explore to clear them,");
+    Console.WriteLine("These checks add a few test accounts to your practice data. Click Start again in the app to clear them,");
     Console.WriteLine("and do that before you add a unique index, or the database will refuse it.");
 }
 
