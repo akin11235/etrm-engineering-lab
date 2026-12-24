@@ -239,3 +239,25 @@ All recorded in `docs/04-decisions-and-risks.md`.
 **Seen in a browser:** the Engineer tab with every item open, at desktop and phone width (no sideways scroll, no console errors). **Not tried:** the PostgreSQL port change end to end (I confirmed only that compose resolves the port), Windows, Mac.
 
 **Still to do in step 6:** the cold run (owner does the lesson from the zip, using only what is written).
+
+### First cold run, by the owner on Windows (2026-12-24)
+
+**Found:** `docker compose up` failed with "failed to connect to the docker API ... dockerDesktopLinuxEngine": Docker Desktop was not running. The fix was on the Engineer tab, but a learner cannot open the page until the app runs, so it was unreachable when needed.
+
+**Changed:** the learner README now lists what to install (.NET 10 SDK, Docker Desktop installed and running, git, a browser) and has a "If it does not start" table (Docker not running, port 5432 taken, port 5254 taken, the unique index error). The page keeps the longer version. Zip rebuilt.
+
+**Lesson for later lessons:** anything a learner needs before the page exists must be in the README, not on the page.
+
+**Second cold-run finding:** after a first `docker compose up` failed on a busy port, a second `up` started the left-over container with no port published, so the app got "connection refused". Fix for the learner: `docker compose down`, then `up` again. Added to the README table and to the Engineer tab. Zip rebuilt.
+
+**Third cold-run finding:** on a new database the first start prints a red `fail:` line about `__EFMigrationsHistory` (EF Core looks for its history table before creating it). Harmless, but it reads as an error. Documented in the README. Not suppressed, because the same log category carries the real "could not create unique index" error learners must see. **Result so far:** after the container was recreated, the app started from the zip, migration applied, listening on 5254. Browser walk-through by the owner: pending.
+
+**Fourth cold-run finding:** the owner ran `verify` from the folder that holds the unzipped folder, one level above the repository, and got dotnet's "specified command or file was not found". Every lesson command assumes the repository folder, and the zip nests it. README and the page now say how to tell you are in the right folder (`docker-compose.yml` is there) and to use a second terminal for commands while the app runs. Zip rebuilt.
+
+### Fifth cold-run finding: "I don't know what to do" (2026-12-24)
+
+**Found (owner, as a first-time user):** with the app running, the page never said what the learner is asked to do or in what order. "Where to start" sat low in Scenario and ended in a question.
+
+**Built:** a **Your task** block above the tabs, on every tab. One paragraph (you are the engineer on LAB-408; make a retry safe, then check your work), four plain-text steps (See it, Understand it, Fix it, Check it), a **Start: open Explore** button and a **Stuck or something will not start?** button that opens Engineer at the troubleshooting section. The steps do not tick themselves (owner's choice). Scenario's "Where to start" is now "Next". No time estimates yet: they would be guesses until the cold run is timed.
+
+**Seen in a browser:** the block renders at desktop and phone width; both buttons work; the block stays on every tab; no console errors.

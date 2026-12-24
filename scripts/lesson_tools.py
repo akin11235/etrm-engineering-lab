@@ -42,16 +42,39 @@ LESSON_EXCLUDED_DIRS = ["author", "tests", "patch"]
 
 LEARNER_README = """# ETRM Engineering Lab: {title}
 
-This is your starting repository. Open `lessons/{lesson_id}/` for the lesson text and samples.
+This is your starting repository. The lesson itself is a web page that your own copy of the app serves. First get it running.
+
+## You need
+
+- The **.NET 10 SDK** (`dotnet --version` should say 10.x)
+- **Docker Desktop**, installed **and running** (on Windows and Mac, open it and wait until it says the engine is running)
+- **git** (only for the save and restart commands)
+- A browser
+
+## Start
+
+Open a terminal **in this folder**. You are in the right place when `ls` (or `dir`) shows `docker-compose.yml` and `README.md`. If you unzipped into a folder of your own, this is the folder inside it, named `{lesson_id}`. Every command in the lesson is run from here. Then run:
 
 ```bash
 docker compose up -d --wait
 dotnet run --project src/EngineeringLab.Api
 ```
 
-Then open http://localhost:5254/ in a browser. Stop the database with `docker compose down`.
+The very first time you start the app on a new database, you will see a line starting `fail:` that mentions `__EFMigrationsHistory`. That is normal: the app looks for its list of applied changes before it has created it, then creates the tables. It has worked when you see `Now listening on: http://localhost:5254` and `Application started`.
 
-Something not starting? Open the **Engineer** tab and look under **If something goes wrong**. It covers a busy port, your own PostgreSQL already running, and Docker not started.
+Then open http://localhost:5254/ in a browser. The lesson starts on the Scenario tab. Stop the database with `docker compose down`.
+
+## If it does not start
+
+| What you see | What to do |
+|---|---|
+| `failed to connect to the docker API` or `cannot find the file specified` | Docker is not running. Open Docker Desktop, wait until it says the engine is running, then run the command again. |
+| `port is already allocated` or `address already in use` on 5432 | You have your own PostgreSQL running. Stop it, or move the lab database: `LAB_DB_PORT=5433 docker compose up -d --wait` (PowerShell: `$env:LAB_DB_PORT=5433` first). Then tell the app the same port with `ConnectionStrings__Lab` (the Engineer tab shows the exact line). |
+| `Failed to connect to 127.0.0.1:5432` / `Connection refused` when the app starts | The database is not listening. If an earlier `docker compose up` failed on a busy port, the container was left without its port. Run `docker compose down`, then `docker compose up -d --wait` again, and check that `docker compose ps` shows `5432->5432`. |
+| `Failed to bind to address ... 5254: address already in use` | Another copy of the app is running. Stop it, or use another port: `dotnet run --project src/EngineeringLab.Api --urls http://localhost:5300` |
+| `could not create unique index` | Your practice data holds two runs from one file. Clear it: `docker compose exec -T postgres psql -U engineeringlab -d engineeringlab -c "truncate settlement_runs, settlement_hours"` |
+
+More fixes, and how to start your code over, are on the **Engineer** tab under **If something goes wrong** once the page is up.
 
 When you think you are done, with your app running, check your work:
 
