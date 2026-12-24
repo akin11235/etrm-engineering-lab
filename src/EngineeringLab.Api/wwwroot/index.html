@@ -79,6 +79,23 @@
   .lesson-text pre { max-height:none; }
   table.outcomes th { text-align:left; } table.outcomes td { text-align:left; vertical-align:top; }
   table.outcomes td:first-child, table.outcomes th:first-child { width:36px; text-align:left; }
+  .ticket { border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  .ticket-top { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; padding:10px 18px; background:#F9FAFB; border-bottom:1px solid var(--line); font-size:13px; }
+  .ticket-top .key { font-family:ui-monospace,Menlo,Consolas,monospace; font-weight:700; }
+  .pill { font-size:12px; font-weight:700; padding:2px 10px; border-radius:10px; background:#E5E7EB; color:#374151; }
+  .pill.bug { background:#FEE2E2; color:#7F1D1D; } .pill.high { background:#FEF3C7; color:#78350F; }
+  .ticket-body { padding:18px 20px; display:flex; flex-direction:column; gap:18px; }
+  .ticket h2 { font-size:20px; margin:0; }
+  .fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px 24px; margin:0; font-size:13px; }
+  .fields dt { color:var(--muted); font-weight:600; } .fields dd { margin:2px 0 0; }
+  .ticket h3 { font-size:14px; margin:0 0 8px; }
+  ul.ac { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px; }
+  ul.ac li { display:flex; gap:10px; align-items:flex-start; }
+  ul.ac input { width:18px; height:18px; margin-top:3px; flex:none; }
+  ul.ac label { cursor:pointer; }
+  .ref { font-size:12px; color:var(--muted); white-space:nowrap; }
+  .comment { border-left:3px solid var(--line); padding:2px 0 2px 14px; }
+  .comment .who { font-size:13px; font-weight:700; } .comment .when { font-size:12px; color:var(--muted); font-weight:400; }
   .tag { font-size:11px; font-weight:700; padding:2px 8px; border-radius:10px; background:#E5E7EB; color:#374151; white-space:nowrap; }
   .tag.new { background:#FEF3C7; color:#78350F; }
   .terms { border-top:1px solid #E5E7EB; padding-top:16px; }
@@ -105,7 +122,7 @@
     <button type="button" data-view="scenario" aria-current="true">1 Scenario</button>
     <button type="button" data-view="explore" aria-current="false">2 Explore</button>
     <button type="button" data-view="engineer" aria-current="false">3 Engineer</button>
-    <button type="button" data-view="prove" aria-current="false">4 Prove</button>
+    <button type="button" data-view="verify" aria-current="false">4 Verify</button>
   </nav>
 
   <section class="card stack lesson-text" id="view-scenario" aria-label="Scenario">
@@ -136,14 +153,42 @@
   </section>
 
   <section class="card stack lesson-text" id="view-engineer" aria-label="Engineer" hidden>
-    <div><h2>Your task</h2>
-      <p>Corrected meter files sometimes arrive more than once. Change the system so that a corrected file it has already received is never applied a second time.</p>
-      <ul style="margin-top:10px">
-        <li>A corrected file is recognised by its <strong>source file id</strong>.</li>
-        <li>Sending the same file again leaves the runs exactly as they were. The answer is the run that file already produced, with status <strong>200</strong> instead of 201.</li>
-        <li>Sending the same source file id with different readings is refused with status <strong>409</strong>, and nothing changes. Readings are the same if every interval has the same start time and value, in any order.</li>
-        <li>It must still be right if two copies of a file arrive at the same moment.</li>
-        <li>Everything that worked before must keep working.</li></ul></div>
+    <article class="ticket" aria-label="The ticket">
+      <div class="ticket-top">
+        <span class="key">LAB-408</span><span class="pill bug">Bug</span><span class="pill high">High</span><span class="pill">To Do</span>
+        <span class="note" style="margin-left:auto">A made-up ticket for this exercise</span>
+      </div>
+      <div class="ticket-body">
+        <h2>Corrected meter file applied twice after a sender retry</h2>
+        <dl class="fields">
+          <div><dt>Reporter</dt><dd>Settlement Operations</dd></div>
+          <div><dt>Assignee</dt><dd>You</dd></div>
+          <div><dt>Component</dt><dd>Settlement, late meter data</dd></div>
+        </dl>
+        <div><h3>Description</h3>
+          <p>Operations received two corrected statements for ACCT-TOR at TORONTO-ZONE, for the hour starting 14:00 UTC on 15 July 2026. Both came from the same meter file. The sender's system had retried after a timeout. Finance has asked which statement is right.</p>
+          <p style="margin-top:8px"><strong>Expected:</strong> a retry changes nothing. There should only ever have been one corrected statement.</p></div>
+        <div><h3>Acceptance criteria</h3>
+          <ul class="ac">
+            <li><input type="checkbox" id="ac1" data-ac><label for="ac1">A corrected file is recognised by its <strong>source file id</strong>.</label> <span class="ref">Check 7</span></li>
+            <li><input type="checkbox" id="ac2" data-ac><label for="ac2">The same file sent again changes nothing. The answer is the run that file already produced, with status <strong>200</strong> instead of 201.</label> <span class="ref">Check 7, 8</span></li>
+            <li><input type="checkbox" id="ac3" data-ac><label for="ac3">The same source file id with different readings is refused with status <strong>409</strong>, and nothing changes. Readings are the same if every interval has the same start time and value, in any order.</label> <span class="ref">Check 9</span></li>
+            <li><input type="checkbox" id="ac4" data-ac><label for="ac4">It still holds if two copies of a file arrive at the same moment.</label> <span class="ref">No automated check: reason about it</span></li>
+            <li><input type="checkbox" id="ac5" data-ac><label for="ac5">Everything that worked before still works.</label> <span class="ref">Check 1 to 6</span></li></ul>
+          <p class="note" style="margin-top:8px">The boxes are for you. They are saved in this browser and nothing checks them.</p></div>
+        <div><h3>Out of scope</h3>
+          <ul><li>Changing prices or how an hour is settled.</li><li>Changing or deleting any run that already exists.</li></ul></div>
+        <div><h3>Comments</h3>
+          <div class="comment"><div class="who">Settlement Operations <span class="when">added a comment</span></div>
+            <p>Every duplicate statement we issue has to be explained to the customer. We cannot ask senders to stop retrying, so please make retries safe.</p></div></div>
+      </div>
+    </article>
+    <div><h2>What you are working with</h2>
+      <ul>
+        <li><strong>C# on .NET 10</strong> and <strong>ASP.NET Core</strong> for the web API.</li>
+        <li><strong>PostgreSQL 17</strong>, run in Docker, for the data. <strong>Entity Framework Core</strong> talks to it. You do not need to know it already: this lesson touches one index and one method.</li>
+        <li><strong>xUnit</strong> for tests.</li>
+        <li>You need the .NET 10 SDK, Docker, and a browser.</li></ul></div>
     <div><h2>Where you work</h2>
       <ul>
         <li><span class="mono">src/EngineeringLab.Domain</span>: the settlement engine and its models.</li>
@@ -154,27 +199,36 @@
       <pre>docker compose up -d --wait                       # the database
 dotnet run --project src/EngineeringLab.Api       # the app, then open http://localhost:5254/
 dotnet test                                       # the tests already in the repo (needs Docker)</pre>
-      <p class="note" style="margin-top:8px">After a code change, stop the app and run it again. <strong>Start again</strong> on the Explore tab clears the practice data. It does not touch your code.</p></div>
+      <p class="note" style="margin-top:8px">After a code change, stop the app and run it again. <strong>Start again</strong> on the Explore tab clears the practice data. It does not touch your code.</p>
+      <p class="note" style="margin-top:8px"><strong>If you tested the bug first,</strong> click Start again before you run your fix. Your practice data holds two runs from the same file, and the database will refuse your new rule until they are gone. If the app will not start and the error mentions a unique index, clear the practice data by hand:</p>
+      <pre>docker compose exec -T postgres psql -U engineeringlab -d engineeringlab -c "truncate settlement_runs, settlement_hours"</pre></div>
   </section>
 
-  <section class="card stack lesson-text" id="view-prove" aria-label="Prove" hidden>
-    <div><h2>Prove it works</h2>
-      <p>You are done when these nine statements are true. They describe what the system does, not how you built it, so different designs can all be right. Check each by hand in <strong>Explore</strong>.</p></div>
-    <table class="outcomes">
-      <thead><tr><th>#</th><th>The system must</th><th>How to see it</th></tr></thead>
-      <tbody>
-        <tr><td>1</td><td><span class="tag">still true</span> Store run 1 with a net settlement of 4,000 when the hour is settled.</td><td>Click <em>Settle the sample hour</em>. Run v1 shows 4000.0000.</td></tr>
-        <tr><td>2</td><td><span class="tag">still true</span> Create run 2 with a net settlement of 4,200 and a delta of +200 from a corrected file.</td><td>Click <em>Send the corrected meter file</em>. A v2 column appears with +200.0000.</td></tr>
-        <tr><td>3</td><td><span class="tag">still true</span> Leave run 1 unchanged after a corrected file.</td><td>The v1 column keeps its figures and its recorded time.</td></tr>
-        <tr><td>4</td><td><span class="tag">still true</span> Keep the readings each run used.</td><td>Open "12 meter readings" under each run.</td></tr>
-        <tr><td>5</td><td><span class="tag">still true</span> Refuse a corrected file with 11 readings and store nothing.</td><td>Send a copy of <span class="mono">samples/corrected-meter-file.json</span> with one reading removed. Expect 422.</td></tr>
-        <tr><td>6</td><td><span class="tag">still true</span> Refuse a corrected file for an unknown hour.</td><td>Send it to a made-up hour id. Expect 404.</td></tr>
-        <tr><td>7</td><td><span class="tag new">new rule</span> Leave exactly two runs when the same corrected file is sent twice.</td><td>Click <em>Send the corrected meter file</em> twice. The table must still stop at v2.</td></tr>
-        <tr><td>8</td><td><span class="tag new">new rule</span> Answer the repeat with the original run 2 and its delta, not a new run.</td><td>The second answer is status 200 and shows Run 2 with +200.0000, with the same recorded time as before.</td></tr>
-        <tr><td>9</td><td><span class="tag new">new rule</span> Refuse the same file id with different readings, and change nothing.</td><td>Send the file again with the same <span class="mono">sourceFileId</span> but a different reading. Expect 409 and no new run.</td></tr>
-      </tbody>
-    </table>
-    <p class="note">The lesson also checks these nine with automated tests that run outside your workspace. A one-command way for you to run them yourself is not built yet. Until then, check each by hand as above.</p>
+  <section class="card stack lesson-text" id="view-verify" aria-label="Verify" hidden>
+    <div><h2>Verify your work</h2>
+      <p>These are nine checks. Do each one in <strong>Explore</strong>, and compare what you see with the right-hand column. When all nine match, you are done. They describe what the system does, not how you built it, so different designs can all be right.</p></div>
+    <div><h3>A. New rule: what you are adding (checks 7 to 9)</h3>
+      <p class="note">These fail until you fix the bug in the ticket. Start here.</p>
+      <table class="outcomes">
+        <thead><tr><th>#</th><th>In Explore, do this</th><th>You should see</th></tr></thead>
+        <tbody>
+          <tr><td>7</td><td>Settle the sample hour. Click <em>Send the corrected meter file</em> twice.</td><td>Two runs, v1 and v2. Never a v3.</td></tr>
+          <tr><td>8</td><td>Look at the answer to the second click.</td><td>Status 200, not 201. It shows Run 2 with +200.0000 and the same recorded time as the first answer.</td></tr>
+          <tr><td>9</td><td>Send the corrected file again with the same <span class="mono">sourceFileId</span> but one reading changed.</td><td>Status 409 and no new run.</td></tr>
+        </tbody></table></div>
+    <div><h3>B. Existing rules: what must keep working (checks 1 to 6)</h3>
+      <p class="note">These pass before you change anything. They are here so your fix does not break them.</p>
+      <table class="outcomes">
+        <thead><tr><th>#</th><th>In Explore, do this</th><th>You should see</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Click <em>Settle the sample hour</em>.</td><td>Run v1 with a net settlement of 4000.0000.</td></tr>
+          <tr><td>2</td><td>Click <em>Send the corrected meter file</em> once.</td><td>A v2 column with 4200.0000 and a change of +200.0000.</td></tr>
+          <tr><td>3</td><td>Look at v1 after step 2.</td><td>v1 keeps its figures and its recorded time.</td></tr>
+          <tr><td>4</td><td>Open "12 meter readings" under each run.</td><td>Each run shows the readings it used.</td></tr>
+          <tr><td>5</td><td>Send a copy of <span class="mono">samples/corrected-meter-file.json</span> with one reading removed.</td><td>Status 422 and no new run.</td></tr>
+          <tr><td>6</td><td>Send the corrected file to a made-up hour id.</td><td>Status 404.</td></tr>
+        </tbody></table></div>
+    <p class="note">The lesson also has automated tests for these nine. A one-command way for you to run them yourself is not built yet. Until then, do each by hand as above.</p>
     <div><h2>Stuck? Hints, one at a time</h2>
       <details><summary>Hint 1</summary><p style="margin-top:6px">Look at the Source file line on each run, and at the data model panel. What tells you a file has been seen before?</p></details>
       <details><summary>Hint 2</summary><p style="margin-top:6px">Where could the system check, before it creates a run, whether this hour already has a run from this file id? And what should it do next, depending on whether the readings match?</p></details>
@@ -219,7 +273,8 @@ dotnet test                                       # the tests already in the rep
         <div id="model">Loading…</div>
       </div>
       <div class="card small">
-        <h2 style="font-size:16px;margin-bottom:12px">What happened, in order</h2>
+        <h2 style="font-size:16px;margin-bottom:4px">What happened, in order</h2>
+        <p class="note" style="margin:0 0 12px">The last 10 steps. Kept in this browser, so a reload keeps them. <strong>Start again</strong> clears them.</p>
         <ol class="log" id="log"><li class="note">Nothing yet.</li></ol>
       </div>
     </aside>
@@ -259,12 +314,18 @@ const fromUnits = (u, sign) => {
   return neg ? `-${text}` : (sign && u > 0n ? `+${text}` : text);
 };
 
-function logLine(text, ok) {
+const LOG_KEY = 'lab8-log';
+function loadLog() { try { return JSON.parse(localStorage.getItem(LOG_KEY) || '[]'); } catch { return []; } }
+function saveLog(lines) { try { localStorage.setItem(LOG_KEY, JSON.stringify(lines)); } catch { /* storage unavailable */ } }
+function renderLog(lines) {
   const log = $('log');
-  if (log.firstElementChild && log.firstElementChild.classList.contains('note')) log.replaceChildren();
+  if (!lines.length) { log.replaceChildren(el('li', { class: 'note', text: 'Nothing yet.' })); return; }
+  log.replaceChildren(...lines.map((l) => el('li', {}, el('span', { class: 'time', text: l.t }), el('span', { class: l.ok ? 'st ok' : 'st bad', text: l.text }))));
+}
+function logLine(text, ok) {
   const t = new Date().toLocaleTimeString([], { hour12: false });
-  log.prepend(el('li', {}, el('span', { class: 'time', text: t }), el('span', { class: ok ? 'st ok' : 'st bad', text }) ));
-  while (log.children.length > 10) log.lastElementChild.remove();
+  const lines = [{ t, text, ok: !!ok }, ...loadLog()].slice(0, 10);
+  saveLog(lines); renderLog(lines);
 }
 
 async function call(method, path, body) {
@@ -284,7 +345,7 @@ function say(text, kind) {
   while (list.children.length > 20) list.lastElementChild.remove();
 }
 const clearNotes = () => $('notes').replaceChildren(el('li', { class: 'empty', text: 'Nothing has happened yet.' }));
-const clearLog = () => $('log').replaceChildren(el('li', { class: 'note', text: 'Nothing yet.' }));
+const clearLog = () => { saveLog([]); renderLog([]); };
 
 // A confirmation card instead of the browser's own pop-up. Resolves true only if the learner clicks the confirm button.
 function askConfirm(title, text, yesLabel) {
@@ -413,8 +474,16 @@ async function reviseSelected() {
   } finally { $('revise').disabled = !state.detail; }
 }
 
+// The ticket's checkboxes are the learner's own notes, kept in this browser. Nothing reads them.
+function restoreTicks() {
+  for (const box of document.querySelectorAll('input[data-ac]')) {
+    try { box.checked = localStorage.getItem(`lab8-${box.id}`) === '1'; } catch { /* storage unavailable */ }
+    box.addEventListener('change', () => { try { localStorage.setItem(`lab8-${box.id}`, box.checked ? '1' : '0'); } catch { /* ignore */ } });
+  }
+}
+
 function showView(name) {
-  for (const v of ['scenario', 'explore', 'engineer', 'prove']) $(`view-${v}`).hidden = v !== name;
+  for (const v of ['scenario', 'explore', 'engineer', 'verify']) $(`view-${v}`).hidden = v !== name;
   for (const b of document.querySelectorAll('nav button')) b.setAttribute('aria-current', String(b.dataset.view === name));
   history.replaceState(null, '', name === 'scenario' ? '#' : `#${name}`);
 }
@@ -450,7 +519,9 @@ async function init() {
   $('reset').addEventListener('click', startAgain);
   $('clear-notes').addEventListener('click', clearNotes);
   for (const b of document.querySelectorAll('nav button')) b.addEventListener('click', () => showView(b.dataset.view));
-  showView(['explore', 'engineer', 'prove'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'scenario');
+  restoreTicks();
+  renderLog(loadLog());
+  showView(['explore', 'engineer', 'verify'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'scenario');
   $('settle').addEventListener('click', settleSample);
   $('revise').addEventListener('click', reviseSelected);
   $('refresh').addEventListener('click', refreshNow);

@@ -35,7 +35,7 @@ CI (`.github/workflows/ci.yml`) restores, builds in Release and tests, and runs 
 | Golden fixtures, owned here | `fixtures/golden/` (see its README) |
 | Product, curriculum, environment design | `docs/01-product.md`, `02-curriculum.md`, `03-environment.md` |
 | One folder per lesson. `author/` (card, mockup, build plan, `lesson.json`), `tests/` (verification tests) and `patch/` are never exported to learners. Lesson 8's step status is in `author/build-plan.md` | `lessons/<number>-<name>/` |
-| The lesson page learners use (tabs Scenario, Explore, Engineer, Prove), served by the API | `src/EngineeringLab.Api/wwwroot/index.html` |
+| The lesson page learners use (tabs Scenario, Explore, Engineer, Verify), served by the API | `src/EngineeringLab.Api/wwwroot/index.html` |
 | Export and red-green tooling, shared by every lesson | `scripts/lesson_tools.py` |
 | A guided tour of the code and tests, with exercises | `docs/06-tutorial-whats-in-the-lab.md` |
 | What a learner sees, and a clickable mockup | `docs/05-learner-experience.md`, `lessons/008-late-meter-data/author/mockup.html` |
@@ -47,7 +47,7 @@ CI (`.github/workflows/ci.yml`) restores, builds in Release and tests, and runs 
 - **Nothing about the name is verified.** Trademark and domain availability for "ETRM Engineering Lab" have not been checked.
 - **Lesson numbers come from the golden fixtures in this repo** (`fixtures/golden/`), or from a case run in this repo's own tests, never from invented figures. A figure worked by hand is labelled as such.
 - **Golden fixtures belong to this repo.** They were first exported from the separate simulator and copied here. Change an expected value only with a stated reason in the decisions document.
-- **Vocabulary:** "Level" is a curriculum level (1 to 5). "Milestone" is a step in the product plan. The lesson page has four tabs: Scenario, Explore, Engineer, Prove. Do not mix in other words for these (for example "Stage" or "Phase"), so each term means one thing.
+- **Vocabulary:** "Level" is a curriculum level (1 to 5). "Milestone" is a step in the product plan. The lesson page has four tabs: Scenario, Explore, Engineer, Verify. Do not mix in other words for these (for example "Stage" or "Phase"), so each term means one thing.
 - **`src/` is the finished reference system, and a lesson's starting state is generated from it.** `lessons/<n>/patch/start-state.patch` takes the solution back out. Never hand-edit the patch: change the code, then regenerate it (the diff from the reference to the starting state, limited to the files the lesson changes). `main` is always all green; the red-green check proves the lesson's tests fail on the starting state and pass on the reference.
 - **Nothing in the starting state may hint at the solution:** no comments, test names or messages that name it. The list of banned terms is `spoilerTerms` in `author/lesson.json`, and the export check fails on them.
 - **Verification tests talk to the app over HTTP only** (`lessons/<n>/tests/`), so any correct solution passes.

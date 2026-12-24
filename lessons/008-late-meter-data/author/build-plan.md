@@ -191,3 +191,23 @@ All recorded in `docs/04-decisions-and-risks.md`.
 2. **A ticket in the Engineer tab** (proposed, awaiting a yes): a fictional Jira-style ticket that carries the acceptance criteria and links each one to a Prove statement.
 3. **Reset the code** (step 6).
 4. The Explore tab's text and the Scenario "Where to start" pointer say "Explore". The older step 4 log entry still says "Understand" and "Try it".
+
+### Step 5, addendum: the ticket in Engineer (2026-12-24)
+
+**Built:** the Engineer tab now opens with a made-up, labelled ticket (LAB-408) instead of a plain task list: description, five acceptance criteria that point to the Prove statements, out of scope, and a comment from "Settlement Operations". The tick boxes are the learner's own notes, kept in the browser, and nothing reads them.
+
+**Honest gap:** criterion 4 (two copies of a file arriving at the same moment) has no automated check. A reliable test needs a deterministic concurrency harness, which is lesson 18's subject, so the ticket says "no automated check: reason about it". The reference solution does handle it.
+
+**Checked:** seen in a browser (ticket renders, ticks are remembered after a reload); the learner export still has none of the banned terms. Not re-run: the full red-green check (only page text changed since it passed).
+
+### Page wording pass (2026-12-24)
+
+**Changed (owner asked):**
+- Tab 4 is now **Verify** (was Prove). "Prove" did not say what the learner does. The product format "Understand, Engineer, Prove" is unchanged; Verify is only the page tab. The ticket now says "Check 7" and so on.
+- The Verify tab is split into **A. the new rule (checks 7 to 9)** and **B. what must keep working (checks 1 to 6)**. Each row is now "In Explore, do this" and "You should see", instead of "The system must" and "How to see it", which mixed the requirement with the test.
+- Engineer has a **What you are working with** block: C# on .NET 10, ASP.NET Core, PostgreSQL 17 in Docker, EF Core, xUnit, and the prerequisites.
+- "What happened, in order" is saved in the browser (last 10 steps), so a reload keeps it. Start again still clears it. A line under the heading says so.
+
+**Seen in a browser (separate app and database, since removed):** Verify and Engineer tabs render; the address `#verify` opens the tab; the log survived a reload and was emptied by Start again; no console errors. **Not seen:** phone width.
+
+**Found by the owner:** after testing the bug, adding the unique index failed with "could not create unique index" because the practice data held two runs from one file. Engineer now says to click Start again first, and gives a truncate command for when the app will not start. A cleaner fix (a migration that removes duplicates) is possible but teaches a different lesson, so it is not done. Tab rename: "still true" is now "Existing rules" and the new group is "New rule".
