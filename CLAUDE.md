@@ -10,10 +10,13 @@ Status and next steps live in [docs/04-decisions-and-risks.md](docs/04-decisions
 
 ```bash
 dotnet build
-dotnet test
+dotnet test                                              # the Infrastructure tests need Docker running
 dotnet test --filter "FullyQualifiedName~Real_day"     # one group of tests, by name
 dotnet run --project src/EngineeringLab.Api            # then open http://localhost:5254/health
-docker compose up -d                                   # PostgreSQL, not used by the code yet
+docker compose up -d --wait                             # local PostgreSQL (stop it with docker compose down)
+dotnet tool restore                                    # pins dotnet-ef to the version in dotnet-tools.json
+dotnet ef database update --project src/EngineeringLab.Infrastructure   # apply migrations to the local database
+dotnet ef migrations add <Name> --project src/EngineeringLab.Infrastructure --output-dir Persistence/Migrations
 ```
 
 CI (`.github/workflows/ci.yml`) restores, builds in Release and tests. It is green on GitHub (private repo `akin11235/etrm-engineering-lab`). The `gh` tool is not installed in the agent environment, so ask the owner to look at the Actions tab.

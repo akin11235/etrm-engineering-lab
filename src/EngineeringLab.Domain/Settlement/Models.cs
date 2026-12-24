@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace EngineeringLab.Domain.Settlement;
 
 public enum TradeSide
@@ -19,12 +21,14 @@ public enum InstrumentType
 public sealed record Trade(string TradeId, InstrumentType Instrument, TradeSide Side, decimal VolumeMwh, decimal ContractPrice)
 {
     /// <summary>Positive for a buyer (load), negative for a seller (generator).</summary>
+    [JsonIgnore]
     public decimal SignedVolumeMwh => Side == TradeSide.Buy ? VolumeMwh : -VolumeMwh;
 }
 
 /// <summary>A locational marginal price: energy plus congestion plus losses, in CAD per MWh.</summary>
 public sealed record LmpPrice(decimal EnergyComp, decimal CongestionComp, decimal LossComp)
 {
+    [JsonIgnore]
     public decimal TotalLmp => EnergyComp + CongestionComp + LossComp;
 }
 

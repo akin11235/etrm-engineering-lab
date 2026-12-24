@@ -1,0 +1,16 @@
+namespace EngineeringLab.Application.Settlement;
+
+/// <summary>Where settlement runs are kept. Implemented in Infrastructure.</summary>
+public interface ISettlementRunStore
+{
+    /// <summary>Creates the hour and stores its first run. Throws <see cref="HourAlreadySettledException"/> if the hour exists.</summary>
+    Task<StoredHour> AddHourWithFirstRunAsync(
+        string accountId,
+        string nodeId,
+        DateTimeOffset deliveryHour,
+        StoredRun firstRun,
+        CancellationToken cancellationToken);
+
+    /// <summary>The hour and all its runs, or null if there is no such hour.</summary>
+    Task<StoredHour?> FindAsync(Guid settlementHourId, CancellationToken cancellationToken);
+}

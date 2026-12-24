@@ -17,9 +17,9 @@ Each step pairs one backend piece with the learner-facing piece that matches it,
 
 | # | Backend piece | Learner-facing piece | We check before moving on | Status |
 |---|---|---|---|---|
-| 0 | Nothing | **The lesson card:** the story, the numbers (100 revised to 104, 4,000 to 4,200, +200), what is broken at the start, what the learner must achieve, the request and response format, and the test names | The owner approves the card | Drafted, waiting for review |
-| 1 | PostgreSQL through EF Core, a migration for stored runs, a Testcontainers test setup | "Look at the tables" section: how to open the database and what a run row holds | The migration builds a database from empty, and a test saves and reads a run | Not started |
-| 2 | `POST` an hour's inputs: run the engine, store run 1 with a snapshot of its inputs | The state view shows run 1 (the "At the start" mockup state), and curl commands in the lesson text | The API returns the 4,000 statement from the fixture | Not started |
+| 0 | Nothing | **The lesson card:** the story, the numbers (100 revised to 104, 4,000 to 4,200, +200), what is broken at the start, what the learner must achieve, the request and response format, and the test names | The owner approves the card | Approved 2026-12-23 |
+| 1 | PostgreSQL through EF Core, a migration for stored runs, a Testcontainers test setup | "Look at the tables" section: how to open the database and what a run row holds | The migration builds a database from empty, and a test saves and reads a run | Built 2026-12-23, waiting for review |
+| 2 | `POST` an hour's inputs: run the engine, store run 1 with a snapshot of its inputs | The state view shows run 1 (the "At the start" mockup state), and curl commands in the lesson text | The API returns the 4,000 statement from the fixture | Built 2026-12-24, waiting for review |
 | 3 | The naive revision endpoint: creates run 2 from run 1's stored inputs, and creates another run each time it is called | The "After" state of the view, and lesson text that tells the learner to submit the same file twice and watch | One test shows run 2 at +200. One shows the duplicate bug: the file sent twice creates two runs | Not started |
 | 4 | The read-only state view, a plain static page served by the API, growing from steps 2 and 3 | It becomes the page the learner uses, matching the mockup | The owner opens it and compares it with the mockup | Not started |
 | 5 | The verification tests (`Lesson08...`) and the reference solution | The Prove step text, with test names that state business outcomes | Red-green: tests 7 to 9 in the card fail on the starting state and pass on the solution, and tests 1 to 6 pass on both. The export of the starting repo contains no `author/`, `tests/` or `patch/` | Not started |
@@ -47,3 +47,51 @@ All recorded in `docs/04-decisions-and-risks.md`.
 **Changed from the outline:** the rule "a revision with a non-higher version is refused" was dropped from the learner's rules. The server assigns versions, so a revision can never carry a lower one. The engine's own guard stays and is already tested.
 **Moved:** the card first went in `docs/lessons/`, then into this folder. The mockup moved here too. Both are author-only.
 **Open:** how the duplicate hurts (count runs, or add an adjustments ledger), whether runs carry a clock time, and hints for a stuck learner. See the card.
+
+### Step 1: the database foundation (2026-12-23)
+
+**Built:**
+- EF Core 10 and the Npgsql provider in Infrastructure: `LabDbContext`, two row classes, a design-time factory, and one checked-in migration (`CreateSettlementTables`).
+- A pinned local `dotnet-ef` tool (`dotnet-tools.json`, version 10.0.16) so everyone runs the same version.
+- A new test project, `EngineeringLab.Infrastructure.Tests`, with a shared `PostgresFixture` that starts a throwaway PostgreSQL 17 in Docker (Testcontainers) and applies the migrations. Four tests: the migration is applied and the tables are queryable; a run saves and reads back exactly (28-digit meter reading, four-decimal money); the same run version cannot be stored twice for an hour; an hour that has runs cannot be deleted.
+- `look-at-the-tables.md`, a draft of the learner's first section. Its commands were run against the real database.
+
+**Why:** every later step stores or reads runs, and the lesson is about what happens when the same file is stored twice, so the starting system needs a real database with real constraints, not an in-memory stand-in. SQLite or an in-memory provider would not enforce the same rules.
+
+**Results:** 96 tests pass in Debug and Release (91 Domain, 1 Api, 4 Infrastructure). `\d settlement_runs` on a real database shows the columns and the one unique index on (hour, run version).
+
+**Decisions:**
+- The unique index on (hour, source file id) is deliberately absent. It is the solution to the lesson.
+- Runs restrict deletion of their hour: history is never deleted by the database itself.
+- Packages are on the 10.x line to match .NET 10. The latest packages (11.x) target .NET 11 and do not install. `Microsoft.EntityFrameworkCore` is pinned directly so the app and the tests resolve the same version.
+- Migrations are marked `generated_code` in `.editorconfig`, because the strict analyzers (warnings are errors) reject generated code.
+- The test fixture is shared infrastructure, not lesson 8 material, so later lessons reuse it.
+
+**Not yet confirmed:** that CI passes with the new test project. GitHub's Ubuntu runners include Docker, so it should, but this is only known after the owner pushes.
+
+**Changed from the card or mockup:** nothing.
+
+### Step 2: settle an hour and store run 1 (2026-12-24)
+
+**Built:**
+- `POST /settlement-runs` and `GET /settlement-runs/{id}`. Layers: Api maps HTTP, Application has `SettlementRunService` and the `ISettlementRunStore` interface, Infrastructure has the EF store. A run's `inputs` column holds a snapshot of the trades, prices and meter readings, which step 3 needs to build run 2.
+- Amounts are decimal strings (`"4000.0000"`). Money figures always have four places. Meter readings keep all their digits.
+- Refusals: `422` for the wrong number of readings, an empty account or node, or an hour that does not start on the hour; `409` if the account, node and hour is already settled; `404` for an unknown id.
+- In Development the app applies migrations at start (`Database:MigrateOnStart`), so `docker compose up` and `dotnet run` are enough.
+- Shared test support: `PostgresFixture` moved to `tests/EngineeringLab.TestSupport`, so API tests and Infrastructure tests use one setup. The API tests start the real app in memory (`ApiFixture`) against a throwaway PostgreSQL. Each test uses its own account, so they share one database safely.
+- 8 API tests, including the health check, which now also needs Docker.
+- Learner pieces: `samples/settle-hour.json` and `settle-an-hour.md`, and a data-model diagram (Mermaid) in `look-at-the-tables.md`, added at the owner's request.
+
+**Checked by hand:** the app was started and every call was made with curl: 201 with 4,000, 200, 404, 409, 422 for 11 readings and for a half-hour start.
+
+**Results:** 103 tests pass in Debug and Release (91 Domain, 8 Api, 4 Infrastructure).
+
+**Decisions:**
+- Settling an hour that exists is `409`, not an update. This is not in the original card, which is now updated.
+- Trades and prices use the domain records as the request shape. `SignedVolumeMwh` and `TotalLmp` are marked `[JsonIgnore]` so they are not stored in the snapshot.
+- The clock is an injected `TimeProvider`, which answers the card's open question about a clock for recorded-at.
+- `Microsoft.EntityFrameworkCore.Relational` is also pinned to 10.0.16: the app failed to start with a missing-assembly error until it was.
+
+**Not yet confirmed:** CI with the new projects. The data-model diagram has not been viewed rendered.
+
+**Changed from the card or mockup:** the card contract gained the `409` and the on-the-hour rule. The mockup is unchanged.

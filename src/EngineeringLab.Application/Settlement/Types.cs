@@ -1,0 +1,41 @@
+using EngineeringLab.Domain.Settlement;
+
+namespace EngineeringLab.Application.Settlement;
+
+/// <summary>Everything needed to settle one hour for the first time.</summary>
+public sealed record SettleHourCommand(
+    string AccountId,
+    string NodeId,
+    DateTimeOffset DeliveryHour,
+    IReadOnlyList<Trade> Trades,
+    LmpPrice DaPrice,
+    LmpPrice RtPrice,
+    IReadOnlyList<MeterInterval> MeterIntervals,
+    IReadOnlyList<decimal>? RtIntervalPrices);
+
+/// <summary>The exact inputs a run used. Stored with the run so it can be explained or reproduced later.</summary>
+public sealed record InputsSnapshot(
+    IReadOnlyList<Trade> Trades,
+    LmpPrice DaPrice,
+    LmpPrice RtPrice,
+    IReadOnlyList<MeterInterval> MeterIntervals,
+    IReadOnlyList<decimal>? RtIntervalPrices);
+
+/// <summary>One stored settlement run.</summary>
+public sealed record StoredRun(
+    HourlySettlementStatement Statement,
+    string? SourceFileId,
+    decimal? RestatementDeltaCad,
+    InputsSnapshot Inputs,
+    DateTimeOffset RecordedAt);
+
+/// <summary>An account, node and delivery hour, with every run stored for it, oldest first.</summary>
+public sealed record StoredHour(
+    Guid Id,
+    string AccountId,
+    string NodeId,
+    DateTimeOffset DeliveryHour,
+    IReadOnlyList<StoredRun> Runs);
+
+/// <summary>That account, node and hour has already been settled.</summary>
+public sealed class HourAlreadySettledException(string message) : Exception(message);

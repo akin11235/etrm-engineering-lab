@@ -37,6 +37,7 @@ Do not start milestone 3 or 4 before milestone 2 has told you the format works.
 - **Lesson 8 is the first lesson built, on the idempotency version** (2026-12-23). The starting system has a naive revision endpoint, and the learner makes a repeated corrected file safe. It uses PostgreSQL from the start, with Testcontainers for tests. Lesson 8's design is in [lessons/008-late-meter-data/author/card.md](../lessons/008-late-meter-data/author/card.md), and its build plan and status are in [build-plan.md](../lessons/008-late-meter-data/author/build-plan.md).
 - **The result viewer is a plain static page served by the API** (2026-12-23), reading the same JSON the learner can read with curl. It is not a React app. It shows state and never a verdict.
 - **The same file id with different readings is refused with 409,** not ignored, because quietly ignoring it hides a data problem.
+- **Lesson 8 is the test bed for every later lesson** (2026-12-23). Anything that is not specific to lesson 8 (the database layer, the test setup, the export and red-green tooling) goes in shared places, so lesson 9 can reuse it. Only lesson 8's own material goes in its folder.
 - **One folder per lesson, with an `author/` subfolder.** Everything for a lesson lives in `lessons/<number>-<name>/`. The `author/` folder holds the design card and the solution notes. The export of a learner's starting repo leaves out `author/`, `tests/` and `patch/`, and the red-green check in CI fails if any of them appears in the export.
 
 ## Open questions

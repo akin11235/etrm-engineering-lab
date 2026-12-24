@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\EngineeringLab.Api\EngineeringLab.Api.csproj" />
+    <ProjectReference Include="..\EngineeringLab.TestSupport\EngineeringLab.TestSupport.csproj" />
   </ItemGroup>
 
 </Project>

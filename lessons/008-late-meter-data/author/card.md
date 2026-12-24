@@ -53,7 +53,7 @@ Amounts are decimal strings, as in the fixtures. Times are ISO 8601.
 
 | Call | Success | Refusals |
 |---|---|---|
-| `POST /settlement-runs` with `accountId`, `nodeId`, `deliveryHour`, `trades`, `daPrice`, `rtPrice`, `meterIntervals` (12) | `201` with `settlementHourId` and run 1 | `422` if not 12 readings, with the engine's message |
+| `POST /settlement-runs` with `accountId`, `nodeId`, `deliveryHour`, `trades`, `daPrice`, `rtPrice`, `meterIntervals` (12) | `201` with `settlementHourId` and run 1 | `422` if not 12 readings, with the engine's message, or if the hour does not start on the hour. `409` if that account, node and hour is already settled |
 | `GET /settlement-runs/{settlementHourId}` | `200` with every run: version, source file id, net settlement, restatement delta | `404` unknown id |
 | `POST /settlement-runs/{settlementHourId}/revisions` with `sourceFileId` and `meterIntervals` (12) | **first time:** `201` with the new run and its delta. **repeat of the same file:** `200` with the existing run | `409` same file id, different readings. `422` not 12 readings. `404` unknown id |
 

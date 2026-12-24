@@ -1,0 +1,74 @@
+{
+  "accountId": "ACCT-TOR",
+  "nodeId": "TORONTO-ZONE",
+  "deliveryHour": "2026-07-15T14:00:00Z",
+  "trades": [
+    {
+      "tradeId": "T-1",
+      "instrument": "DaPhysical",
+      "side": "Buy",
+      "volumeMwh": "100",
+      "contractPrice": "40"
+    }
+  ],
+  "daPrice": {
+    "energyComp": "40",
+    "congestionComp": "0",
+    "lossComp": "0"
+  },
+  "rtPrice": {
+    "energyComp": "50",
+    "congestionComp": "0",
+    "lossComp": "0"
+  },
+  "meterIntervals": [
+    {
+      "intervalStart": "2026-07-15T14:00:00Z",
+      "actualMwh": "8.333333333333333333333333333"
+    },
+    {
+      "intervalStart": "2026-07-15T14:05:00Z",
+      "actualMwh": "8.333333333333333333333333333"
+    },
+    {
+      "intervalStart": "2026-07-15T14:10:00Z",
+      "actualMwh": "8.333333333333333333333333333"
+    },
+    {
+      "intervalStart": "2026-07-15T14:15:00Z",
+      "actualMwh": "8.333333333333333333333333333"
+    },
+    {
+      "intervalStart": "2026-07-15T14:20:00Z",
+      "actualMwh": "8.333333333333333333333333333"
+    },
+    {
+      "intervalStart": "2026-07-15T14:25:00Z",
+      "actualMwh": "8.333333333333333333333333333"
+    },
+    {
+      "intervalStart": "2026-07-15T14:30:00Z",
+      "actualMwh": "8.333333333333333333333333333"
+    },
+    {
+      "intervalStart": "2026-07-15T14:35:00Z",
+      "actualMwh": "8.333333333333333333333333333"
+    },
+    {
+      "intervalStart": "2026-07-15T14:40:00Z",
+      "actualMwh": "8.333333333333333333333333333"
+    },
+    {
+      "intervalStart": "2026-07-15T14:45:00Z",
+      "actualMwh": "8.333333333333333333333333333"
+    },
+    {
+      "intervalStart": "2026-07-15T14:50:00Z",
+      "actualMwh": "8.333333333333333333333333333"
+    },
+    {
+      "intervalStart": "2026-07-15T14:55:00Z",
+      "actualMwh": "8.333333333333333333333333333"
+    }
+  ]
+}
