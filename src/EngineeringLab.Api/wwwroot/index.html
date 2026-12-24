@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ETRM Engineering Lab: what the system holds</title>
 <style>
-  :root { --ink:#14181F; --muted:#4B5563; --line:#D5D9E0; --bg:#F4F5F7; --card:#fff; --amber:#B45309; --teal:#0F766E; --red:#B91C1C; }
+  :root { --ink:#14181F; --muted:#4B5563; --line:#D5D9E0; --bg:#F4F5F7; --card:#fff; --amber:#B45309; --teal:#0F766E; --red:#B91C1C; --app-bg:#E3EFEC; --app-line:#B7D0CB; }
   * { box-sizing: border-box; }
   body { margin:0; background:var(--bg); color:var(--ink); font-family: Inter, system-ui, sans-serif; line-height:1.5; }
   .page { max-width:1200px; margin:0 auto; padding:28px 40px 48px; display:flex; flex-direction:column; gap:22px; }
@@ -57,17 +57,24 @@
   .mono { font-family:ui-monospace,Menlo,Consolas,monospace; }
   details { margin-top:8px; } summary { cursor:pointer; font-size:14px; font-weight:600; padding:6px 0; }
   pre { margin:8px 0 0; background:#14181F; color:#E6EAF0; border-radius:8px; padding:14px 16px; font-size:12px; line-height:1.6; overflow:auto; max-height:260px; }
-  .task { background:#F0FDFA; border:1px solid #99D5CC; border-left:6px solid var(--teal); border-radius:10px; padding:18px 22px; }
-  .task h2 { margin:0 0 4px; font-size:16px; color:#115E59; text-transform:uppercase; letter-spacing:.05em; }
+  .task { background:#F0FDFA; border:1px solid #99D5CC; border-left:6px solid var(--teal); border-radius:10px; padding:10px 18px; }
+  .task summary { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; padding:0; list-style-position:inside; }
+  .task .task-title { font-size:14px; color:#115E59; text-transform:uppercase; letter-spacing:.05em; font-weight:700; }
+  .task .task-line { font-size:14px; font-weight:500; color:#1F2937; }
+  .task[open] summary { margin-bottom:8px; }
+  .task summary { cursor:pointer; list-style:none; } .task summary::-webkit-details-marker { display:none; }
+  .task summary::after { content:"Show steps"; margin-left:auto; font-size:13px; font-weight:600; color:var(--teal); text-decoration:underline; }
+  .task[open] summary::after { content:"Hide"; }
+  nav.tabs { position:sticky; top:0; z-index:20; background:var(--bg); padding:10px 0; margin:-10px 0; border-bottom:1px solid var(--line); }
   .level-tabs { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 6px; }
   .level-tabs button { display:flex; flex-direction:column; align-items:flex-start; gap:0; min-height:0; padding:8px 16px; line-height:1.3; }
   .level-tabs button small { font-size:12px; font-weight:500; opacity:.8; }
   .level-tabs button[aria-selected="true"] { background:var(--ink); color:#fff; border-color:var(--ink); }
   .level-tabs button.locked { border-style:dashed; color:var(--muted); }
   #slot-level > * + * { margin-top:22px; }
-  .drawer { position:fixed; top:0; right:0; bottom:0; width:var(--dw,520px); max-width:94vw; background:var(--bg); border-left:1px solid var(--line); box-shadow:-12px 0 32px rgba(20,24,31,.2); overflow:auto; padding:0 20px 40px; z-index:30; transform:translateX(100%); visibility:hidden; transition:transform .2s ease, visibility 0s linear .2s; }
+  .drawer { position:fixed; top:0; right:0; bottom:0; width:var(--dw,520px); max-width:94vw; background:var(--app-bg); border-left:1px solid var(--app-line); box-shadow:-12px 0 32px rgba(20,24,31,.2); overflow:auto; padding:0 20px 40px; z-index:30; transform:translateX(100%); visibility:hidden; transition:transform .2s ease, visibility 0s linear .2s; }
   .drawer.open { transform:none; visibility:visible; transition:transform .2s ease; }
-  .drawer-head { position:sticky; top:0; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 0 10px; background:var(--bg); border-bottom:1px solid var(--line); margin-bottom:16px; z-index:1; }
+  .drawer-head { position:sticky; top:0; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 0 10px; background:var(--app-bg); border-bottom:1px solid var(--app-line); margin-bottom:16px; z-index:1; }
   .drawer-head h2 { margin:0; font-size:20px; } .drawer-head h2:focus { outline:none; }
   .drawer-tab { position:fixed; right:0; top:38%; z-index:25; writing-mode:vertical-rl; min-height:0; min-width:44px; padding:16px 10px; border-radius:10px 0 0 10px; background:var(--teal); color:#fff; border-color:var(--teal); letter-spacing:.06em; box-shadow:-4px 0 14px rgba(20,24,31,.15); }
   body.drawer-open .drawer-tab { display:none; }
@@ -85,7 +92,7 @@
   }
   /* Narrower: the app is a sheet along the bottom, and the page keeps room above it. */
   @media (max-width:1099px) {
-    .drawer { top:auto; left:0; right:0; width:auto; max-width:none; height:var(--dh,50vh); transform:translateY(100%); padding:0 16px 40px; border-left:0; border-top:1px solid var(--line); box-shadow:0 -12px 32px rgba(20,24,31,.2); }
+    .drawer { top:auto; left:0; right:0; width:auto; max-width:none; height:var(--dh,50vh); transform:translateY(100%); padding:0 16px 40px; border-left:0; border-top:1px solid var(--app-line); box-shadow:0 -12px 32px rgba(20,24,31,.2); }
     .drawer.open { transform:none; }
     body.drawer-open .page { padding-bottom:var(--dh,50vh); }
     .grip { top:auto; bottom:calc(var(--dh,50vh) - 9px); left:0; right:0; width:auto; height:18px; cursor:ns-resize; }
@@ -93,8 +100,8 @@
   }
   @media (prefers-reduced-motion:reduce) { .drawer, .drawer.open { transition:none; } }
   .levels { border:1px solid var(--line); border-radius:10px; padding:16px 18px; background:#FBFBFC; }
-  .task p { margin:0 0 10px; max-width:820px; }
-  .task ol { margin:0 0 14px; padding-left:22px; display:flex; flex-direction:column; gap:6px; max-width:900px; }
+  .task p { margin:0 0 8px; max-width:820px; font-size:14px; }
+  .task ol { margin:0 0 12px; padding-left:22px; display:flex; flex-direction:column; gap:4px; max-width:900px; font-size:14px; }
   .task li::marker { font-weight:700; color:var(--teal); }
   .task .go { display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; }
   .run + .run { margin-top:18px; border-top:1px solid #E5E7EB; padding-top:18px; }
@@ -158,8 +165,14 @@
     <p class="lead">In one sentence: the meter first said we used 100 MWh, we were billed on that, and now it says 104. The system has to produce a corrected statement without rewriting the old one.</p>
   </div>
 
-  <aside class="task" aria-label="Your task">
-    <h2>Your task</h2>
+  <nav class="tabs" aria-label="Lesson sections">
+    <button type="button" data-view="scenario" aria-current="true">1 Scenario</button>
+    <button type="button" data-view="engineer" aria-current="false">2 Engineer</button>
+    <button type="button" data-view="verify" aria-current="false">3 Verify</button>
+  </nav>
+
+  <details class="task" id="task" open>
+    <summary><span class="task-title">Your task</span> <span class="task-line">LAB-408: a corrected meter file was applied twice</span></summary>
     <p>You are the engineer on ticket <strong>LAB-408</strong>. A corrected meter file was applied twice, and Finance now has two corrected statements. Make a retry safe, then check your work.</p>
     <ol>
       <li><strong>See it.</strong> Read <em>Scenario</em>, then open <em>the app</em> (the tab on the right edge). Click <em>Settle the sample hour</em>, then click <em>Send the corrected meter file</em> twice. A third run appears. That is the bug.</li>
@@ -168,13 +181,7 @@
       <li><strong>Check it.</strong> Open <em>Verify</em>. Run the check command in a second terminal until it says all 9 checks pass.</li></ol>
     <div class="go"><button type="button" class="primary" id="go-explore">Start: open the app</button>
       <button type="button" id="go-trouble">Stuck or something will not start?</button></div>
-  </aside>
-
-  <nav aria-label="Lesson sections">
-    <button type="button" data-view="scenario" aria-current="true">1 Scenario</button>
-    <button type="button" data-view="engineer" aria-current="false">2 Engineer</button>
-    <button type="button" data-view="verify" aria-current="false">3 Verify</button>
-  </nav>
+  </details>
 
   <section class="card stack lesson-text" id="view-scenario" aria-label="Scenario">
     <div><h2>The business situation</h2>
@@ -668,6 +675,7 @@ function setApp(open, moveFocus) {
   document.body.classList.toggle('drawer-open', open);
   $('drawer-toggle').setAttribute('aria-expanded', String(open));
   writeStore('lab8-app-open', open);
+  if (open && moveFocus && !readStore('lab8-task-auto', false)) { writeStore('lab8-task-auto', true); $('task').open = false; writeStore('lab8-task-open', false); }
   if (moveFocus) (open ? $('app-title') : $('drawer-toggle')).focus();
 }
 
@@ -710,6 +718,8 @@ async function init() {
   $('drawer-toggle').addEventListener('click', () => setApp(true, true));
   $('drawer-close').addEventListener('click', () => setApp(false, true));
   $('app-drawer').addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('confirm').open) setApp(false, true); });
+  $('task').open = readStore('lab8-task-open', true);
+  $('task').addEventListener('toggle', () => writeStore('lab8-task-open', $('task').open));
   restoreSizes(); initGrip();
   setApp(readStore('lab8-app-open', false), false);
   $('go-trouble').addEventListener('click', () => { showView('engineer'); $('trouble').scrollIntoView({ behavior: 'smooth' }); });

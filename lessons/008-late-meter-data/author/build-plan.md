@@ -348,3 +348,8 @@ The "Your task" step 2 now reads "Open Engineer, read the ticket, and choose how
 - Docks on the right from 1100px wide (default 520px). Below 1100px it is a bottom sheet, half the screen high, and the page keeps room above it so text stays readable.
 - Drag the edge to resize (arrow keys work too). Sizes are remembered separately for the side panel and the sheet.
 - Checked in a headless browser at 1600, 1200, 1000 and 390 wide: open, drag, reload keeps the size, keyboard resize, no page-wide sideways scroll, no console errors. Not tried on a real touch device.
+
+### Log: tabs first, compact task, tinted app panel
+- The tabs now sit directly under the title and stay at the top while you scroll. "Your task" is below them and folds to one line ("Your task: LAB-408 ...", with Show steps / Hide). It folds by itself the first time the app is opened, and the choice is remembered.
+- The app panel has a pale teal background so it reads as a different thing from the lesson text. Cards inside stay white.
+- Checked in a headless browser at 1400 wide: first visit, after opening the app, tabs stay at the top when scrolled, fold state kept after reload, no console errors.
