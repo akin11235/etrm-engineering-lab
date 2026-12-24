@@ -108,4 +108,17 @@ public class SettleHourTests(ApiFixture api)
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
+
+    [Fact]
+    public async Task A_settled_hour_appears_in_the_list_of_hours()
+    {
+        var account = SampleHour.NewAccount();
+        await api.Client.PostAsJsonAsync("/settlement-runs", SampleHour.Request(account));
+
+        var list = await ReadJson(await api.Client.GetAsync("/settlement-runs"));
+
+        var line = list.EnumerateArray().Single(h => h.GetProperty("accountId").GetString() == account);
+        Assert.Equal(1, line.GetProperty("runCount").GetInt32());
+        Assert.Equal("4000.0000", line.GetProperty("latestNetSettlementCad").GetString());
+    }
 }

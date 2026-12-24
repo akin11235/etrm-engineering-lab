@@ -17,7 +17,13 @@ dotnet run --project src/EngineeringLab.Api
 
 In Development the app creates its own tables when it starts. Leave it running and open a second terminal.
 
+## Open the page
+
+Go to <http://localhost:5254/>. The page shows **what the system holds**: the settled hours, the runs for the hour you pick, the data model, and a log of the calls the page makes. It is read only apart from one button. At the start it is empty.
+
 ## Settle the hour
+
+Click **Settle the sample hour**. The page sends the sample file for you (open "The request the button sends" to see it), and run 1 appears. Or do the same from a terminal, and press **Refresh**:
 
 ```bash
 curl -i -X POST http://localhost:5254/settlement-runs \
@@ -42,7 +48,7 @@ curl http://localhost:5254/settlement-runs/<settlementHourId>
 
 ## Try to break it
 
-- Send the same file again. You get `409`: that hour is already settled.
+- Send the same file again (click the button a second time). You get `409`: that hour is already settled.
 - Remove one reading from the file and send it with a different `accountId`. You get `422`, and the message says twelve were expected. Nothing is stored.
 - Change `deliveryHour` to `14:30:00Z`. You get `422`: an hour starts on the hour.
 

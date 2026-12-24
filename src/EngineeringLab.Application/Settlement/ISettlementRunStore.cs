@@ -11,6 +11,9 @@ public interface ISettlementRunStore
         StoredRun firstRun,
         CancellationToken cancellationToken);
 
+    /// <summary>The most recently settled hours, newest first.</summary>
+    Task<IReadOnlyList<StoredHourSummary>> ListRecentAsync(int limit, CancellationToken cancellationToken);
+
     /// <summary>The hour and all its runs, or null if there is no such hour.</summary>
     Task<StoredHour?> FindAsync(Guid settlementHourId, CancellationToken cancellationToken);
 }

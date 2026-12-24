@@ -37,6 +37,9 @@ public sealed class SettlementRunService(ISettlementRunStore store, TimeProvider
         return await store.AddHourWithFirstRunAsync(command.AccountId, command.NodeId, deliveryHour, run, cancellationToken);
     }
 
+    public Task<IReadOnlyList<StoredHourSummary>> ListRecentAsync(CancellationToken cancellationToken) =>
+        store.ListRecentAsync(limit: 100, cancellationToken);
+
     public Task<StoredHour?> GetAsync(Guid settlementHourId, CancellationToken cancellationToken) =>
         store.FindAsync(settlementHourId, cancellationToken);
 }

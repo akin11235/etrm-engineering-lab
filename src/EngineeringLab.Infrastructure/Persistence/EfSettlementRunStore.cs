@@ -39,10 +39,29 @@ public sealed class EfSettlementRunStore(LabDbContext db) : ISettlementRunStore
         }
         catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
         {
-            throw new HourAlreadySettledException($"{accountId} at {nodeId} for {deliveryHour:O} has already been settled");
+            throw new HourAlreadySettledException(
+                $"{accountId} at {nodeId} for {deliveryHour.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture)} UTC has already been settled");
         }
 
         return ToStoredHour(hour);
+    }
+
+    public async Task<IReadOnlyList<StoredHourSummary>> ListRecentAsync(int limit, CancellationToken cancellationToken)
+    {
+        var rows = await db.SettlementHours.AsNoTracking()
+            .OrderByDescending(h => h.Runs.Max(r => r.RecordedAt))
+            .Take(limit)
+            .Select(h => new
+            {
+                h.Id,
+                h.AccountId,
+                h.NodeId,
+                h.DeliveryHour,
+                RunCount = h.Runs.Count,
+                Latest = h.Runs.OrderByDescending(r => r.RunVersion).Select(r => r.NetSettlementCad).First(),
+            })
+            .ToListAsync(cancellationToken);
+        return [.. rows.Select(r => new StoredHourSummary(r.Id, r.AccountId, r.NodeId, r.DeliveryHour, r.RunCount, r.Latest))];
     }
 
     public async Task<StoredHour?> FindAsync(Guid settlementHourId, CancellationToken cancellationToken)

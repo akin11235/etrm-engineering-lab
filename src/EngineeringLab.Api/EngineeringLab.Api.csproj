@@ -5,6 +5,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The page's button sends the same sample file the lesson text uses, so there is one copy. -->
+    <EmbeddedResource Include="..\..\lessons\008-late-meter-data\samples\settle-hour.json" LogicalName="settle-hour.json" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\EngineeringLab.Application\EngineeringLab.Application.csproj" />
     <ProjectReference Include="..\EngineeringLab.Infrastructure\EngineeringLab.Infrastructure.csproj" />
   </ItemGroup>

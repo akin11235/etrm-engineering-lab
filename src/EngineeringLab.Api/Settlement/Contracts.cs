@@ -14,6 +14,23 @@ public sealed record SettleHourRequest(
     IReadOnlyList<MeterInterval> MeterIntervals,
     IReadOnlyList<decimal>? RtIntervalPrices = null);
 
+public sealed record SettlementHourSummaryResponse(
+    Guid SettlementHourId,
+    string AccountId,
+    string NodeId,
+    DateTimeOffset DeliveryHour,
+    int RunCount,
+    string LatestNetSettlementCad)
+{
+    public static SettlementHourSummaryResponse From(StoredHourSummary hour) => new(
+        hour.Id,
+        hour.AccountId,
+        hour.NodeId,
+        hour.DeliveryHour,
+        hour.RunCount,
+        hour.LatestNetSettlementCad.ToString("0.0000", CultureInfo.InvariantCulture));
+}
+
 public sealed record SettlementHourResponse(
     Guid SettlementHourId,
     string AccountId,

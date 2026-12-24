@@ -95,3 +95,21 @@ All recorded in `docs/04-decisions-and-risks.md`.
 **Not yet confirmed:** CI with the new projects. The data-model diagram has not been viewed rendered.
 
 **Changed from the card or mockup:** the card contract gained the `409` and the on-the-hour rule. The mockup is unchanged.
+
+### Step 2b: the state page, in step with the backend (2026-12-24)
+
+**Why:** the owner pointed out that after step 2 the learner could see nothing but curl output. The page was planned for step 4, which broke the lock-step rule, so it was pulled forward and will grow with each step.
+
+**Built:**
+- `wwwroot/index.html`, served at `/`: a settle button, a picker of settled hours, a runs table (one column per run, with a Change column once there are two runs), per-run details with the 12 readings, the data model, and a log of the calls the page makes.
+- `GET /settlement-runs` (list of hours), `GET /data-model` (the tables, read from the EF model, so the diagram cannot drift from the schema) and `GET /samples/settle-hour.json`. The sample file in the lesson folder is embedded in the app, so the button and the lesson text use one copy.
+- Amounts are never put through floating point in the page: differences between runs are computed on whole units of 1/10000.
+- All data is shown with `textContent`, never `innerHTML`.
+- 4 more API tests (list, data model, page served, sample file). 107 tests in all.
+
+**Seen in a browser:** yes, headless Chromium, driven by a throwaway script (not in the repo): empty state, click, settled state, second click refused with the 409 message, no console errors; at 1280 and 400 pixels wide. Not seen: any other browser, keyboard use, or a screen reader.
+**Found by looking:** at phone width the picker overflowed its card (fixed); two timestamps were printed raw (fixed).
+
+**Decisions:** the button is the one write on an otherwise read-only page (owner's choice). Clicking it twice shows the 409, which is deliberate: it is the first lesson in "already done".
+
+**Not done:** the mockup has not been updated to match (start/after toggle and Understand/Engineer/Prove tabs are still only in the mockup); the page will show run 2 and the duplicate in step 3.

@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ETRM Engineering Lab: what the system holds</title>
+<style>
+  :root { --ink:#14181F; --muted:#4B5563; --line:#D5D9E0; --bg:#F4F5F7; --card:#fff; --amber:#B45309; --teal:#0F766E; --red:#B91C1C; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family: Inter, system-ui, sans-serif; line-height:1.5; }
+  .page { max-width:1200px; margin:0 auto; padding:28px 40px 48px; display:flex; flex-direction:column; gap:22px; }
+  header.bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding-bottom:14px; border-bottom:1px solid var(--line); }
+  .eyebrow { font-size:13px; font-weight:600; color:var(--teal); text-transform:uppercase; letter-spacing:.06em; }
+  h1 { margin:0; font-size:30px; line-height:1.2; }
+  h2 { margin:0 0 6px; font-size:18px; }
+  h3 { margin:0; font-size:15px; }
+  .lead { margin:4px 0 0; font-size:16px; color:#1F2937; max-width:820px; }
+  .note { font-size:13px; color:var(--muted); }
+  button { font-family:inherit; cursor:pointer; min-height:44px; border-radius:8px; border:1px solid #B8BEC9; background:#fff; color:var(--ink); font-weight:600; padding:10px 18px; font-size:15px; }
+  button.primary { background:var(--ink); color:#fff; border-color:var(--ink); }
+  button:focus-visible, select:focus-visible, summary:focus-visible { outline:3px solid #2563EB; outline-offset:2px; }
+  select { font-family:inherit; font-size:15px; min-height:44px; border-radius:8px; border:1px solid #B8BEC9; padding:8px 12px; background:#fff; max-width:100%; }
+  .cols { display:flex; flex-wrap:wrap; gap:24px; align-items:flex-start; }
+  .main { flex:3 1 600px; min-width:0; display:flex; flex-direction:column; gap:20px; }
+  .side { flex:2 1 340px; min-width:0; display:flex; flex-direction:column; gap:20px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:24px; }
+  .card.small { padding:20px; }
+  .controls { display:flex; flex-wrap:wrap; gap:14px 18px; align-items:center; }
+  .controls label { display:flex; flex:1 1 280px; min-width:0; flex-wrap:wrap; align-items:center; gap:8px; font-size:14px; font-weight:600; }
+  .controls select { flex:1 1 200px; min-width:0; }
+  .msg { margin-top:14px; font-size:14px; padding:10px 14px; border-radius:8px; border:1px solid var(--line); background:#F9FAFB; }
+  .msg.ok { background:#ECFDF5; border-color:#A7F3D0; color:#065F46; }
+  .msg.bad { background:#FEF2F2; border-color:#FECACA; color:#7F1D1D; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th { text-align:right; color:var(--muted); font-size:12px; font-weight:600; padding:6px 8px; }
+  th:first-child, td:first-child { text-align:left; }
+  td { padding:8px; border-top:1px solid #E5E7EB; text-align:right; font-variant-numeric:tabular-nums; }
+  tr.total td { font-weight:700; }
+  td.delta { font-weight:700; color:var(--amber); } td.same { color:#6B7280; }
+  .runmeta { display:grid; grid-template-columns:max-content 1fr; gap:4px 16px; font-size:13px; margin:10px 0; }
+  .runmeta dt { color:var(--muted); font-weight:600; } .runmeta dd { margin:0; overflow-wrap:anywhere; }
+  .mono { font-family:ui-monospace,Menlo,Consolas,monospace; }
+  details { margin-top:8px; } summary { cursor:pointer; font-size:14px; font-weight:600; padding:6px 0; }
+  pre { margin:8px 0 0; background:#14181F; color:#E6EAF0; border-radius:8px; padding:14px 16px; font-size:12px; line-height:1.6; overflow:auto; max-height:260px; }
+  .run + .run { margin-top:18px; border-top:1px solid #E5E7EB; padding-top:18px; }
+  .tbl { border:1px solid var(--line); border-radius:8px; overflow:hidden; margin-bottom:6px; }
+  .tbl .name { background:#14181F; color:#fff; padding:8px 12px; font-weight:700; font-size:13px; font-family:ui-monospace,Menlo,Consolas,monospace; }
+  .tbl .col { display:flex; gap:8px; padding:4px 12px; font-size:12px; border-top:1px solid #E5E7EB; font-family:ui-monospace,Menlo,Consolas,monospace; }
+  .tbl .col .n { flex:1 1 auto; overflow-wrap:anywhere; } .tbl .col .t { color:var(--muted); }
+  .badge { font-size:10px; font-weight:700; padding:1px 6px; border-radius:4px; background:#E0F2F1; color:var(--teal); align-self:center; }
+  .tbl .uniq { padding:6px 12px; font-size:12px; background:#FFF7E6; border-top:1px solid #E5E7EB; }
+  .link { text-align:center; font-size:12px; color:var(--muted); margin:2px 0 8px; }
+  .rows { font-size:13px; font-weight:600; margin:0 0 14px; }
+  ol.log { list-style:none; margin:0; padding:0; font-size:13px; display:flex; flex-direction:column; gap:8px; }
+  ol.log li { display:flex; gap:10px; } ol.log .time { color:var(--muted); font-variant-numeric:tabular-nums; }
+  ol.log .st.ok { color:#047857; font-weight:700; } ol.log .st.bad { color:var(--red); font-weight:700; }
+  .empty { font-size:15px; color:#374151; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="bar">
+    <div><strong>ETRM Engineering Lab</strong> <span class="note">&nbsp; Lesson 8 · Late meter data</span></div>
+    <span class="note" id="conn" role="status">Connecting…</span>
+  </header>
+
+  <div>
+    <div class="eyebrow">Read only, apart from one button</div>
+    <h1>What the system holds</h1>
+    <p class="lead">Everything on this page is read from the running API and its database. Use it to see what your code does: settle an hour, then watch the runs.</p>
+  </div>
+
+  <section class="card" aria-label="Actions">
+    <div class="controls">
+      <button type="button" class="primary" id="settle">Settle the sample hour</button>
+      <label>Settled hours <select id="hours" aria-label="Settled hours"></select></label>
+      <button type="button" id="refresh">Refresh</button>
+    </div>
+    <div class="msg" id="msg" role="status" aria-live="polite">Nothing has happened yet.</div>
+    <details>
+      <summary>The request the button sends</summary>
+      <p class="note">The same file as <span class="mono">lessons/008-late-meter-data/samples/settle-hour.json</span>. ACCT-TOR bought 100 MWh day-ahead at 40 for the hour starting 14:00 UTC on 15 July 2026, and the meter says 100 MWh.</p>
+      <pre id="sample">Loading…</pre>
+    </details>
+  </section>
+
+  <div class="cols">
+    <div class="main">
+      <section class="card" id="runs-card" aria-label="Runs for the selected hour"></section>
+    </div>
+    <aside class="side">
+      <div class="card small">
+        <h2 style="font-size:16px">The data model</h2>
+        <p class="note" style="margin:0 0 12px">Read from the database model the migrations build.</p>
+        <div id="model">Loading…</div>
+      </div>
+      <div class="card small">
+        <h2 style="font-size:16px;margin-bottom:12px">What happened, in order</h2>
+        <ol class="log" id="log"><li class="note">Nothing yet.</li></ol>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+'use strict';
+const el = (tag, props = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v; else e.setAttribute(k, v);
+  }
+  for (const k of kids) e.append(k);
+  return e;
+};
+const $ = (id) => document.getElementById(id);
+const state = { hours: [], selected: null, detail: null, model: null, sample: null };
+
+// Amounts arrive as strings with four decimal places. Arithmetic is done on whole units of 1/10000, never on floats.
+const toUnits = (s) => BigInt(s.replace('.', ''));
+const fromUnits = (u, sign) => {
+  const neg = u < 0n; const a = neg ? -u : u;
+  const text = `${a / 10000n}.${String(a % 10000n).padStart(4, '0')}`;
+  return neg ? `-${text}` : (sign && u > 0n ? `+${text}` : text);
+};
+
+function logLine(text, ok) {
+  const log = $('log');
+  if (log.firstElementChild && log.firstElementChild.classList.contains('note')) log.replaceChildren();
+  const t = new Date().toLocaleTimeString([], { hour12: false });
+  log.prepend(el('li', {}, el('span', { class: 'time', text: t }), el('span', { class: ok ? 'st ok' : 'st bad', text }) ));
+  while (log.children.length > 10) log.lastElementChild.remove();
+}
+
+async function call(method, path, body) {
+  const res = await fetch(path, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+  const text = await res.text();
+  let json = null; try { json = text ? JSON.parse(text) : null; } catch { /* not JSON */ }
+  logLine(`${method} ${path.length > 40 ? path.slice(0, 22) + '…' + path.slice(-8) : path} → ${res.status} ${res.statusText}`, res.ok);
+  return { status: res.status, ok: res.ok, json };
+}
+
+function say(text, kind) { const m = $('msg'); m.textContent = text; m.className = `msg ${kind || ''}`; }
+const fmtHour = (iso) => `${iso.slice(0, 10)} ${iso.slice(11, 16)} UTC`;
+const hourLabel = (h) => `${h.accountId} · ${h.nodeId} · ${fmtHour(h.deliveryHour)} · ${h.runCount} run${h.runCount === 1 ? '' : 's'}`;
+
+async function loadHours(selectId) {
+  const r = await call('GET', '/settlement-runs');
+  if (!r.ok) { say('Could not read the list of hours.', 'bad'); return; }
+  state.hours = r.json;
+  const sel = $('hours');
+  sel.replaceChildren(...state.hours.map((h) => el('option', { value: h.settlementHourId, text: hourLabel(h) })));
+  if (state.hours.length === 0) { state.selected = null; state.detail = null; render(); return; }
+  state.selected = state.hours.some((h) => h.settlementHourId === selectId) ? selectId : state.hours[0].settlementHourId;
+  sel.value = state.selected;
+  await loadDetail();
+}
+
+async function loadDetail() {
+  const r = await call('GET', `/settlement-runs/${state.selected}`);
+  state.detail = r.ok ? r.json : null;
+  render();
+}
+
+const LINES = [
+  ['daScheduledMwh', 'Scheduled MWh'], ['rtActualMwh', 'Metered MWh'], ['imbalanceMwh', 'Imbalance MWh'],
+  ['daLmp', 'Day-ahead price'], ['rtLmp', 'Real-time price'],
+  ['daChargeCad', 'Day-ahead charge'], ['imbalanceChargeCad', 'Imbalance charge'], ['finSwapPnlCad', 'Swap P&L'],
+  ['netSettlementCad', 'Net settlement (owed)'], ['restatementDeltaCad', 'Restatement delta'],
+];
+
+function render() { renderRuns(); renderModel(); }
+
+function renderRuns() {
+  const card = $('runs-card');
+  const d = state.detail;
+  if (!d) {
+    card.replaceChildren(el('h2', { text: 'No hours settled yet' }),
+      el('p', { class: 'empty', text: 'Click "Settle the sample hour". The system will run the settlement engine, store run 1, and show it here.' }));
+    return;
+  }
+  const runs = d.runs;
+  const head = el('tr', {}, el('th', { text: 'Line' }), ...runs.map((r) => el('th', { text: `v${r.runVersion}` })));
+  if (runs.length > 1) head.append(el('th', { text: 'Change' }));
+  const body = LINES.map(([key, label]) => {
+    const tr = el('tr', { class: key === 'netSettlementCad' ? 'total' : '' }, el('td', { text: label }),
+      ...runs.map((r) => el('td', { text: r[key] ?? '–' })));
+    if (runs.length > 1 && key !== 'restatementDeltaCad') {
+      const diff = toUnits(runs[runs.length - 1][key]) - toUnits(runs[runs.length - 2][key]);
+      tr.append(el('td', { class: diff === 0n ? 'same' : 'delta', text: diff === 0n ? 'same' : fromUnits(diff, true) }));
+    } else if (runs.length > 1) {
+      tr.append(el('td', { text: '' }));
+    }
+    return tr;
+  });
+  const cards = runs.map((r) => {
+    const meta = el('dl', { class: 'runmeta' },
+      el('dt', { text: 'Source file' }), el('dd', { text: r.sourceFileId ?? 'none (the first run)' }),
+      el('dt', { text: 'Recorded' }), el('dd', { text: r.recordedAt }),
+      el('dt', { text: 'Idempotency key' }), el('dd', { class: 'mono', text: r.idempotencyKey }));
+    const readings = el('details', {}, el('summary', { text: `${r.meterIntervals.length} meter readings` }),
+      el('pre', { text: r.meterIntervals.map((m) => `${m.intervalStart}  ${m.actualMwh}`).join('\n') }));
+    return el('div', { class: 'run' }, el('h3', { text: `Run v${r.runVersion}` }), meta, readings);
+  });
+  card.replaceChildren(
+    el('h2', { text: 'Runs for this hour' }),
+    el('div', { class: 'note', style: 'margin-bottom:12px', text: `${d.accountId} · ${d.nodeId} · ${fmtHour(d.deliveryHour)} · positive means the account owes` }),
+    el('table', {}, el('thead', {}, head), el('tbody', {}, ...body)),
+    el('div', { style: 'margin-top:18px' }, ...cards));
+}
+
+function renderModel() {
+  const m = state.model; const box = $('model');
+  if (!m) return;
+  const runCount = state.detail ? state.detail.runs.length : 0;
+  const fkLookup = m.foreignKeys.map((f) => `${f.fromTable}.${f.fromColumn} → ${f.toTable}.${f.toColumn}`);
+  const parts = [];
+  m.tables.forEach((t, i) => {
+    const rows = t.name === 'settlement_hours' ? (state.detail ? 1 : 0) : runCount;
+    parts.push(el('div', { class: 'tbl' },
+      el('div', { class: 'name', text: t.name }),
+      ...t.columns.map((c) => el('div', { class: 'col' }, el('span', { class: 'n', text: c.name }),
+        c.key ? el('span', { class: 'badge', text: c.key }) : '', el('span', { class: 't', text: c.type + (c.nullable ? ' null' : '') }))),
+      ...t.uniqueIndexes.map((u) => el('div', { class: 'uniq', text: `unique: ${u.join(' + ')}` }))));
+    parts.push(el('div', { class: 'rows', text: state.detail ? `${rows} row${rows === 1 ? '' : 's'} for the selected hour` : 'no rows yet' }));
+    if (i < m.tables.length - 1) parts.push(el('div', { class: 'link', text: fkLookup.join(' · ') }));
+  });
+  box.replaceChildren(...parts);
+}
+
+async function settleSample() {
+  $('settle').disabled = true;
+  try {
+    const r = await call('POST', '/settlement-runs', state.sample);
+    if (r.ok) {
+      say(`Settled ${r.json.accountId} for ${fmtHour(r.json.deliveryHour)}. Run 1 owes ${r.json.runs[0].netSettlementCad}.`, 'ok');
+      await loadHours(r.json.settlementHourId);
+    } else {
+      say(`${r.status}: ${r.json?.detail ?? 'The request was refused.'}`, 'bad');
+    }
+  } finally { $('settle').disabled = false; }
+}
+
+async function init() {
+  $('settle').addEventListener('click', settleSample);
+  $('refresh').addEventListener('click', () => loadHours(state.selected));
+  $('hours').addEventListener('change', (e) => { state.selected = e.target.value; loadDetail(); });
+  try {
+    const sample = await fetch('/samples/settle-hour.json');
+    const text = await sample.text();
+    state.sample = JSON.parse(text);
+    $('sample').textContent = JSON.stringify(state.sample, null, 2);
+    const model = await call('GET', '/data-model');
+    state.model = model.json;
+    $('conn').textContent = 'Connected to the API and database';
+    await loadHours(null);
+  } catch (e) {
+    $('conn').textContent = 'Cannot reach the API';
+    say(`Could not load: ${e.message}`, 'bad');
+  }
+}
+init();
+</script>
+</body>
+</html>

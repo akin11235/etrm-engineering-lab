@@ -37,5 +37,14 @@ public sealed record StoredHour(
     DateTimeOffset DeliveryHour,
     IReadOnlyList<StoredRun> Runs);
 
+/// <summary>One line in the list of settled hours.</summary>
+public sealed record StoredHourSummary(
+    Guid Id,
+    string AccountId,
+    string NodeId,
+    DateTimeOffset DeliveryHour,
+    int RunCount,
+    decimal LatestNetSettlementCad);
+
 /// <summary>That account, node and hour has already been settled.</summary>
 public sealed class HourAlreadySettledException(string message) : Exception(message);

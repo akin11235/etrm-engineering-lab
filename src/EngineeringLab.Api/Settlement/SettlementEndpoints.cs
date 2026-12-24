@@ -1,5 +1,6 @@
 using EngineeringLab.Application.Settlement;
 using EngineeringLab.Domain.Settlement;
+using EngineeringLab.Infrastructure.Persistence;
 
 namespace EngineeringLab.Api.Settlement;
 
@@ -35,6 +36,21 @@ public static class SettlementEndpoints
                 return Results.Problem(detail: ex.Message, title: "Already settled", statusCode: StatusCodes.Status409Conflict);
             }
         }).WithName("SettleHour");
+
+        app.MapGet("/settlement-runs", async (SettlementRunService service, CancellationToken ct) =>
+            Results.Ok((await service.ListRecentAsync(ct)).Select(SettlementHourSummaryResponse.From)))
+            .WithName("ListSettlementHours");
+
+        // The sample request from the lesson folder, embedded in the app so the page and the lesson text share one file.
+        app.MapGet("/samples/settle-hour.json", () =>
+            Results.Stream(
+                typeof(SettlementEndpoints).Assembly.GetManifestResourceStream("settle-hour.json")
+                    ?? throw new InvalidOperationException("The embedded sample file is missing"),
+                "application/json"))
+            .WithName("SampleSettleHour");
+
+        app.MapGet("/data-model", (LabDbContext db) => Results.Ok(DataModelDescriber.Describe(db)))
+            .WithName("DataModel");
 
         app.MapGet("/settlement-runs/{settlementHourId:guid}", async (Guid settlementHourId, SettlementRunService service, CancellationToken ct) =>
         {

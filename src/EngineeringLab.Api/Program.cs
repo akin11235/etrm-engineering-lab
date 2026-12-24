@@ -29,6 +29,9 @@ if (app.Configuration.GetValue("Database:MigrateOnStart", false))
     await scope.ServiceProvider.GetRequiredService<LabDbContext>().Database.MigrateAsync();
 }
 
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 app.MapGet("/health", () => Results.Ok(new { status = "ok" }))
    .WithName("Health");
 app.MapSettlementEndpoints();
