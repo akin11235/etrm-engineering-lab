@@ -50,7 +50,7 @@ public class PageTests(ApiFixture api)
 
     [Theory]
     [InlineData("levels.json")]
-    [InlineData("standard/ticket.html")]
+    [InlineData("ticket.html")]
     [InlineData("standard/hints.html")]
     public async Task The_level_content_the_page_fills_in_is_served(string file)
     {
@@ -72,7 +72,7 @@ public class PageTests(ApiFixture api)
     [Fact]
     public async Task A_level_that_is_not_in_this_download_is_not_served()
     {
-        var response = await api.Client.GetAsync("/level/guided/ticket.html");
+        var response = await api.Client.GetAsync("/level/guided/hints.html");
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }

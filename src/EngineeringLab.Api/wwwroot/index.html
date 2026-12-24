@@ -517,7 +517,7 @@ async function reviseSelected() {
 }
 
 // The ticket's checkboxes are the learner's own notes, kept in this browser. Nothing reads them.
-// Each help level has its own ticket and hints in /level/<id>/. They are small HTML files written by the author and
+// The ticket is shared (/level/ticket.html); a level may replace it with /level/<id>/ticket.html. Each help level has its own hints in /level/<id>/. They are small HTML files written by the author and
 // served by the app, so they are inserted as markup. Nothing a user typed ever goes through here.
 // A level is fetched only when it is shown. Levels are listed most help first.
 const LEVEL_KEY = 'lab8-level', HELP_KEY = 'lab8-help-used';
@@ -544,9 +544,10 @@ async function showLevel(id, ask) {
   const target = levels.list[index(id)];
   if (id === levels.current && !target.locked) return;
   const slot = $('slot-level');
+  // Every level has hints. A level may also have its own ticket; if it does not, the shared ticket is used.
   let ticket, hints;
   try {
-    const [t, h] = await Promise.all([fetch(`/level/${id}/ticket.html`), fetch(`/level/${id}/hints.html`)]);
+    const [t, h] = await Promise.all([fetch(target.ownTicket ? `/level/${id}/ticket.html` : '/level/ticket.html'), fetch(`/level/${id}/hints.html`)]);
     if (t.ok && h.ok) { ticket = await t.text(); hints = await h.text(); }
   } catch { /* shown as unavailable below */ }
   target.locked = ticket === undefined;

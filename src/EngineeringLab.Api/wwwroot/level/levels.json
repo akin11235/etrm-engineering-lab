@@ -13,7 +13,8 @@
     {
       "id": "senior-dev",
       "name": "Senior Dev",
-      "help": "least help"
+      "help": "least help",
+      "ownTicket": true
     }
   ]
 }

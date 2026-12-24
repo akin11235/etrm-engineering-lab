@@ -299,3 +299,19 @@ All recorded in `docs/04-decisions-and-risks.md`.
 ### Rename: curriculum "Level" is now "Part" (2026-12-24)
 
 So that "level" can only mean the help level. Parts 1 to 5 in `docs/02-curriculum.md`, the vocabulary lines in `CLAUDE.md` and `docs/04-decisions-and-risks.md` (with a recorded decision), the README link text, the page's eyebrow ("Lesson 8 · Part 2, market operations and settlement") and the old mockup. The word "tier" is avoided because it suggests paid plans.
+
+### Help levels, mechanism v3: help lives in the hints (2026-12-24)
+
+**Decision (owner):** the help for each level is baked into its hints. One shared ticket for everyone (`/level/ticket.html`); every level has its own `hints.html`; a level MAY also have its own `ticket.html` (declared with `"ownTicket": true` in `levels.json`). Planned use: Guided and Standard share the full ticket and differ in hints (Guided's hints name the files, give the three steps and the migration commands); Senior Dev has its own two-sentence ticket and one hint.
+
+**Built:** the shared ticket moved to `level/ticket.html`; the page uses a level's own ticket if `ownTicket`, else the shared one; a level exists only if its hints load. Packaging is unchanged (`--levels`; a level folder holds `hints.html` and optionally `ticket.html`).
+
+**Checked in a browser, with temporary placeholder levels (deleted):** Standard's Engineer and Verify text has no line added or removed compared with the previous commit. Senior Dev shows its own ticket and hint and no acceptance criteria. Going from Senior Dev up to Standard or Guided asks first and records "Help used: ..."; the shared ticket returns with the tick boxes kept; a reload keeps the level and the note; phone width has no sideways scroll; no console errors. Note for writers of tests: hint text sits inside closed accordions, so read `textContent`, not `innerText`.
+
+**Not yet:** the real Guided and Senior Dev files (step 2), and the red-green check does not yet export and scan every level (step 3).
+
+### Guided is written (2026-12-24)
+
+`levels/guided/hints.html`: six hints that go from the symptom to the answer. Hint 1 start from the symptom (the repeated Source file line), 2 where to look (three file paths and the method), 3 recognise a repeat, 4 decide what to answer (200 for a repeat, 409 for different readings, change what the method returns, add a new error, look at how the endpoint maps errors), 5 make the database enforce it (the unique rule and the migration commands), 6 when the database says no (catch it, answer as a repeat; the duplicate-data error). Guided uses the shared ticket. No banned solution terms, no em dashes.
+
+**Seen in a browser** against the running server: clicking Guided asks "Show Guided help?", confirming shows the shared ticket and the six hints, and the page notes "Help used: Guided". A zip built with `--levels standard,guided` contains the Guided hints, and its README lists both levels. The default zip still holds Standard only. **Not yet:** a cold run by someone using Guided; Senior Dev's files.
