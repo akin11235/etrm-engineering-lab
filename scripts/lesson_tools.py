@@ -6,6 +6,8 @@ Lesson tooling for the ETRM Engineering Lab. Python standard library only.
       Builds the learner's starting repo in OUT_DIR: the reference system with the lesson's patch applied,
       cut down to an allowlist, with no history and none of the lesson's author/, tests/ or patch/.
 
+  python3 scripts/lesson_tools.py package lessons/008-late-meter-data <out.zip>
+      The learner's download: the export plus one commit of history, tagged lesson-start.
   python3 scripts/lesson_tools.py check lessons/008-late-meter-data [--skip-export-tests]
       The red-green check. Runs the lesson's verification tests
         1. on the reference system: every test must pass (green);
@@ -25,6 +27,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import zipfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -48,10 +51,20 @@ dotnet run --project src/EngineeringLab.Api
 
 Then open http://localhost:5254/ in a browser. Stop the database with `docker compose down`.
 
+Something not starting? Open the **Engineer** tab and look under **If something goes wrong**. It covers a busy port, your own PostgreSQL already running, and Docker not started.
+
 When you think you are done, with your app running, check your work:
 
 ```bash
 dotnet lessons/{lesson_id}/verify/verify.dll
+```
+
+Keep your work, and start over if you get stuck. Nothing is ever deleted:
+
+```bash
+dotnet tools/lesson.dll save        # keep a copy of your work so far
+dotnet tools/lesson.dll restart     # keep your work, then give you a fresh starting point
+dotnet tools/lesson.dll attempts    # list your attempts
 ```
 """
 
@@ -112,6 +125,7 @@ def build_export(tree: Path, lesson_rel: str, manifest: dict, out: Path) -> None
     ET.indent(document)
     document.write(slnx, encoding="utf-8")
     publish_verifier(lesson_rel, manifest, out)
+    run(["dotnet", "publish", "tools/lesson", "-c", "Release", "-o", str(out / "tools"), "-p:DebugType=none"], REPO, quiet=True)
     (out / "README.md").write_text(LEARNER_README.format(title=manifest["title"], lesson_id=manifest["id"]), encoding="utf-8")
 
 
@@ -139,6 +153,8 @@ def scan_for_spoilers(out: Path, manifest: dict, lesson_rel: str) -> list[str]:
             problems.append(f"{forbidden} is in the export")
     if (out / ".git").exists():
         problems.append("the export has git history")
+    if not (out / "tools" / "lesson.dll").exists():
+        problems.append("tools/lesson.dll is missing")
     verify_dir = out / lesson_rel / "verify"
     if not (verify_dir / "verify.dll").exists():
         problems.append(f"{lesson_rel}/verify/verify.dll is missing")
@@ -193,6 +209,81 @@ def cmd_export(args: argparse.Namespace) -> int:
         return 1
     print(f"Exported {manifest['id']} to {args.out}")
     return 0
+
+
+def package_zip(tree: Path, lesson_rel: str, manifest: dict, zip_path: Path) -> None:
+    """The learner's download: the exported starting repo plus a git history of one commit, tagged lesson-start."""
+    with tempfile.TemporaryDirectory(prefix="lab-package-") as tmp:
+        out = Path(tmp) / "workspace"
+        build_export(tree, lesson_rel, manifest, out)
+        problems = scan_for_spoilers(out, manifest, lesson_rel)
+        if problems:
+            raise SystemExit("The export is not clean:\n  - " + "\n  - ".join(problems))
+        identity = ["-c", "user.name=ETRM Engineering Lab", "-c", "user.email=lab@example.invalid"]
+        run(["git", "init", "-q", "-b", "attempt-1"], out, quiet=True)
+        run(["git", "add", "-A"], out, quiet=True)
+        run(["git", *identity, "commit", "-q", "-m", f"Starting point: {manifest['title']}"], out, quiet=True)
+        run(["git", "tag", "lesson-start"], out, quiet=True)
+        zip_path.parent.mkdir(parents=True, exist_ok=True)
+        if zip_path.exists():
+            zip_path.unlink()
+        with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as archive:
+            for path in sorted(out.rglob("*")):
+                if path.is_file():
+                    archive.write(path, f"{manifest['id']}/{path.relative_to(out).as_posix()}")
+
+
+def cmd_package(args: argparse.Namespace) -> int:
+    lesson_dir = (REPO / args.lesson).resolve()
+    lesson_rel = lesson_dir.relative_to(REPO).as_posix()
+    manifest = load_manifest(lesson_dir)
+    with tempfile.TemporaryDirectory(prefix="lab-start-") as tmp:
+        tree = Path(tmp)
+        copy_working_tree(tree)
+        apply_start_patch(tree, lesson_dir)
+        package_zip(tree, lesson_rel, manifest, Path(args.out).resolve())
+    print(f"Packaged {manifest['id']} to {args.out}")
+    return 0
+
+
+def check_workspace_commands(zip_path: Path, manifest: dict) -> list[str]:
+    """Unzip the download and use the learner's commands on it. Needs no database."""
+    failures: list[str] = []
+    with tempfile.TemporaryDirectory(prefix="lab-learner-") as tmp:
+        with zipfile.ZipFile(zip_path) as archive:
+            archive.extractall(tmp)
+        ws = Path(tmp) / manifest["id"]
+        git = lambda *a: run(["git", *a], ws, check=False, quiet=True)
+        lesson = lambda *a: run(["dotnet", "tools/lesson.dll", *a], ws, check=False, quiet=True)
+        count = git("rev-list", "--count", "HEAD").stdout.strip()
+        if count != "1":
+            failures.append(f"workspace: expected 1 commit of history, found {count}")
+        service = ws / "src/EngineeringLab.Application/Settlement/SettlementRunService.cs"
+        original = service.read_text(encoding="utf-8")
+        service.write_text(original + "\n// my change\n", encoding="utf-8")
+        saved = lesson("save", "first try")
+        if saved.returncode != 0 or "Saved on attempt-1" not in saved.stdout:
+            failures.append(f"workspace: save did not work: {saved.stdout} {saved.stderr}")
+        service.write_text(original + "\n// a second change, not yet saved\n", encoding="utf-8")
+        (ws / "notes.txt").write_text("my notes", encoding="utf-8")
+        restarted = lesson("restart")
+        if restarted.returncode != 0:
+            failures.append(f"workspace: restart failed: {restarted.stdout} {restarted.stderr}")
+        if service.read_text(encoding="utf-8") != original:
+            failures.append("workspace: restart did not restore the starting file")
+        if (ws / "notes.txt").exists():
+            failures.append("workspace: restart left the old attempt's new file behind")
+        if git("branch", "--show-current").stdout.strip() != "attempt-2":
+            failures.append("workspace: restart did not move to attempt-2")
+        kept = git("show", "attempt-1:src/EngineeringLab.Application/Settlement/SettlementRunService.cs").stdout
+        if "a second change, not yet saved" not in kept:
+            failures.append("workspace: the earlier attempt did not keep the unsaved work")
+        if "notes.txt" not in git("ls-tree", "-r", "--name-only", "attempt-1").stdout:
+            failures.append("workspace: the earlier attempt lost a new file")
+        listed = lesson("attempts").stdout
+        if "attempt-1" not in listed or "* attempt-2" not in listed:
+            failures.append(f"workspace: attempts listing is wrong: {listed}")
+    return failures
 
 
 def cmd_check(args: argparse.Namespace) -> int:
@@ -252,6 +343,16 @@ def cmd_check(args: argparse.Namespace) -> int:
             else:
                 print("  the export builds and its own tests pass")
 
+        print("\n== 4. The learner's download: one commit of history, and save and restart never lose work ==")
+        with tempfile.TemporaryDirectory(prefix="lab-zip-") as ztmp:
+            zip_path = Path(ztmp) / "workspace.zip"
+            package_zip(tree, lesson_rel, manifest, zip_path)
+            workspace_failures = check_workspace_commands(zip_path, manifest)
+            failures.extend(workspace_failures)
+            print("  " + ("save and restart work, and keep every attempt" if not workspace_failures else "problems found"))
+            for f in workspace_failures:
+                print("  -", f)
+
     print()
     if failures:
         print("RED-GREEN CHECK FAILED")
@@ -269,6 +370,10 @@ def main() -> int:
     exp.add_argument("lesson")
     exp.add_argument("out")
     exp.set_defaults(func=cmd_export)
+    pkg = sub.add_parser("package")
+    pkg.add_argument("lesson")
+    pkg.add_argument("out")
+    pkg.set_defaults(func=cmd_package)
     chk = sub.add_parser("check")
     chk.add_argument("lesson")
     chk.add_argument("--skip-export-tests", action="store_true")

@@ -202,6 +202,41 @@ dotnet test                                       # the tests already in the rep
       <p class="note" style="margin-top:8px">After a code change, stop the app and run it again. <strong>Start again</strong> on the Explore tab clears the practice data. It does not touch your code.</p>
       <p class="note" style="margin-top:8px"><strong>If you tested the bug first,</strong> click Start again before you run your fix. Your practice data holds two runs from the same file, and the database will refuse your new rule until they are gone. If the app will not start and the error mentions a unique index, clear the practice data by hand:</p>
       <pre>docker compose exec -T postgres psql -U engineeringlab -d engineeringlab -c "truncate settlement_runs, settlement_hours"</pre></div>
+    <div><h2>If something goes wrong</h2>
+      <p class="note">Most start-up problems are one of these. Open the one that matches your error.</p>
+      <details><summary>"Address already in use" when you run the app (port 5254)</summary>
+        <p style="margin-top:6px">Something is already listening on 5254. Often it is an earlier copy of this app that is still running. You have two choices.</p>
+        <p><strong>Stop it.</strong> Find it, then stop that program:</p>
+        <pre>lsof -i :5254                    # Mac, Linux
+netstat -ano | findstr :5254     # Windows: the last column is the process id</pre>
+        <p><strong>Or run on another port</strong> and open that address instead:</p>
+        <pre>dotnet run --project src/EngineeringLab.Api --urls http://localhost:5300
+dotnet lessons/008-late-meter-data/verify/verify.dll http://localhost:5300</pre></details>
+      <details><summary>"Address already in use" or "port is already allocated" for the database (port 5432)</summary>
+        <p style="margin-top:6px">You probably have your own PostgreSQL running. Choose one:</p>
+        <p><strong>1. Stop yours for now</strong> (for example <span class="mono">sudo service postgresql stop</span>, or stop it in Docker Desktop or Services), then run <span class="mono">docker compose up -d --wait</span> again.</p>
+        <p><strong>2. Put the lab database on another port.</strong> Tell Docker and the app the same port:</p>
+        <pre>LAB_DB_PORT=5433 docker compose up -d --wait
+export ConnectionStrings__Lab="Host=localhost;Port=5433;Database=engineeringlab;Username=engineeringlab;Password=engineeringlab"
+dotnet run --project src/EngineeringLab.Api</pre>
+        <p class="note">On Windows PowerShell, use <span class="mono">$env:LAB_DB_PORT=5433</span> and <span class="mono">$env:ConnectionStrings__Lab="..."</span> instead of the first word and <span class="mono">export</span>.</p>
+        <p><strong>3. Use your own PostgreSQL.</strong> Create a database and a user named <span class="mono">engineeringlab</span> with the password <span class="mono">engineeringlab</span>, then run the app with no Docker database at all.</p></details>
+      <details><summary>The page says it cannot reach the database, or the app fails on start with "connection refused"</summary>
+        <p style="margin-top:6px">The database container is not running. Check, then start it:</p>
+        <pre>docker compose ps
+docker compose up -d --wait</pre>
+        <p>If Docker itself says it cannot connect, start Docker Desktop (or the Docker service) first.</p></details>
+      <details><summary>"could not create unique index" when the app starts</summary>
+        <p style="margin-top:6px">Your practice data holds two runs from the same file, and the new rule forbids that. Clear the practice data (the command is above, under Commands), then start the app again.</p></details>
+      <details><summary><span class="mono">verify</span> says it could not reach your app</summary>
+        <p style="margin-top:6px">Your app is not running, or it is on a different address. Start it, then add its address to the command if it is not http://localhost:5254.</p></details>
+      <details><summary>The page looks out of date after a change</summary>
+        <p style="margin-top:6px">Stop and start the app, then reload the page with Ctrl+Shift+R (Cmd+Shift+R on a Mac).</p></details>
+      <details><summary>Still stuck, or you want to start your code over</summary>
+        <p style="margin-top:6px">Keep your work and begin again from the starting point. Nothing is deleted:</p>
+        <pre>dotnet tools/lesson.dll save        # keep a copy of your work so far
+dotnet tools/lesson.dll restart     # keep your work, then give you a fresh starting point
+dotnet tools/lesson.dll attempts    # list your attempts</pre></details></div>
   </section>
 
   <section class="card stack lesson-text" id="view-verify" aria-label="Verify" hidden>

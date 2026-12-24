@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The learner's "lesson" command: save their code, and go back to the starting point without losing anything.
+    It is a thin wrapper over git. The package step puts the built output in the learner's zip under tools/.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>lesson</AssemblyName>
+    <RootNamespace>EngineeringLab.Lesson</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+</Project>

@@ -225,3 +225,17 @@ All recorded in `docs/04-decisions-and-risks.md`.
 **Checked by running:** against a separate app and database, the shipped verifier gave 9 of 9 on the reference and failed exactly checks 7, 8 and 9 on the starting state (the other six pass); with no app running it says so and exits 2. The red-green check and all 125 tests pass.
 
 **Known limits:** not tamper-proof (a learner could decompile it; this is teaching, not grading). The checks leave duplicate runs on the buggy version, so the output tells the learner to Start again before adding the unique index. The red-green check does not run the shipped verifier against a live app (it would need its own database); I did that by hand. **Not seen in a browser:** the new Verify tab section. Windows and Mac not tried.
+
+### Step 6b: keep your work, start over, and troubleshooting (2026-12-24)
+
+**Decision (owner):** the learner gets a zip.
+
+**Built:**
+- `python3 scripts/lesson_tools.py package <lesson> <out.zip>` makes the download: the exported starting repo plus one commit of history (branch `attempt-1`, tag `lesson-start`). It holds the start state only, so it has no solution one checkout away.
+- `tools/lesson`, shipped as `tools/lesson.dll`: `save` commits the learner's work, `restart` saves it and then starts a new branch (`attempt-2`, and so on) from the starting point, `attempts` lists them. Nothing is ever deleted: the earlier attempt stays as a branch. It is a thin wrapper over git and needs git installed.
+- The red-green check has a fourth stage: it unzips the download and uses the commands (save, change, restart, then checks the file is back to the start, the old attempt kept an unsaved change and a new file, and the listing is right).
+- Engineer has "If something goes wrong": port 5254 busy (stop it, or use `--urls`), your own PostgreSQL on 5432 (stop it, move the lab database with `LAB_DB_PORT` plus `ConnectionStrings__Lab`, or use your own), database container not running, the unique index error, verify cannot reach the app, stale page, and start over. `docker-compose.yml` now reads `LAB_DB_PORT` (default 5432).
+
+**Seen in a browser:** the Engineer tab with every item open, at desktop and phone width (no sideways scroll, no console errors). **Not tried:** the PostgreSQL port change end to end (I confirmed only that compose resolves the port), Windows, Mac.
+
+**Still to do in step 6:** the cold run (owner does the lesson from the zip, using only what is written).
