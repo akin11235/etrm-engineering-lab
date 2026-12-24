@@ -21,7 +21,7 @@ Each step pairs one backend piece with the learner-facing piece that matches it,
 | 1 | PostgreSQL through EF Core, a migration for stored runs, a Testcontainers test setup | "Look at the tables" section: how to open the database and what a run row holds | The migration builds a database from empty, and a test saves and reads a run | Built 2026-12-23, waiting for review |
 | 2 | `POST` an hour's inputs: run the engine, store run 1 with a snapshot of its inputs | The state view shows run 1 (the "At the start" mockup state), and curl commands in the lesson text | The API returns the 4,000 statement from the fixture | Built 2026-12-24, waiting for review |
 | 3 | The naive revision endpoint: creates run 2 from run 1's stored inputs, and creates another run each time it is called | The "After" state of the view, and lesson text that tells the learner to submit the same file twice and watch | One test shows run 2 at +200. One shows the duplicate bug: the file sent twice creates two runs | Built 2026-12-24, waiting for review |
-| 4 | The read-only state view, a plain static page served by the API, growing from steps 2 and 3 | It becomes the page the learner uses, matching the mockup | The owner opens it and compares it with the mockup | Not started |
+| 4 | The read-only state view, a plain static page served by the API, growing from steps 2 and 3 | It becomes the page the learner uses, matching the mockup | The owner opens it and compares it with the mockup | Built 2026-12-24, waiting for review |
 | 5 | The verification tests (`Lesson08...`) and the reference solution | The Prove step text, with test names that state business outcomes | Red-green: tests 7 to 9 in the card fail on the starting state and pass on the solution, and tests 1 to 6 pass on both. The export of the starting repo contains no `author/`, `tests/` or `patch/` | Not started |
 | 6 | The starting-state branch and the setup commands | The finished lesson, ready to follow | The owner does the lesson cold, from a clean checkout, using only what is written | Not started |
 | 7 | Nothing | Two or three developers try it while the owner watches | Note where each gets stuck | Not started |
@@ -37,6 +37,8 @@ All recorded in `docs/04-decisions-and-risks.md`.
 - The state view is a static page served by the API.
 - The same file id with different readings is refused with 409.
 - One folder per lesson, with `author/` never exported.
+- The duplicate-file rule is **discovered first, then stated** (owner, 2026-12-24): the Understand text mentions retries but not the rule or the word "idempotent"; the Prove step states it, with a hint ladder, in step 5.
+- "Start again" is two different things: reset the data (a button, built in step 4) and reset the code (step 6, must save the learner's work first).
 
 ## Log
 
@@ -131,3 +133,32 @@ All recorded in `docs/04-decisions-and-risks.md`.
 - Revisions use run 1's trades and prices, as the card says. Corrected prices are lesson 3.
 
 **Changed from the card or mockup:** nothing in the card. The mockup's "after" state is now real.
+
+### Step 4: the page becomes the lesson (2026-12-24)
+
+**Built:** a tab bar on the page with **Understand** and **Try it**. Understand holds the story, the engineering problem, the constraints, a "where to start" pointer and the terms, written from the approved card. Try it is the system view from steps 2b and 3. The chosen tab is kept in the address (`#try`), so a reload stays where you were. The page is titled "Late meter data" rather than "What the system holds".
+
+**Compared with the mockup:**
+- Matches: the three-part shape, the "What the system holds" table with a Change column, "What happened, in order", the terms list.
+- Replaced: the "At the start / After" toggle. The page shows the true state, so it is not needed.
+- Added beyond the mockup: the data model, the two buttons, the request viewer.
+- **Not built yet, on purpose:** the Engineer and Prove tabs. The mockup's `lesson start 8`, `lesson save` and `lesson resume 8` commands, and its test output, were illustrative. They are built in steps 5 and 6, and the tabs are added then, so the page never describes something that does not exist.
+- The mockup's constraint "a revised run whose version is not higher must be refused" was already dropped from the card. The page follows the card.
+
+**Open decision for the owner:** the Understand text states the situation, including that senders sometimes retry, but does **not** state the rule that the same file sent twice must change nothing, and does not use the word "idempotent". The card says the learner should find the bug by trying. The explicit requirement belongs in the Prove step. If the owner wants the requirement stated up front, this is the place to add it. (The card's own constraints list does state it, so the card and the page now differ on purpose.)
+
+**Seen in a browser:** headless Chromium: both tabs render, switching works, a reload on `#try` stays on Try it, no console errors. **Found by looking:** my new text styles leaked into the Try it tab and enlarged some grey text (fixed by scoping them to Understand). Not seen at phone width after adding the tabs.
+
+**Not done:** a "start again" button. There is no way to reset the data except a `psql` command. Proposed to the owner.
+
+### Step 4, addendum: Start again and Refresh feedback (2026-12-24)
+
+**Built:**
+- `POST /lesson/reset` and a **Start again** button (with a confirmation). It deletes all hours and runs in one transaction. It is allowed only when `Lesson:AllowReset` is true (set in `appsettings.Development.json` only); otherwise `403` and nothing is deleted. 3 new tests. **Results:** 117 tests pass in Debug and Release (91 Domain, 22 Api, 4 Infrastructure).
+- **Refresh** now says what it found ("Refreshed at 09:18:33: 1 settled hour, 2 runs."). It previously re-read silently, so with no change it looked broken. The owner reported it.
+
+**Seen in a browser:** on a separate copy of the app with its own database (port 5255, `engineeringlab_check`, since deleted): settle, revise, revise gives exactly v1 to v3; Start again empties the page, the picker and the table; settling again works; Refresh shows the message. No console errors. At 1280 pixels wide the Start again button wraps onto a second row of controls.
+
+**Process note:** the owner was using the page in a browser on the shared development database while checks were being run. Clearing that database between checks wiped their practice data. From now on, browser checks run against a separate database and port.
+
+**Still not built:** reset the code (step 6); the Engineer and Prove tabs (steps 5 and 6).

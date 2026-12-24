@@ -46,6 +46,14 @@ public sealed class EfSettlementRunStore(LabDbContext db) : ISettlementRunStore
         return ToStoredHour(hour);
     }
 
+    public async Task ResetAllAsync(CancellationToken cancellationToken)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        await db.SettlementRuns.ExecuteDeleteAsync(cancellationToken);
+        await db.SettlementHours.ExecuteDeleteAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+    }
+
     public async Task AddRunAsync(Guid settlementHourId, StoredRun run, CancellationToken cancellationToken)
     {
         db.SettlementRuns.Add(ToRow(settlementHourId, run));

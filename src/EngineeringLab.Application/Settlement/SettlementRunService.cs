@@ -76,6 +76,8 @@ public sealed class SettlementRunService(ISettlementRunStore store, TimeProvider
         return run;
     }
 
+    public Task ResetAllAsync(CancellationToken cancellationToken) => store.ResetAllAsync(cancellationToken);
+
     public Task<IReadOnlyList<StoredHourSummary>> ListRecentAsync(CancellationToken cancellationToken) =>
         store.ListRecentAsync(limit: 100, cancellationToken);
 

@@ -52,6 +52,10 @@ curl http://localhost:5254/settlement-runs/<settlementHourId>
 - Remove one reading from the file and send it with a different `accountId`. You get `422`, and the message says twelve were expected. Nothing is stored.
 - Change `deliveryHour` to `14:30:00Z`. You get `422`: an hour starts on the hour.
 
+## Start again
+
+Click **Start again** on the page (it asks first). It deletes every settled hour and run from your local practice database, so you can repeat the lesson from the beginning. It only works on your own machine: elsewhere it is refused with `403`. From a terminal: `curl -X POST http://localhost:5254/lesson/reset`.
+
 ## Look in the database
 
 The run you just made is a row in `settlement_runs`. See [Look at the tables](look-at-the-tables.md) for how to open it, and look at the `inputs` column.

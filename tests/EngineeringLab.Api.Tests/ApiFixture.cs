@@ -15,6 +15,10 @@ public sealed class ApiFixture : IAsyncLifetime
     /// <summary>A direct connection to the same database, for checking what was really stored.</summary>
     public LabDbContext NewContext() => _database.NewContext();
 
+    /// <summary>A client for the same app and database, with one setting changed.</summary>
+    public HttpClient CreateClientWithSetting(string key, string value) =>
+        _factory!.WithWebHostBuilder(builder => builder.UseSetting(key, value)).CreateClient();
+
     public async Task InitializeAsync()
     {
         await _database.InitializeAsync();

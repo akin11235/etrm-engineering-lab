@@ -37,6 +37,21 @@ public static class SettlementEndpoints
             }
         }).WithName("SettleHour");
 
+        // Starting the lesson again. Switched on only on a developer machine (appsettings.Development.json).
+        app.MapPost("/lesson/reset", async (IConfiguration configuration, SettlementRunService service, CancellationToken ct) =>
+        {
+            if (!configuration.GetValue("Lesson:AllowReset", false))
+            {
+                return Results.Problem(
+                    detail: "Starting again is only allowed on a developer machine.",
+                    title: "Not allowed",
+                    statusCode: StatusCodes.Status403Forbidden);
+            }
+
+            await service.ResetAllAsync(ct);
+            return Results.NoContent();
+        }).WithName("ResetLesson");
+
         app.MapGet("/settlement-runs", async (SettlementRunService service, CancellationToken ct) =>
             Results.Ok((await service.ListRecentAsync(ct)).Select(SettlementHourSummaryResponse.From)))
             .WithName("ListSettlementHours");
