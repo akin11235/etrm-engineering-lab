@@ -95,4 +95,19 @@ public class PageTests(ApiFixture api)
             .Where(l => l.GetProperty("status").GetString() == "built").Select(l => l.GetProperty("n").GetInt32());
         Assert.Contains(8, built);
     }
+
+    [Theory]
+    [InlineData("/theme.css", "text/css")]
+    [InlineData("/troubleshoot/common.html", "text/html")]
+    [InlineData("/troubleshoot/lesson.html", "text/html")]
+    [InlineData("/fonts/space-grotesk-latin-700-normal.woff2", "font/woff2")]
+    [InlineData("/fonts/ibm-plex-sans-latin-400-normal.woff2", "font/woff2")]
+    [InlineData("/fonts/ibm-plex-mono-latin-500-normal.woff2", "font/woff2")]
+    public async Task The_theme_and_its_fonts_are_served_by_the_app_itself(string path, string contentType)
+    {
+        var response = await api.Client.GetAsync(path);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(contentType, response.Content.Headers.ContentType?.MediaType);
+    }
 }

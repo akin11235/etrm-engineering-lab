@@ -38,12 +38,12 @@ A learner new to the field needs more than figures. Each lesson gives:
 - short definitions of the terms the lesson uses (day-ahead, real-time, imbalance, restatement, run version, net
   settlement for lesson 8).
 
-General definitions are written from general knowledge. How a real operator treats late meter data is unchecked and
+General definitions are written from general knowledge. How a real operator treats revised meter data is unchecked and
 must be verified against its published rules before lesson text is released.
 
 ## Worked example: lesson 8
 
-The first lesson built is lesson 8, late meter data. Its story, figures, request and response format, tests and solution are in
+The first lesson built is lesson 8, revised meter data after settlement. Its story, figures, request and response format, tests and solution are in
 [the lesson card](../lessons/008-late-meter-data/author/card.md). A clickable picture of the experience is in
 [the mockup](../lessons/008-late-meter-data/author/mockup.html), and the build steps are in
 [the build plan](../lessons/008-late-meter-data/author/build-plan.md). Those files are for the author and are never given to a learner.

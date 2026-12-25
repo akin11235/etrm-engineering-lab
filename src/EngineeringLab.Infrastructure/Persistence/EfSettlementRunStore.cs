@@ -61,7 +61,8 @@ public sealed class EfSettlementRunStore(LabDbContext db) : ISettlementRunStore
         {
             await db.SaveChangesAsync(cancellationToken);
         }
-        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation, ConstraintName: LabDbContext.SourceFileIndexName })
+        // Two copies of one file arriving together race for the same run version, so the loser can hit either unique index.
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
         {
             throw new DuplicateSourceFileException();
         }

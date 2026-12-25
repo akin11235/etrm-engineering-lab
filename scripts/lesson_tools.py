@@ -77,7 +77,7 @@ Then open http://localhost:5254/ in a browser. The lesson starts on the Scenario
 | `500 Internal Server Error` when you send the same file twice, after you started your code over | Your database still has the changes from your earlier attempt (the unique rule), but your code does not. Start again only clears rows. Run `docker compose down -v`, then `docker compose up -d --wait`, to get a database that matches the starting code. |
 | `could not create unique index` | Your practice data holds two runs from one file. Clear it: `docker compose exec -T postgres psql -U engineeringlab -d engineeringlab -c "truncate settlement_runs, settlement_hours"` |
 
-More fixes, and how to start your code over, are on the **Engineer** tab under **If something goes wrong** once the page is up.
+More fixes, and how to start your code over, are on the **Troubleshoot** tab once the page is up.
 
 When you think you are done, with your app running, check your work:
 

@@ -5,11 +5,53 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ETRM Engineering Lab: what the system holds</title>
 <style>
-  :root { --ink:#14181F; --muted:#4B5563; --line:#D5D9E0; --bg:#F4F5F7; --card:#fff; --amber:#B45309; --teal:#0F766E; --red:#B91C1C; --app-bg:#E3EFEC; --app-line:#B7D0CB; }
   * { box-sizing: border-box; }
   body { margin:0; background:var(--bg); color:var(--ink); font-family: Inter, system-ui, sans-serif; line-height:1.5; }
   .page { max-width:1200px; margin:0 auto; padding:28px 40px 48px; display:flex; flex-direction:column; gap:22px; }
-  header.bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding-bottom:14px; border-bottom:1px solid var(--line); }
+  .topbar { display:flex; flex-wrap:wrap; align-items:center; gap:10px 20px; margin:-28px -40px -8px; padding:14px 40px 0; background:var(--bg); }
+  .brand { display:flex; flex-direction:column; line-height:1.2; margin-right:auto; min-width:0; }
+  .brand strong { font-size:15px; letter-spacing:.05em; text-transform:uppercase; }
+  .brand .tagline { font-size:12px; color:var(--muted); }
+  .bar-right { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .status { display:inline-flex; align-items:center; gap:7px; font-size:12px; font-weight:500; text-transform:uppercase; letter-spacing:.3px; padding:5px 10px; border:1px solid currentColor; }
+  .status::before { content:""; width:8px; height:8px; border-radius:50%; background:currentColor; }
+  nav.tabs { position:sticky; top:0; z-index:20; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)) max-content max-content; margin:0 -40px; padding:10px 40px; background:var(--bg); border-bottom:1px solid var(--ink); }
+  nav.tabs button { text-align:center; justify-content:center; white-space:nowrap; }
+  nav.tabs button:nth-child(-n+4) { white-space:normal; }
+  @media (max-width:700px) { nav.tabs { position:static; grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  .status.bad { cursor:pointer; }
+  /* Reading width: the lesson text stays in a narrower column, so lines are short and the page does not reflow much when the app opens. */
+  .taskhead { display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding-bottom:8px; border-bottom:1px solid var(--line); }
+  h2.tlabel { margin:0; font-family:var(--monof); font-size:12px; line-height:16px; font-weight:500; letter-spacing:.3px; text-transform:uppercase; color:var(--accent); }
+  button.applink { min-height:0; padding:2px 0; border:0; background:none; font-family:var(--monof); font-size:12px; font-weight:500; letter-spacing:.3px; text-transform:uppercase; color:var(--muted); }
+  button.applink:hover { background:none; color:var(--ink); text-decoration:underline; }
+  ol.steps { margin:0 0 12px; padding-left:22px; display:flex; flex-direction:column; gap:10px; }
+  ol.steps li::marker { font-weight:700; color:var(--accent); }
+  ol.steps label { display:flex; gap:10px; align-items:flex-start; cursor:pointer; }
+  ol.steps input { margin-top:4px; width:16px; height:16px; accent-color:var(--accent); flex:none; }
+  textarea#notes-box { width:100%; font:inherit; padding:10px 12px; border:1px solid var(--ink); border-radius:2px; background:var(--card); color:var(--ink); resize:vertical; }
+  .prog { margin-left:6px; opacity:.8; }
+  .titleblock, .task, .lesson-text { width:100%; max-width:var(--measure, 800px); margin-left:auto; margin-right:auto; }
+  .ribbon { display:flex; align-items:center; gap:6px 12px; margin:0 -40px; padding:8px 40px; background:var(--ribbon); border-bottom:1px solid var(--ink); flex-wrap:wrap; font-size:12px; }
+  .ribbon .rlabel { font-weight:500; letter-spacing:.3px; text-transform:uppercase; color:var(--muted); margin-right:6px; }
+  .ribbon .ritem { padding:3px 8px; color:var(--muted); white-space:nowrap; }
+  .ribbon .ritem b { font-weight:500; margin-right:6px; }
+  .ribbon .ritem.here { background:var(--accent); color:#fff; font-weight:500; }
+  .ribbon .rmore { margin-left:auto; min-height:0; padding:3px 8px; font-size:12px; }
+  @media (min-width:1100px) { body.rail-open .ribbon { display:none; } }
+  @media (max-width:700px) { .ribbon { margin:0 -40px; } }
+  .page { container-type:inline-size; }
+  .titleline { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 24px; }
+  .titleline h1 { margin:0; }
+  .titleblock .lead { max-width:none; margin:6px 0 0; }
+  .ticket-chip { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; padding:6px 12px; font-size:13px; border:1px solid var(--ink); background:var(--card); }
+  .ticket-chip .tid { font-weight:600; }
+  .linkbtn { min-height:0; padding:0; border:0; background:none; font-size:13px; font-weight:600; text-decoration:underline; margin-left:auto; }
+  .term { margin-top:10px; background:var(--term); color:var(--term-text); border:1px solid var(--ink); }
+  .term-bar { display:flex; align-items:center; justify-content:space-between; padding:6px 10px; border-bottom:1px solid #3A3835; font-size:12px; letter-spacing:.3px; text-transform:uppercase; }
+  .term pre { margin:0; border-radius:0; background:var(--term); padding:14px 16px; }
+  .term button.copy { min-height:26px; padding:2px 10px; font-size:12px; background:var(--term-container); color:var(--term-text); border:1px solid #3A3835; }
+  .cardhead { display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; }
   .eyebrow { font-size:13px; font-weight:600; color:var(--teal); text-transform:uppercase; letter-spacing:.06em; }
   h1 { margin:0; font-size:30px; line-height:1.2; }
   h2 { margin:0 0 6px; font-size:18px; }
@@ -29,8 +71,8 @@
   .controls { display:flex; flex-wrap:wrap; gap:14px 18px; align-items:center; }
   .controls label { display:flex; flex:2 1 360px; min-width:0; flex-wrap:wrap; align-items:center; gap:8px; font-size:14px; font-weight:600; }
   .controls select { flex:1 1 200px; min-width:0; }
-  .notes { margin-top:14px; border:1px solid var(--line); border-radius:8px; background:#fff; }
-  .notes-head { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 12px; background:#F9FAFB; border-bottom:1px solid var(--line); border-radius:8px 8px 0 0; }
+  .notes { margin-top:16px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  .notes-head { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 12px; background:var(--recess); border-bottom:1px solid var(--line); border-radius:8px 8px 0 0; }
   .notes-head h3 { font-size:13px; }
   button.small { min-height:32px; padding:4px 12px; font-size:13px; border-radius:6px; }
   ol#notes { list-style:none; margin:0; padding:0; max-height:200px; overflow:auto; }
@@ -47,66 +89,61 @@
   .dialog-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:20px; }
   button.danger-solid { background:var(--red); border-color:var(--red); color:#fff; }
   table { width:100%; border-collapse:collapse; font-size:13px; }
-  th { text-align:right; color:var(--muted); font-size:12px; font-weight:600; padding:6px 8px; }
+  th { text-align:right; color:var(--muted); font-size:12px; font-weight:600; padding:6px 8px; background:var(--recess); }
   th:first-child, td:first-child { text-align:left; }
-  td { padding:8px; border-top:1px solid #E5E7EB; text-align:right; font-variant-numeric:tabular-nums; }
+  td { padding:8px; border-top:1px solid var(--line); text-align:right; font-variant-numeric:tabular-nums; }
   tr.total td { font-weight:700; }
   td.delta { font-weight:700; color:var(--amber); } td.same { color:#6B7280; }
   .runmeta { display:grid; grid-template-columns:max-content 1fr; gap:4px 16px; font-size:13px; margin:10px 0; }
   .runmeta dt { color:var(--muted); font-weight:600; } .runmeta dd { margin:0; overflow-wrap:anywhere; }
   .mono { font-family:ui-monospace,Menlo,Consolas,monospace; }
   details { margin-top:8px; } summary { cursor:pointer; font-size:14px; font-weight:600; padding:6px 0; }
-  pre { margin:8px 0 0; background:#14181F; color:#E6EAF0; border-radius:8px; padding:14px 16px; font-size:12px; line-height:1.6; overflow:auto; max-height:260px; }
-  .task { background:#F0FDFA; border:1px solid #99D5CC; border-left:6px solid var(--teal); border-radius:10px; padding:10px 18px; }
-  .task summary { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; padding:0; list-style-position:inside; }
-  .task .task-title { font-size:14px; color:#115E59; text-transform:uppercase; letter-spacing:.05em; font-weight:700; }
-  .task .task-line { font-size:14px; font-weight:500; color:#1F2937; }
-  .task[open] summary { margin-bottom:8px; }
+  pre { margin:8px 0 0; background:var(--term); color:#E0E3E5; border-radius:8px; padding:14px 16px; font-size:12px; line-height:1.6; overflow:auto; max-height:260px; }
+  .task { background:var(--card); border:1px solid var(--ink); border-left:6px solid var(--accent); padding:14px 18px; }
   .dup-note { margin:12px 0 0; padding:10px 12px; border-left:4px solid var(--amber); background:#FFFBEB; color:#78350F; font-size:14px; border-radius:0 6px 6px 0; }
   .byhand summary { cursor:pointer; font-size:16px; font-weight:700; }
   .byhand > div { margin-top:16px; }
   td button.small { margin-left:6px; vertical-align:baseline; }
-  .rail { position:fixed; top:0; left:0; bottom:0; width:44px; background:#fff; border-right:1px solid var(--line); overflow-x:hidden; overflow-y:auto; z-index:28; padding:0; transition:width .2s ease; }
+  .rail { position:fixed; top:0; left:0; bottom:0; width:44px; background:var(--rail-bg); border-right:1px solid var(--rail-line); overflow-x:hidden; overflow-y:auto; z-index:28; padding:0; transition:width .2s ease; }
   .rail.open { width:264px; padding:0 14px 32px; }
   body { padding-left:44px; }
   body.rail-open { padding-left:264px; }
   .rail-body { display:none; }
   .rail.open .rail-body { display:block; }
+  .rail .small { background:#fff; }
   .rail-label { display:block; writing-mode:vertical-rl; margin:14px auto 0; font-size:13px; font-weight:700; letter-spacing:.08em; color:var(--muted); }
   .rail.open .rail-label, .rail.open #rail-title-collapsed { display:none; }
   .rail:not(.open) .rail-head h2 { display:none; }
   .rail:not(.open) .rail-head { justify-content:center; padding:10px 0 0; }
   .rail-head button.icon { min-height:32px; min-width:32px; width:32px; padding:0; font-size:20px; line-height:1; border-radius:8px; }
-  .rail-head { position:sticky; top:0; background:#fff; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:14px 0 8px; z-index:1; }
+  .rail-head { position:sticky; top:0; background:var(--rail-bg); display:flex; align-items:center; justify-content:space-between; gap:8px; padding:14px 0 8px; z-index:1; }
   .rail-head h2 { margin:0; font-size:18px; } .rail-head h2:focus { outline:none; }
-  .rail details { margin:0; border-top:1px solid #E5E7EB; padding:4px 0; }
+  .rail details { margin:0; border-top:1px solid var(--rail-line); padding:4px 0; }
   .rail summary { font-size:13px; font-weight:700; padding:8px 0; line-height:1.3; }
   .rail summary small { display:block; font-weight:500; color:var(--muted); font-size:12px; }
   .rail ol { list-style:none; margin:0 0 6px; padding:0; }
-  .rail li { display:flex; gap:8px; align-items:baseline; padding:4px 6px; font-size:13px; border-radius:6px; color:#9AA1AC; }
+  .rail li { display:flex; gap:8px; align-items:baseline; padding:4px 6px; font-size:13px; border-radius:6px; color:var(--muted); flex-wrap:wrap; }
+  .rail li > span:nth-child(2) { flex:1 1 calc(100% - 34px); min-width:0; }
   .rail li .num { flex:none; width:22px; text-align:right; font-variant-numeric:tabular-nums; }
-  .rail li.built { color:var(--ink); font-weight:700; background:#F0FDFA; }
-  .rail li .here { margin-left:auto; flex:none; font-size:11px; font-weight:700; color:#fff; background:var(--teal); border-radius:10px; padding:1px 8px; white-space:nowrap; }
+  .rail li.built { color:var(--green-ink); font-weight:700; background:var(--green-fill); border:1px solid var(--teal); }
+  .rail li .here { margin-left:30px; flex:none; font-size:11px; font-weight:700; color:#fff; background:var(--teal); border-radius:10px; padding:1px 8px; white-space:nowrap; }
   .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
   @media (max-width:1099px) { body.rail-open { padding-left:44px; } .rail.open { box-shadow:12px 0 32px rgba(20,24,31,.2); } }
   .repro summary { cursor:pointer; font-size:16px; font-weight:700; }
   .repro[open] summary { margin-bottom:8px; }
   .repro ol { margin:0; padding-left:22px; display:flex; flex-direction:column; gap:6px; font-size:14px; }
-  .task summary { cursor:pointer; list-style:none; } .task summary::-webkit-details-marker { display:none; }
-  .task summary::after { content:"Show steps"; margin-left:auto; font-size:13px; font-weight:600; color:var(--teal); text-decoration:underline; }
-  .task[open] summary::after { content:"Hide"; }
-  nav.tabs { position:sticky; top:0; z-index:20; background:var(--bg); padding:10px 0; margin:-10px 0; border-bottom:1px solid var(--line); }
   .level-tabs { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 6px; }
   .level-tabs button { display:flex; flex-direction:column; align-items:flex-start; gap:0; min-height:0; padding:8px 16px; line-height:1.3; }
   .level-tabs button small { font-size:12px; font-weight:500; opacity:.8; }
-  .level-tabs button[aria-selected="true"] { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .level-tabs button[aria-selected="true"] { background:var(--accent); color:#fff; border-color:var(--accent); }
   .level-tabs button.locked { border-style:dashed; color:var(--muted); }
   #slot-level > * + * { margin-top:22px; }
   .drawer { position:fixed; top:0; right:0; bottom:0; width:var(--dw,520px); max-width:94vw; background:var(--app-bg); border-left:1px solid var(--app-line); box-shadow:-12px 0 32px rgba(20,24,31,.2); overflow:auto; padding:0 20px 40px; z-index:30; transform:translateX(100%); visibility:hidden; transition:transform .2s ease, visibility 0s linear .2s; }
   .drawer.open { transform:none; visibility:visible; transition:transform .2s ease; }
   .drawer-head { position:sticky; top:0; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 0 10px; background:var(--app-bg); border-bottom:1px solid var(--app-line); margin-bottom:16px; z-index:1; }
   .drawer-head h2 { margin:0; font-size:20px; } .drawer-head h2:focus { outline:none; }
-  .drawer-tab { position:fixed; right:0; top:38%; z-index:25; writing-mode:vertical-rl; min-height:0; min-width:44px; padding:16px 10px; border-radius:10px 0 0 10px; background:var(--teal); color:#fff; border-color:var(--teal); letter-spacing:.06em; box-shadow:-4px 0 14px rgba(20,24,31,.15); }
+  .drawer-tab { position:fixed; right:22px; bottom:22px; z-index:25; min-height:48px; padding:12px 22px; border-radius:999px; background:var(--teal); color:#fff; border-color:var(--teal); font-size:16px; box-shadow:0 6px 20px rgba(20,24,31,.28); }
+  .drawer-tab:hover { background:var(--green-ink); }
   body.drawer-open .drawer-tab { display:none; }
   .grip { position:fixed; z-index:31; display:none; background:transparent; touch-action:none; }
   .grip::after { content:""; position:absolute; background:var(--line); border-radius:3px; }
@@ -141,14 +178,68 @@
   .tbl .col .n { flex:1 1 auto; overflow-wrap:anywhere; } .tbl .col .t { color:var(--muted); }
   .badge { font-size:10px; font-weight:700; padding:1px 6px; border-radius:4px; background:#E0F2F1; color:var(--teal); align-self:center; }
   .tbl .uniq { padding:6px 12px; font-size:12px; background:#FFF7E6; border-top:1px solid #E5E7EB; }
+  .head-actions { display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:flex-end; }
+  .dowrap { container-type:inline-size; }
+  .dogrid { display:grid; gap:14px; grid-template-columns:minmax(0,1fr); }
+  @container (min-width:600px) { .dogrid { grid-template-columns:minmax(220px,290px) minmax(0,1fr); } }
+  .dopane { display:flex; flex-direction:column; gap:10px; }
+  .dopane button { width:100%; min-height:44px; font-size:15px; font-weight:700; font-family:ui-monospace,Menlo,Consolas,monospace; }
+  .stage { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:10px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; color:var(--accent); margin:2px 0 -4px; }
+  .bhelp { margin:-4px 0 4px; font-size:12px; color:var(--muted); }
+  .dopane button.done { background:transparent; color:var(--green); border-color:var(--green); }
+  .reqwrap { container-type:inline-size; }
+  .reqgrid { display:grid; gap:0 16px; grid-template-columns:minmax(0,1fr); }
+  @container (min-width:600px) { .reqgrid { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } }
+  .reqgrid .req { min-width:0; } .reqgrid .req + .req { margin-top:12px; } @container (min-width:600px) { .reqgrid .req + .req { margin-top:0; } }
+  details.reqs { margin-top:14px; font-size:13px; } details.reqs summary { cursor:pointer; font-weight:600; }
+  .trybox { border:1px solid var(--line); background:var(--bg); padding:14px; }
+  .trybox + .dbcounts { margin:14px 0 0; }
+  #runlist .empty { margin:0; font-size:13px; color:var(--muted); }
+  #runlist table.runlist { margin-top:0; }
+  .btnstack { display:flex; flex-direction:column; gap:8px; }
+  .btnstack button { width:100%; min-height:44px; font-size:15px; font-weight:700; font-family:ui-monospace,Menlo,Consolas,monospace; }
+  .hoursrow { padding:4px 0; }
+  .lab { display:block; font-size:11px; font-weight:600; letter-spacing:.6px; text-transform:uppercase; color:var(--muted); font-family:ui-monospace,Menlo,Consolas,monospace; margin-bottom:6px; }
+  .hoursrow .hr { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .hoursrow select { width:100%; min-width:0; }
+  button.small.danger { color:var(--red); border-color:var(--red); background:transparent; }
+  #notes li:not(:first-child) { display:none; }
+  .notes.show-all #notes li:not(:first-child) { display:flex; }
+  .notes.show-all #notes li:not(:first-child).ok, .notes.show-all #notes li:not(:first-child).bad { background:var(--card); color:var(--ink); border-left:4px solid var(--green); font-weight:400; font-family:inherit; font-size:13px; padding:8px 12px; }
+  .notes.show-all #notes li:not(:first-child).bad { border-left-color:var(--red); }
+  .nbtns { display:flex; gap:6px; }
+  #notes li.ok, #notes li.bad { border:0; font-weight:700; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:13px; padding:12px 14px; }
+  #notes li.ok { background:var(--green); color:#fff; } #notes li.bad { background:var(--red); color:#fff; }
+  #notes li.ok .time, #notes li.bad .time { color:inherit; opacity:.85; }
+  .notes-head h3 { text-transform:uppercase; letter-spacing:.6px; font-size:11px; font-family:ui-monospace,Menlo,Consolas,monospace; color:var(--muted); }
+  table.runlist { margin-top:10px; } table.runlist td, table.runlist th { padding:6px 8px; text-align:left; }
+  table.runlist th { font-size:11px; letter-spacing:.5px; text-transform:uppercase; }
+  .chip { display:inline-block; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:10px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; padding:2px 6px; border-radius:2px; background:#E3F2EA; color:#144A2D; }
+  .chip.delta { background:#FDECC8; color:#78350F; } .chip.dup { background:var(--red); color:#fff; }
+  tr.duprow td { color:var(--red); }
+  .tscroll { overflow-x:auto; } table.compare td, table.compare th { padding:6px 5px; font-size:12px; } table.compare td:not(:first-child), table.compare th:not(:first-child) { text-align:right; white-space:nowrap; } table.compare th .chip { font-size:9px; padding:1px 4px; margin-top:3px; }
+  h3.sub { font-size:14px; margin:16px 0 8px; }
+  details.compare { margin-top:14px; } details.compare summary { cursor:pointer; font-weight:700; font-size:14px; }
+  details.compare[open] summary { margin-bottom:10px; }
+  .dbcounts { display:flex; flex-wrap:wrap; gap:6px 18px; align-items:baseline; margin:12px 0 0; padding:8px 12px; border:1px solid var(--line); font-size:13px; }
+  .dbcounts .lab { font-weight:700; }
+  .dbcounts .mono b { font-size:15px; }
+  .erd { display:flex; flex-direction:column; align-items:center; }
+  .erd > div { width:100%; max-width:440px; }
+  .erd .tbl { margin:0; }
+  .erd .rel { display:flex; flex-direction:column; align-items:center; padding:4px 0; font-size:12px; color:var(--muted); text-align:center; }
+  .erd .rel .ln { display:flex; flex-direction:column; align-items:center; font-family:ui-monospace,Menlo,Consolas,monospace; font-weight:700; color:var(--ink); font-size:14px; }
+  .erd .rel .ln i { height:26px; border-left:2px solid var(--ink); }
+  .erd .rel .fk { margin-top:4px; overflow-wrap:anywhere; }
+  .erd .rel .kind { font-weight:700; color:var(--ink); margin-top:2px; }
+  .erd .rowcount { margin:6px 0 0; font-size:13px; font-weight:600; }
   .link { text-align:center; font-size:12px; color:var(--muted); margin:2px 0 8px; }
   .rows { font-size:13px; font-weight:600; margin:0 0 14px; }
   ol.log { list-style:none; margin:0; padding:0; font-size:13px; display:flex; flex-direction:column; gap:8px; }
   ol.log li { display:flex; gap:10px; } ol.log .time { color:var(--muted); font-variant-numeric:tabular-nums; }
   ol.log .st.ok { color:#047857; font-weight:700; } ol.log .st.bad { color:var(--red); font-weight:700; }
   .empty { font-size:15px; color:#374151; }
-  nav { display:flex; flex-wrap:wrap; gap:8px; }
-  nav button[aria-current="true"] { background:var(--ink); color:#fff; border-color:var(--ink); }
+  nav button[aria-current="true"] { background:var(--accent); color:#fff; border-color:var(--accent); }
   .stack { display:flex; flex-direction:column; gap:20px; }
   .lesson-text p, .lesson-text li { font-size:15px; color:#1F2937; margin:0; }
   .lesson-text ul, .lesson-text ol { margin:0; padding-left:22px; line-height:1.7; }
@@ -156,6 +247,7 @@
   .lesson-text pre { max-height:none; }
   table.outcomes th { text-align:left; } table.outcomes td { text-align:left; vertical-align:top; }
   table.outcomes td:first-child, table.outcomes th:first-child { width:36px; text-align:left; }
+  table.outcomes td:first-child { color:var(--accent); font-weight:700; }
   .ticket { border:1px solid var(--line); border-radius:10px; overflow:hidden; }
   .ticket-top { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; padding:10px 18px; background:#F9FAFB; border-bottom:1px solid var(--line); font-size:13px; }
   .ticket-top .key { font-family:ui-monospace,Menlo,Consolas,monospace; font-weight:700; }
@@ -180,6 +272,7 @@
   dl.terms-list dt { font-weight:700; } dl.terms-list dd { margin:2px 0 0; color:#374151; }
   [hidden] { display:none !important; }
 </style>
+<link rel="stylesheet" href="/theme.css">
 </head>
 <body>
 <aside class="rail" id="rail" aria-label="Lessons">
@@ -189,34 +282,50 @@
 </aside>
 <div class="page" id="page">
 
-  <header class="bar">
-    <div><strong>ETRM Engineering Lab</strong> <span class="note">&nbsp; Lesson 8 · Late meter data</span></div>
-    <span class="note" id="conn" role="status">Connecting…</span>
+  <header class="topbar">
+    <div class="brand"><strong>ETRM Engineering Lab</strong><span class="tagline">An enterprise engineering training environment</span></div>
+    <div class="bar-right">
+      <span class="status" id="conn" role="status">Connecting</span>
+      <button type="button" class="darkbtn" id="header-open-app" aria-expanded="false" aria-controls="app-drawer"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1.5" y="1.5" width="11" height="11"/><path d="M8 1.5v11"/></svg><span id="header-open-label">Open live app</span></button>
+    </div>
   </header>
+  <nav class="tabs" aria-label="Lesson sections">
+    <button type="button" data-view="scenario" aria-current="true">01 Scenario</button>
+    <button type="button" data-view="task" aria-current="false">02 Task<span class="prog mono" id="task-progress"></span></button>
+    <button type="button" data-view="engineer" aria-current="false">03 Engineer</button>
+    <button type="button" data-view="verify" aria-current="false">04 Verify</button>
+    <button type="button" data-view="model" aria-current="false"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" style="vertical-align:-2px;margin-right:6px"><ellipse cx="7" cy="3.2" rx="5" ry="2"/><path d="M2 3.2v7.6c0 1.1 2.2 2 5 2s5-.9 5-2V3.2M2 7c0 1.1 2.2 2 5 2s5-.9 5-2"/></svg>Data model</button>
+    <button type="button" data-view="troubleshoot" aria-current="false" class="helptab">? Troubleshoot</button>
+  </nav>
 
-  <div>
+  <div class="ribbon mono" id="ribbon" aria-label="This Part"></div>
+
+  <div class="titleblock">
     <div class="eyebrow">Lesson 8 · Part 2, market operations and settlement</div>
-    <h1>Late meter data</h1>
+    <div class="titleline">
+      <h1>Revised meter data after settlement</h1>
+      <div class="ticket-chip"><span class="tid mono">LAB-0801</span><span>Corrected meter file applied twice</span><button type="button" class="linkbtn" id="task-open">Open task</button></div>
+    </div>
     <p class="lead">In one sentence: the meter first said we used 100 MWh, we were billed on that, and now it says 104. The system has to produce a corrected statement without rewriting the old one.</p>
   </div>
 
-  <nav class="tabs" aria-label="Lesson sections">
-    <button type="button" data-view="scenario" aria-current="true">1 Scenario</button>
-    <button type="button" data-view="engineer" aria-current="false">2 Engineer</button>
-    <button type="button" data-view="verify" aria-current="false">3 Verify</button>
-  </nav>
 
-  <details class="task" id="task" open>
-    <summary><span class="task-title">Your task</span> <span class="task-line">LAB-408: a corrected meter file was applied twice</span></summary>
-    <p>You are the engineer on ticket <strong>LAB-408</strong>. A corrected meter file was applied twice, and Finance now has two corrected statements. Make a retry safe, then check your work.</p>
-    <ol>
-      <li><strong>See it.</strong> Read <em>Scenario</em>, then open <em>the app</em> (the tab on the right edge). Click <em>Settle the sample hour</em>, then click <em>Send the corrected meter file</em> twice. A third run appears. That is the bug.</li>
-      <li><strong>Understand it.</strong> Open <em>Engineer</em>, read the ticket, and choose how much help you want.</li>
-      <li><strong>Fix it.</strong> Change the code in <span class="mono">src/</span> in your editor, then stop and start the app. Hints are on the <em>Engineer</em> tab, under your level, if you are stuck.</li>
-      <li><strong>Check it.</strong> Open <em>Verify</em>. Run the check command in a second terminal until it says all 9 checks pass.</li></ol>
-    <div class="go"><button type="button" class="primary" id="go-explore">Start: open the app</button>
-      <button type="button" id="go-trouble">Stuck or something will not start?</button></div>
-  </details>
+  <section class="card stack lesson-text" id="view-task" aria-label="Your task" hidden>
+    <div><div class="taskhead"><h2 class="tlabel">Your task</h2><button type="button" class="applink" id="go-explore">Open live app →</button></div>
+      <p style="margin-top:14px">You are the engineer on ticket <strong>LAB-0801</strong>. A corrected meter file was applied twice, and Finance now has two corrected statements. Make a retry safe, then check your work.</p></div>
+    <div><h3>Steps</h3>
+      <p class="note" style="margin:0 0 8px">Tick each step as you finish it. The ticks are saved in this browser.</p>
+      <ol class="steps">
+        <li><label><input type="checkbox" data-step="0"> <span><strong>See it.</strong> Read <em>Scenario</em>, then open the <em>live app</em> (the button at the bottom right). Click <em>Run the first settlement</em>, then click <em>Simulate a corrected meter file</em> twice. A third run appears. That is the bug.</span></label></li>
+        <li><label><input type="checkbox" data-step="1"> <span><strong>Understand it.</strong> Open <em>Engineer</em>, read the ticket, and choose how much help you want.</span></label></li>
+        <li><label><input type="checkbox" data-step="2"> <span><strong>Fix it.</strong> Change the code in <span class="mono">src/</span> in your editor, then stop and start the app. Hints are on the <em>Engineer</em> tab, under your level, if you are stuck.</span></label></li>
+        <li><label><input type="checkbox" data-step="3"> <span><strong>Check it.</strong> Open <em>Verify</em>. Run the check command in a second terminal until every check passes.</span></label></li>
+      </ol></div>
+    <div><h3>My notes</h3>
+      <p class="note" style="margin:0 0 8px">Write down what you find: what you saw, what you think is wrong, what you tried. Notes are saved as you type, in this browser only. They are lost if you clear the browser's data or use another computer, so copy anything you want to keep.</p>
+      <textarea id="notes-box" rows="9" aria-label="My notes" placeholder="What did you see? What do you think is going wrong?"></textarea>
+      <p class="note" id="notes-state" role="status" style="margin:4px 0 0"></p></div>
+  </section>
 
   <section class="card stack lesson-text" id="view-scenario" aria-label="Scenario">
     <div><h2>The business situation</h2>
@@ -231,7 +340,8 @@
       <li>The restatement delta is the difference in net settlement between the two runs.</li>
       <li>A file without exactly 12 five-minute readings is refused, and nothing is stored.</li></ul></div>
     <div><h2>Next</h2>
-      <p>Open <strong>the app</strong> (the tab on the right edge) and try it: settle the hour, send the corrected file, and look at what the system holds. As you go, ask whether it does everything an auditor and a sender would need.</p></div>
+      <p>Open the <strong>live app</strong> (the button at the bottom right) and try it: settle the hour, send the corrected file, and look at what the system holds. As you go, ask whether it does everything an auditor and a sender would need.</p>
+      <p style="margin-top:12px"><button type="button" class="primary" id="go-task">Next: your task</button></p></div>
     <div class="terms"><h2 style="font-size:16px">Terms in this lesson</h2>
       <dl class="terms-list">
         <div><dt>Day-ahead (DA)</dt><dd>Energy bought or sold the day before delivery, at the day-ahead price.</dd></div>
@@ -242,7 +352,7 @@
         <div><dt>Net settlement</dt><dd>The total the account owes for the hour after all charges. Positive means it owes.</dd></div>
         <div><dt>Source file id</dt><dd>The sender's name for a meter file. The system stores it with the run the file produced.</dd></div>
       </dl>
-      <p class="note" style="margin-top:12px">General definitions. How a real market operator treats late meter data is not yet checked against its published rules.</p></div>
+      <p class="note" style="margin-top:12px">General definitions. How a real market operator treats revised meter data is not yet checked against its published rules.</p></div>
   </section>
 
   <section class="card stack lesson-text" id="view-engineer" aria-label="Engineer" hidden>
@@ -253,9 +363,6 @@
       <p class="note" id="help-used" style="margin:0 0 10px"></p>
       <div id="slot-level" role="tabpanel"></div>
     </div>
-    <div id="data-model"><h2>The data model</h2>
-      <p class="note" style="margin:0 0 10px">What the database holds, read from the model your code describes. Open it when you need to see tables, keys and unique rules.</p>
-      <div id="model">Loading…</div></div>
     <div><h2>What you are working with</h2>
       <ul>
         <li><strong>C# on .NET 10</strong> and <strong>ASP.NET Core</strong> for the web API.</li>
@@ -273,81 +380,48 @@
       <pre>docker compose up -d --wait                       # the database
 dotnet run --project src/EngineeringLab.Api       # the app, then open http://localhost:5254/
 dotnet test                                       # the tests already in the repo (needs Docker)</pre>
-      <p class="note" style="margin-top:8px">After a code change, stop the app and run it again. <strong>Start again</strong> in the app clears the practice data. It does not touch your code.</p>
+      <p class="note" style="margin-top:8px">After a code change, stop the app and run it again. <strong>Start again</strong> in the live app clears the practice data. It does not touch your code.</p>
       <p class="note" style="margin-top:8px"><strong>If you tested the bug first,</strong> click Start again before you run your fix. Your practice data holds two runs from the same file, and the database will refuse your new rule until they are gone. If the app will not start and the error mentions a unique index, clear the practice data by hand:</p>
       <pre>docker compose exec -T postgres psql -U engineeringlab -d engineeringlab -c "truncate settlement_runs, settlement_hours"</pre></div>
-    <div id="trouble"><h2>If something goes wrong</h2>
-      <p class="note">Most start-up problems are one of these. Open the one that matches your error.</p>
-      <details><summary>"Address already in use" when you run the app (port 5254)</summary>
-        <p style="margin-top:6px">Something is already listening on 5254. Often it is an earlier copy of this app that is still running. You have two choices.</p>
-        <p><strong>Stop it.</strong> Find it, then stop that program:</p>
-        <pre>lsof -i :5254                    # Mac, Linux
-netstat -ano | findstr :5254     # Windows: the last column is the process id</pre>
-        <p><strong>Or run on another port</strong> and open that address instead:</p>
-        <pre>dotnet run --project src/EngineeringLab.Api --urls http://localhost:5300
-dotnet lessons/008-late-meter-data/verify/verify.dll http://localhost:5300</pre></details>
-      <details><summary>"Address already in use" or "port is already allocated" for the database (port 5432)</summary>
-        <p style="margin-top:6px">You probably have your own PostgreSQL running. Choose one:</p>
-        <p><strong>1. Stop yours for now</strong> (for example <span class="mono">sudo service postgresql stop</span>, or stop it in Docker Desktop or Services), then run <span class="mono">docker compose up -d --wait</span> again.</p>
-        <p><strong>2. Put the lab database on another port.</strong> Tell Docker and the app the same port:</p>
-        <pre>LAB_DB_PORT=5433 docker compose up -d --wait
-export ConnectionStrings__Lab="Host=localhost;Port=5433;Database=engineeringlab;Username=engineeringlab;Password=engineeringlab"
-dotnet run --project src/EngineeringLab.Api</pre>
-        <p class="note">On Windows PowerShell, use <span class="mono">$env:LAB_DB_PORT=5433</span> and <span class="mono">$env:ConnectionStrings__Lab="..."</span> instead of the first word and <span class="mono">export</span>.</p>
-        <p><strong>3. Use your own PostgreSQL.</strong> Create a database and a user named <span class="mono">engineeringlab</span> with the password <span class="mono">engineeringlab</span>, then run the app with no Docker database at all.</p></details>
-      <details><summary>The page says it cannot reach the database, or the app fails on start with "connection refused"</summary>
-        <p style="margin-top:6px">The database container is not running. Check, then start it:</p>
-        <pre>docker compose ps
-docker compose up -d --wait</pre>
-        <p>If Docker itself says it cannot connect, start Docker Desktop (or the Docker service) first.</p>
-        <p>If an earlier start failed on a busy port, the container may be running without its port. Recreate it: <span class="mono">docker compose down</span>, then <span class="mono">docker compose up -d --wait</span>. <span class="mono">docker compose ps</span> should show <span class="mono">5432-&gt;5432</span>.</p></details>
-      <details><summary>A 500 error when you send the same file twice, after you started your code over</summary>
-        <p style="margin-top:6px">Your database is not part of your code. It still has the changes from your earlier attempt, such as the unique rule, while your code no longer does. <strong>Start again</strong> clears the rows only, not those changes. To get a database that matches the starting code, run:</p>
-        <pre>docker compose down -v
-docker compose up -d --wait</pre>
-        <p class="note">This deletes everything in your practice database. It does not touch your code.</p></details>
-      <details><summary>"could not create unique index" when the app starts</summary>
-        <p style="margin-top:6px">Your practice data holds two runs from the same file, and the new rule forbids that. Clear the practice data (the command is above, under Commands), then start the app again.</p></details>
-      <details><summary><span class="mono">verify</span> says it could not reach your app</summary>
-        <p style="margin-top:6px">Your app is not running, or it is on a different address. Start it, then add its address to the command if it is not http://localhost:5254.</p></details>
-      <details><summary>The page looks out of date after a change</summary>
-        <p style="margin-top:6px">Stop and start the app, then reload the page with Ctrl+Shift+R (Cmd+Shift+R on a Mac).</p></details>
-      <details><summary>Still stuck, or you want to start your code over</summary>
-        <p style="margin-top:6px">Keep your work and begin again from the starting point. Nothing is deleted:</p>
-        <pre>dotnet tools/lesson.dll save        # keep a copy of your work so far
-dotnet tools/lesson.dll restart     # keep your work, then give you a fresh starting point
-dotnet tools/lesson.dll attempts    # list your attempts</pre></details></div>
+  </section>
+
+  <section class="card stack lesson-text" id="view-model" aria-label="Data model" hidden>
+    <div id="data-model"><h2>The data model</h2>
+      <p class="note" style="margin:0 0 10px">What the database holds, read from the model your code describes. Open it when you need to see tables, keys and unique rules.</p>
+      <div id="model">Loading…</div></div>
   </section>
 
   <section class="card stack lesson-text" id="view-verify" aria-label="Verify" hidden>
     <div><h2>Verify your work</h2>
-      <p>Nine checks decide whether you are done. They describe what the system does, not how you built it, so different designs can all be right.</p></div>
-    <div><h2>Run the check</h2>
+      <p>Eleven checks decide whether you are done. They describe what the system does, not how you built it, so different designs can all be right.</p></div>
+    <div><div class="cardhead"><h2>Run the check</h2><span class="tag mono" id="check-count">CLI</span></div>
       <p>This is the way to check your work. With your app running, open a <strong>second</strong> terminal in the repository folder (the one that contains <span class="mono">docker-compose.yml</span>) and run:</p>
-      <pre>dotnet lessons/008-late-meter-data/verify/verify.dll</pre>
+      <div class="term"><div class="term-bar"><span class="mono">Terminal</span><button type="button" class="copy" id="copy-verify">Copy</button></div><pre id="verify-cmd">dotnet lessons/008-late-meter-data/verify/verify.dll</pre></div>
       <p class="note">It sends the same requests as the checks below to your app at http://localhost:5254 and prints PASS or FAIL for each. If your app uses another address, add it after the command. The checks add a few test accounts to your practice data: click <strong>Start again</strong> in the app to clear them, and do that before you add a unique index.</p></div>
-    <details class="byhand"><summary>Check by hand in the app</summary>
-      <p class="note" style="margin-top:8px">The same nine checks, one at a time. Do each one in the app and compare what you see with the right-hand column.</p>
-    <div><h3>A. New rule: what you are adding (checks 7 to 9)</h3>
+    <details class="byhand"><summary>Check by hand in the live app</summary>
+      <p class="note" style="margin-top:8px">The same eleven checks, one at a time. Do each one in the live app and compare what you see with the right-hand column.</p>
+    <div><h3>A. New rule: what you are adding (checks 7 to 11)</h3>
       <p class="note">These fail until you fix the bug in the ticket. Start here.</p>
       <table class="outcomes">
-        <thead><tr><th>#</th><th>In the app, do this</th><th>You should see</th></tr></thead>
+        <thead><tr><th>#</th><th>In the live app, do this</th><th>You should see</th></tr></thead>
         <tbody>
-          <tr><td>7</td><td>Settle the sample hour. Click <em>Send the corrected meter file</em> twice. <button type="button" class="small" data-open-app>Open the app</button></td><td>Two runs, v1 and v2. Never a v3.</td></tr>
-          <tr><td>8</td><td>Look at the answer to the second click. <button type="button" class="small" data-open-app>Open the app</button></td><td>Status 200, not 201. It shows Run 2 with +200.0000 and the same recorded time as the first answer.</td></tr>
-          <tr><td>9</td><td>Send the corrected file again with the same <span class="mono">sourceFileId</span> but one reading changed. <button type="button" class="small" data-open-app>Open the app</button></td><td>Status 409 and no new run.</td></tr>
+          <tr><td>07</td><td>Run the first settlement. Click <em>Simulate a corrected meter file</em> twice. <button type="button" class="small" data-open-app>Open live app</button></td><td>Two runs, v1 and v2. Never a v3.</td></tr>
+          <tr><td>08</td><td>Look at the answer to the second click. <button type="button" class="small" data-open-app>Open live app</button></td><td>Status 200, not 201. It shows Run 2 with +200.0000 and the same recorded time as the first answer.</td></tr>
+          <tr><td>09</td><td>Send the corrected file again with the same <span class="mono">sourceFileId</span> but one reading changed. <button type="button" class="small" data-open-app>Open live app</button></td><td>Status 409 and no new run.</td></tr>
+          <tr><td>10</td><td>Send the corrected file again with the same <span class="mono">sourceFileId</span>, but with its 12 readings in a different order. <button type="button" class="small" data-open-app>Open live app</button></td><td>Status 200 and the original run. No new run.</td></tr>
+          <tr><td>11</td><td>This one is for the command only. It sends twenty copies of one file at the same moment, five times over.</td><td>Every answer is 200 or 201, exactly one is 201, and each hour ends with two runs.</td></tr>
         </tbody></table></div>
     <div><h3>B. Existing rules: what must keep working (checks 1 to 6)</h3>
       <p class="note">These pass before you change anything. They are here so your fix does not break them.</p>
       <table class="outcomes">
-        <thead><tr><th>#</th><th>In the app, do this</th><th>You should see</th></tr></thead>
+        <thead><tr><th>#</th><th>In the live app, do this</th><th>You should see</th></tr></thead>
         <tbody>
-          <tr><td>1</td><td>Click <em>Settle the sample hour</em>. <button type="button" class="small" data-open-app>Open the app</button></td><td>Run v1 with a net settlement of 4000.0000.</td></tr>
-          <tr><td>2</td><td>Click <em>Send the corrected meter file</em> once. <button type="button" class="small" data-open-app>Open the app</button></td><td>A v2 column with 4200.0000 and a change of +200.0000.</td></tr>
-          <tr><td>3</td><td>Look at v1 after step 2. <button type="button" class="small" data-open-app>Open the app</button></td><td>v1 keeps its figures and its recorded time.</td></tr>
-          <tr><td>4</td><td>Open "12 meter readings" under each run. <button type="button" class="small" data-open-app>Open the app</button></td><td>Each run shows the readings it used.</td></tr>
-          <tr><td>5</td><td>Send a copy of <span class="mono">samples/corrected-meter-file.json</span> with one reading removed. <button type="button" class="small" data-open-app>Open the app</button></td><td>Status 422 and no new run.</td></tr>
-          <tr><td>6</td><td>Send the corrected file to a made-up hour id. <button type="button" class="small" data-open-app>Open the app</button></td><td>Status 404.</td></tr>
+          <tr><td>01</td><td>Click <em>Run the first settlement</em>. <button type="button" class="small" data-open-app>Open live app</button></td><td>Run v1 with a net settlement of 4000.0000.</td></tr>
+          <tr><td>02</td><td>Click <em>Simulate a corrected meter file</em> once. <button type="button" class="small" data-open-app>Open live app</button></td><td>A v2 column with 4200.0000 and a change of +200.0000.</td></tr>
+          <tr><td>03</td><td>Look at v1 after step 2. <button type="button" class="small" data-open-app>Open live app</button></td><td>v1 keeps its figures and its recorded time.</td></tr>
+          <tr><td>04</td><td>Open "12 meter readings" under each run. <button type="button" class="small" data-open-app>Open live app</button></td><td>Each run shows the readings it used.</td></tr>
+          <tr><td>05</td><td>Send a copy of <span class="mono">samples/corrected-meter-file.json</span> with one reading removed. <button type="button" class="small" data-open-app>Open live app</button></td><td>Status 422 and no new run.</td></tr>
+          <tr><td>06</td><td>Send the corrected file to a made-up hour id. <button type="button" class="small" data-open-app>Open live app</button></td><td>Status 404.</td></tr>
         </tbody></table></div>
     </details>
     <div><h2>Stuck?</h2>
@@ -355,42 +429,66 @@ dotnet tools/lesson.dll attempts    # list your attempts</pre></details></div>
       <button type="button" id="go-hints">Open the hints</button></div>
   </section>
 
+  <section class="card stack lesson-text" id="view-troubleshoot" aria-label="Troubleshoot" hidden>
+    <div id="slot-help-common">Loading…</div>
+    <div id="slot-help-lesson"></div>
+  </section>
+
 </div>
 
-<aside class="drawer" id="app-drawer" aria-label="The app" role="complementary">
-  <div class="drawer-head"><h2 id="app-title" tabindex="-1">The app</h2><button type="button" id="drawer-close">Close</button></div>
+<aside class="drawer" id="app-drawer" aria-label="Live app" role="complementary">
+  <div class="drawer-head"><h2 id="app-title" tabindex="-1">Live app</h2><div class="head-actions"><button type="button" class="small" id="refresh">Refresh</button><button type="button" class="small danger" id="reset">Start again</button><button type="button" id="drawer-close">Close</button></div></div>
   <div class="stack">
-  <p class="note" style="margin:0"><strong>This is the app you are fixing.</strong> Use it to reproduce the problem, and again after your change to check it. It is read from the running API and its database, and read only apart from the buttons.</p>
+  <p class="note" style="margin:0"><strong>Reproduce the problem here, then check your fix.</strong> Read-only apart from the buttons.</p>
 
   <details class="card small repro" open>
     <summary>Reproduce the problem</summary>
     <ol>
-      <li>Click <strong>Settle the sample hour</strong>. One run appears: v1, and the account owes 4,000.</li>
-      <li>Click <strong>Send the corrected meter file</strong>. A second run appears: v2, owing 4,200, with a change of +200. That is correct.</li>
-      <li>Click <strong>Send the corrected meter file</strong> again. A third run appears, but this is the same file sent twice, so Finance now has two corrected statements. That is the bug.</li>
+      <li>Click <strong>Run the first settlement</strong>. One run appears: v1, and the account owes 4,000.</li>
+      <li>Click <strong>Simulate a corrected meter file</strong>. A second run appears: v2, owing 4,200, with a change of +200. That is correct.</li>
+      <li>Click <strong>Simulate a corrected meter file</strong> again. A third run appears, but this is the same file sent twice, so Finance now has two corrected statements. That is the bug.</li>
     </ol>
     <p class="note" style="margin:8px 0 0">After your change, do the same steps. The third click should not add a run.</p>
   </details>
 
   <section class="card" aria-label="Actions">
-    <div class="controls">
-      <button type="button" class="primary" id="settle">Settle the sample hour</button>
-      <label>Settled hours <select id="hours" aria-label="Settled hours"></select></label>
-      <button type="button" id="revise" disabled>Send the corrected meter file</button>
-      <button type="button" id="refresh">Refresh</button>
-      <button type="button" id="reset" class="danger">Start again</button>
+    <div class="trybox"><div class="lab" style="margin-bottom:10px">Do it and see the result</div>
+    <div class="dowrap"><div class="dogrid">
+      <div class="dopane">
+        <div class="stage">Setup</div>
+        <button type="button" class="primary" id="settle">1. Run the first settlement</button>
+        <p class="bhelp">Sets the scene: settles the 14:00 hour with the first meter reading (100 MWh), so the account owes 4,000. Do this once, first.</p>
+        <div class="hoursrow">
+          <label class="lab" for="hours">Settled hours</label>
+          <select id="hours" aria-label="Settled hours"></select>
+        </div>
+        <div class="stage">The bug</div>
+        <button type="button" id="revise" disabled>2. Simulate a corrected meter file</button>
+        <p class="bhelp">Simulates the sender delivering a corrected file (104 MWh). Click again to simulate it arriving twice.</p>
+      </div>
+      <div class="respane">
+        <div id="runlist"></div>
+      </div>
+    </div></div>
     </div>
+    <div class="dbcounts" id="dbcounts" aria-live="polite"></div>
+    <details class="reqs">
+      <summary>The requests the buttons send</summary>
+      <div class="reqwrap"><div class="reqgrid">
+        <div class="req">
+      <p class="note"><strong>Run the first settlement</strong> sends <span class="mono">samples/settle-hour.json</span> to <span class="mono">POST /settlement-runs</span>. ACCT-TOR bought 100 MWh day-ahead at 40 for the hour starting 14:00 UTC on 15 July 2026, and the meter says 100 MWh.</p>
+      <pre id="sample">Loading…</pre>
+        </div>
+        <div class="req">
+      <p class="note"><strong>Simulate a corrected meter file</strong> sends <span class="mono">samples/corrected-meter-file.json</span> to <span class="mono">POST /settlement-runs/{id}/revisions</span> for the selected hour. The corrected reading is 104 MWh.</p>
+      <pre id="corrected">Loading…</pre>
+        </div>
+      </div></div>
+    </details>
     <div class="notes">
-      <div class="notes-head"><h3>Notifications</h3><button type="button" class="small" id="clear-notes">Clear</button></div>
+      <div class="notes-head"><h3>Latest notification</h3><span class="nbtns"><button type="button" class="small" id="earlier-notes" aria-expanded="false" aria-controls="notes" hidden>Earlier (0)</button><button type="button" class="small" id="clear-notes">Clear</button></span></div>
       <ol id="notes" role="log" aria-live="polite"><li class="empty">Nothing has happened yet.</li></ol>
     </div>
-    <details>
-      <summary>The requests the buttons send</summary>
-      <p class="note"><strong>Settle the sample hour</strong> sends <span class="mono">samples/settle-hour.json</span> to <span class="mono">POST /settlement-runs</span>. ACCT-TOR bought 100 MWh day-ahead at 40 for the hour starting 14:00 UTC on 15 July 2026, and the meter says 100 MWh.</p>
-      <pre id="sample">Loading…</pre>
-      <p class="note" style="margin-top:12px"><strong>Send the corrected meter file</strong> sends <span class="mono">samples/corrected-meter-file.json</span> to <span class="mono">POST /settlement-runs/{id}/revisions</span> for the selected hour. The corrected reading is 104 MWh.</p>
-      <pre id="corrected">Loading…</pre>
-    </details>
   </section>
 
   <section class="card" id="runs-card" aria-label="Runs for the selected hour"></section>
@@ -402,8 +500,8 @@ dotnet tools/lesson.dll attempts    # list your attempts</pre></details></div>
 
   </div>
 </aside>
-<div class="grip" id="drawer-grip" role="separator" tabindex="0" aria-label="Resize the app panel. Use the arrow keys."></div>
-<button type="button" class="drawer-tab" id="drawer-toggle" aria-expanded="false" aria-controls="app-drawer">The app</button>
+<div class="grip" id="drawer-grip" role="separator" tabindex="0" aria-label="Resize the live app panel. Use the arrow keys."></div>
+<button type="button" class="drawer-tab" id="drawer-toggle" aria-expanded="false" aria-controls="app-drawer">Open live app</button>
 </div>
 
 <dialog id="confirm" aria-labelledby="confirm-title">
@@ -467,8 +565,16 @@ function say(text, kind) {
   const t = new Date().toLocaleTimeString([], { hour12: false });
   list.prepend(el('li', { class: kind || '' }, el('span', { class: 'time', text: t }), el('span', { text })));
   while (list.children.length > 20) list.lastElementChild.remove();
+  updateEarlier();
 }
-const clearNotes = () => $('notes').replaceChildren(el('li', { class: 'empty', text: 'Nothing has happened yet.' }));
+function updateEarlier() {
+  const n = Math.max(0, $('notes').children.length - 1), b = $('earlier-notes');
+  const empty = $('notes').firstElementChild?.classList.contains('empty');
+  b.hidden = empty || n === 0;
+  if (b.hidden) { b.closest('.notes').classList.remove('show-all'); b.setAttribute('aria-expanded', 'false'); }
+  b.textContent = b.getAttribute('aria-expanded') === 'true' ? `Hide earlier (${n})` : `Earlier (${n})`;
+}
+const clearNotes = () => { $('notes').replaceChildren(el('li', { class: 'empty', text: 'Nothing has happened yet.' })); updateEarlier(); };
 const clearLog = () => { saveLog([]); renderLog([]); };
 
 // A confirmation card instead of the browser's own pop-up. Resolves true only if the learner clicks the confirm button.
@@ -513,19 +619,52 @@ const LINES = [
   ['netSettlementCad', 'Net settlement (owed)'], ['restatementDeltaCad', 'Restatement delta'],
 ];
 
-function render() { renderRuns(); renderModel(); $('revise').disabled = !state.detail; }
+function renderCounts() {
+  const hours = state.hours.length, runs = state.hours.reduce((n, h) => n + h.runCount, 0);
+  const one = (name, n) => el('span', { class: 'mono' }, name + ' ', el('b', { text: String(n) }), ` row${n === 1 ? '' : 's'}`);
+  $('dbcounts').replaceChildren(el('span', { class: 'lab', text: 'In the database' }), one('settlement_hours', hours), one('settlement_runs', runs));
+}
+function renderSettleButton() {
+  const done = state.hours.length > 0, b = $('settle');
+  b.textContent = done ? '1. Settled ✓' : '1. Run the first settlement';
+  b.classList.toggle('primary', !done); b.classList.toggle('done', done);
+}
+function render() { renderCounts(); renderSettleButton(); renderRunList(); renderRuns(); renderModel(); $('revise').disabled = !state.detail; }
+
+// What kind of run each one is: the first is immutable, a later run is a delta, and a run from a source file an earlier run already used is a duplicate.
+function runKinds(runs) {
+  const seen = new Set();
+  return runs.map((r) => {
+    const dup = !!(r.sourceFileId && seen.has(r.sourceFileId));
+    if (r.sourceFileId) seen.add(r.sourceFileId);
+    return r.runVersion === 1 ? { label: 'Immutable', cls: '', dup } : dup ? { label: 'Duplicate', cls: 'dup', dup } : { label: 'Delta', cls: 'delta', dup };
+  });
+}
+const chip = (k) => el('span', { class: `chip ${k.cls}`, text: k.label });
+
+function renderRunList() {
+  const box = $('runlist'), d = state.detail;
+  if (!d) { box.replaceChildren(el('p', { class: 'empty', text: 'No runs yet. Click 1. Run the first settlement.' })); return; }
+  const runs = d.runs;
+  const kinds = runKinds(runs);
+  const listRows = runs.map((r, i) => el('tr', { class: kinds[i].dup ? 'duprow' : '' },
+    el('td', { class: 'mono', text: `v${r.runVersion}` }), el('td', { text: r.netSettlementCad }), el('td', {}, chip(kinds[i]))));
+  const listHead = el('tr', {}, ...['Run', 'Net owed', 'State'].map((t) => el('th', { text: t })));
+  box.replaceChildren(el('table', { class: 'runlist' }, el('thead', {}, listHead), el('tbody', {}, ...listRows)));
+}
 
 function renderRuns() {
   const card = $('runs-card');
   const d = state.detail;
   if (!d) {
     card.replaceChildren(el('h2', { text: 'No hours settled yet' }),
-      el('p', { class: 'empty', text: 'Click "Settle the sample hour". The system will run the settlement engine, store run 1, and show it here.' }));
+      el('p', { class: 'empty', text: 'Click "Run the first settlement". The system will run the settlement engine, store run 1, and show it here.' }));
     return;
   }
   const runs = d.runs;
-  const head = el('tr', {}, el('th', { text: 'Line' }), ...runs.map((r) => el('th', { text: `v${r.runVersion}` })));
-  if (runs.length > 1) head.append(el('th', { text: 'Change' }));
+  const kinds = runKinds(runs);
+  const head = el('tr', {}, el('th', { text: 'Line' }), ...runs.map((r, i) => el('th', {}, `v${r.runVersion}`, el('br'), chip(kinds[i]))));
+  if (runs.length > 1) head.append(el('th', { text: `v${runs[runs.length - 1].runVersion} vs v${runs[runs.length - 2].runVersion}` }));
   const body = LINES.map(([key, label]) => {
     const tr = el('tr', { class: key === 'netSettlementCad' ? 'total' : '' }, el('td', { text: label }),
       ...runs.map((r) => el('td', { text: r[key] ?? '–' })));
@@ -537,6 +676,8 @@ function renderRuns() {
     }
     return tr;
   });
+  const lastPair = runs.length > 1 && LINES.filter(([k]) => k !== 'restatementDeltaCad').every(([k]) => toUnits(runs[runs.length - 1][k]) === toUnits(runs[runs.length - 2][k]));
+  const sameNote = lastPair ? el('p', { class: 'note', style: 'margin:8px 0 0', text: `Every line says "same": the newest run (v${runs[runs.length - 1].runVersion}) repeated the one before it (v${runs[runs.length - 2].runVersion}).` }) : '';
   // The same source file should not have produced more than one run. Shown only while it has.
   const bySource = new Map();
   for (const r of runs) if (r.sourceFileId) bySource.set(r.sourceFileId, [...(bySource.get(r.sourceFileId) ?? []), r.runVersion]);
@@ -555,9 +696,11 @@ function renderRuns() {
     return el('div', { class: 'run' }, el('h3', { text: `Run v${r.runVersion}` }), meta, readings);
   });
   card.replaceChildren(
-    el('h2', { text: 'Runs for this hour' }),
-    el('div', { class: 'note', style: 'margin-bottom:12px', text: `${d.accountId} · ${d.nodeId} · ${fmtHour(d.deliveryHour)} · positive means the account owes` }),
-    el('table', {}, el('thead', {}, head), el('tbody', {}, ...body)),
+    el('h2', { text: `Settled runs · ${d.deliveryHour.slice(11, 16)}` }),
+    el('div', { class: 'note', text: `${d.accountId} · ${d.nodeId} · ${d.deliveryHour.slice(0, 10)} · positive means the account owes` }),
+    el('h3', { class: 'sub', text: 'Compare the runs line by line' }),
+    el('div', { class: 'tscroll' }, el('table', { class: 'compare' }, el('thead', {}, head), el('tbody', {}, ...body))),
+    sameNote,
     dupNote,
     el('div', { style: 'margin-top:18px' }, ...cards));
 }
@@ -566,18 +709,39 @@ function renderModel() {
   const m = state.model; const box = $('model');
   if (!m) return;
   const runCount = state.detail ? state.detail.runs.length : 0;
-  const fkLookup = m.foreignKeys.map((f) => `${f.fromTable}.${f.fromColumn} → ${f.toTable}.${f.toColumn}`);
-  const parts = [];
-  m.tables.forEach((t, i) => {
+  const rowsText = (t) => {
     const rows = t.name === 'settlement_hours' ? (state.detail ? 1 : 0) : runCount;
-    parts.push(el('div', { class: 'tbl' },
+    return state.detail ? `${rows} row${rows === 1 ? '' : 's'} for the selected hour` : 'no rows yet';
+  };
+  const tableBox = (t) => el('div', {},
+    el('div', { class: 'tbl' },
       el('div', { class: 'name', text: t.name }),
       ...t.columns.map((c) => el('div', { class: 'col' }, el('span', { class: 'n', text: c.name }),
         c.key ? el('span', { class: 'badge', text: c.key }) : '', el('span', { class: 't', text: c.type + (c.nullable ? ' null' : '') }))),
-      ...t.uniqueIndexes.map((u) => el('div', { class: 'uniq', text: `unique: ${u.join(' + ')}` }))));
-    parts.push(el('div', { class: 'rows', text: state.detail ? `${rows} row${rows === 1 ? '' : 's'} for the selected hour` : 'no rows yet' }));
-    if (i < m.tables.length - 1) parts.push(el('div', { class: 'link', text: fkLookup.join(' · ') }));
+      ...t.uniqueIndexes.map((u) => el('div', { class: 'uniq', text: `unique: ${u.join(' + ')}` }))),
+    el('div', { class: 'rowcount', text: rowsText(t) }));
+  // One-to-many link: the table the key points to is the "1" end, the table that holds the key is the "many" end.
+  const relation = (fk) => {
+    const col = m.tables.find((t) => t.name === fk.fromTable)?.uniqueIndexes.some((u) => u.length === 1 && u[0] === fk.fromColumn);
+    return el('div', { class: 'rel', 'aria-label': `${fk.toTable} to ${fk.fromTable}: ${col ? 'one to one' : 'one to many'}` },
+      el('div', { class: 'ln' }, el('span', { text: '1' }), el('i'), el('span', { text: col ? '1' : '∞' })),
+      el('div', { class: 'kind', text: col ? 'one to one' : 'one to many' }),
+      el('div', { class: 'fk', text: `${fk.fromTable}.${fk.fromColumn} points to ${fk.toTable}.${fk.toColumn}` }));
+  };
+  const parts = [];
+  const shown = new Set();
+  const erd = el('div', { class: 'erd' });
+  // Parents first: a table that others point to comes before the tables that point at it.
+  const ordered = [...m.tables].sort((x, y) => m.foreignKeys.filter((f) => f.fromTable === x.name).length - m.foreignKeys.filter((f) => f.fromTable === y.name).length);
+  ordered.forEach((t, i) => {
+    if (i > 0) {
+      const fk = m.foreignKeys.find((f) => (f.fromTable === t.name && shown.has(f.toTable)) || (f.toTable === t.name && shown.has(f.fromTable)));
+      if (fk) erd.append(relation(fk));
+    }
+    erd.append(tableBox(t));
+    shown.add(t.name);
   });
+  parts.push(erd);
   box.replaceChildren(...parts);
 }
 
@@ -600,8 +764,11 @@ async function reviseSelected() {
     const r = await call('POST', `/settlement-runs/${state.selected}/revisions`, state.corrected);
     if (r.ok) {
       const delta = r.json.restatementDeltaCad ? `, a change of ${fromUnits(toUnits(r.json.restatementDeltaCad), true)}` : '';
-      say(`Run ${r.json.runVersion}: net settlement ${r.json.netSettlementCad}${delta}.`, 'ok');
       await loadHours(state.selected);
+      const runs = state.detail ? state.detail.runs : [];
+      const repeat = r.status === 201 && runs.some((x) => x.runVersion < r.json.runVersion && x.sourceFileId && x.sourceFileId === r.json.sourceFileId);
+      if (repeat) say(`Duplicate run v${r.json.runVersion} created from a file that already made a run (the bug, reproduced).`, 'bad');
+      else say(`Run ${r.json.runVersion}: net settlement ${r.json.netSettlementCad}${delta}.`, 'ok');
     } else {
       say(`${r.status}: ${r.json?.detail ?? 'The request was refused.'}`, 'bad');
     }
@@ -680,7 +847,7 @@ function restoreTicks() {
   }
 }
 
-// The app is a panel. On wide screens (1100px and up) it docks on the right and the page makes room;
+// The live app is a panel. On wide screens (1100px and up) it docks on the right and the page makes room;
 // on narrower ones it is a sheet along the bottom. The learner can drag the edge to resize it.
 const sheetMode = () => matchMedia('(max-width:1099px)').matches;
 function sizeLimits() {
@@ -725,19 +892,50 @@ function initGrip() {
     e.preventDefault(); e.stopPropagation();
     applySize(current() + (e.key === grow ? 40 : -40), true);
   });
-  addEventListener('resize', restoreSizes);
+  addEventListener('resize', () => { restoreSizes(); updateAppLink(); });
+}
+const STEP_COUNT = 4;
+function updateProgress() {
+  const done = readStore('lab8-steps', []).length;
+  $('task-progress').textContent = done ? ` ${done}/${STEP_COUNT}` : '';
+}
+function initTask() {
+  const done = new Set(readStore('lab8-steps', []));
+  for (const box of document.querySelectorAll('#view-task input[data-step]')) {
+    box.checked = done.has(Number(box.dataset.step));
+    box.addEventListener('change', () => {
+      const cur = new Set(readStore('lab8-steps', []));
+      if (box.checked) cur.add(Number(box.dataset.step)); else cur.delete(Number(box.dataset.step));
+      writeStore('lab8-steps', [...cur].sort());
+      updateProgress();
+    });
+  }
+  updateProgress();
+  const notes = $('notes-box'); let timer;
+  notes.value = readStore('lab8-notes', '');
+  notes.addEventListener('input', () => {
+    $('notes-state').textContent = 'Saving…';
+    clearTimeout(timer);
+    timer = setTimeout(() => { writeStore('lab8-notes', notes.value); $('notes-state').textContent = 'Saved in this browser.'; }, 400);
+  });
+}
+function updateAppLink() {
+  const open = $('app-drawer').classList.contains('open');
+  $('go-explore').textContent = open ? (sheetMode() ? 'Live app open below ↓' : 'Live app open on right →') : 'Open live app →';
 }
 function setApp(open, moveFocus) {
+  $('header-open-app').setAttribute('aria-expanded', String(open));
+  $('header-open-label').textContent = open ? 'Close live app' : 'Open live app';
   $('app-drawer').classList.toggle('open', open);
   document.body.classList.toggle('drawer-open', open);
   $('drawer-toggle').setAttribute('aria-expanded', String(open));
   writeStore('lab8-app-open', open);
-  if (open && moveFocus && !readStore('lab8-task-auto', false)) { writeStore('lab8-task-auto', true); $('task').open = false; writeStore('lab8-task-open', false); }
-  if (moveFocus) (open ? $('app-title') : $('drawer-toggle')).focus();
+  updateAppLink();
+   if (moveFocus) (open ? $('app-title') : $('drawer-toggle')).focus();
 }
 
 // The lesson rail: all lessons by Part. Built lessons are dark, planned ones are grey. Open by default on wide screens.
-function setRail(open, moveFocus) {
+function setRail(open, moveFocus, remember = true) {
   $('rail').classList.toggle('open', open);
   document.body.classList.toggle('rail-open', open);
   const t = $('rail-toggle');
@@ -745,14 +943,32 @@ function setRail(open, moveFocus) {
   const label = open ? 'Hide the lessons list' : 'Show the lessons list';
   t.setAttribute('aria-label', label); t.title = label;
   t.textContent = open ? '\u2039' : '\u203A';
-  writeStore('lab8-rail-open', open);
+  if (remember) writeStore('lab8-rail-open', open);
   if (moveFocus) t.focus();
+}
+// The strip under the top bar: the lessons of the Part the learner is in. It stands in for the rail when the rail is folded.
+function renderRibbon(parts) {
+  const cur = parts.find((p) => p.lessons.some((l) => l.status === 'built')) ?? parts[0];
+  const others = parts.filter((p) => p !== cur).reduce((n, p) => n + p.lessons.length, 0);
+  const built = cur.lessons.filter((l) => l.status === 'built').length;
+  const more = el('button', { type: 'button', class: 'rmore small', text: `Other parts · ${others} lessons` });
+  more.addEventListener('click', () => setRail(true, true));
+  $('ribbon').replaceChildren(
+    el('span', { class: 'rlabel', text: `Part ${cur.part} (${built}/${cur.lessons.length})` }),
+    ...cur.lessons.map((l) => {
+      const isHere = l.status === 'built';
+      const it = el('span', { class: isHere ? 'ritem here' : 'ritem' }, el('b', { text: String(l.n).padStart(2, '0') }), l.short ?? l.title);
+      if (isHere) it.setAttribute('aria-current', 'page');
+      return it;
+    }),
+    more);
 }
 async function loadRail() {
   const box = $('rail-parts');
   let parts;
   try { parts = (await (await fetch('/lessons.json')).json()).parts; }
   catch { box.textContent = 'The lesson list could not be loaded.'; return; }
+  renderRibbon(parts);
   const openParts = readStore('lab8-rail-parts', [2]);
   box.replaceChildren(...parts.map((p) => {
     const nb = p.lessons.filter((l) => l.status === 'built').length;
@@ -775,8 +991,22 @@ async function loadRail() {
   }));
 }
 
+// Troubleshooting is two files: common.html (any lesson) and lesson.html (this lesson). They are fetched the first time the tab opens.
+let helpLoaded = false;
+async function loadHelp() {
+  if (helpLoaded) return;
+  helpLoaded = true;
+  for (const [slot, file] of [['slot-help-common', 'common'], ['slot-help-lesson', 'lesson']]) {
+    try {
+      const r = await fetch(`/troubleshoot/${file}.html`);
+      $(slot).innerHTML = r.ok ? await r.text() : '';
+      if (!r.ok && file === 'common') $(slot).textContent = 'The troubleshooting notes could not be loaded.';
+    } catch { $(slot).textContent = 'The troubleshooting notes could not be loaded.'; helpLoaded = false; }
+  }
+}
 function showView(name) {
-  for (const v of ['scenario', 'engineer', 'verify']) $(`view-${v}`).hidden = v !== name;
+  if (name === 'troubleshoot') loadHelp();
+  for (const v of ['scenario', 'task', 'engineer', 'model', 'verify', 'troubleshoot']) $(`view-${v}`).hidden = v !== name;
   for (const b of document.querySelectorAll('nav button')) b.setAttribute('aria-current', String(b.dataset.view === name));
   history.replaceState(null, '', name === 'scenario' ? '#' : `#${name}`);
 }
@@ -815,22 +1045,37 @@ async function init() {
   $('drawer-toggle').addEventListener('click', () => setApp(true, true));
   $('drawer-close').addEventListener('click', () => setApp(false, true));
   $('app-drawer').addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('confirm').open) setApp(false, true); });
-  $('task').open = readStore('lab8-task-open', true);
-  $('task').addEventListener('toggle', () => writeStore('lab8-task-open', $('task').open));
+  initTask();
+  $('task-open').addEventListener('click', () => showView('task'));
+  $('go-task').addEventListener('click', () => { showView('task'); window.scrollTo({ top: 0 }); });
+  $('header-open-app').addEventListener('click', () => setApp(!$('app-drawer').classList.contains('open'), true));
+  $('check-count').textContent = `CLI · ${document.querySelectorAll('#view-verify table.outcomes tbody tr').length} CHECKS`;
+  $('copy-verify').addEventListener('click', async () => {
+    const b = $('copy-verify');
+    try { await navigator.clipboard.writeText($('verify-cmd').textContent); b.textContent = 'Copied'; }
+    catch { const r = document.createRange(); r.selectNodeContents($('verify-cmd')); getSelection().removeAllRanges(); getSelection().addRange(r); b.textContent = 'Press Ctrl+C'; }
+    setTimeout(() => { b.textContent = 'Copy'; }, 2000);
+  });
   $('rail-toggle').addEventListener('click', () => setRail(!$('rail').classList.contains('open'), true));
   $('rail').addEventListener('keydown', (e) => { if (e.key === 'Escape') setRail(false, true); });
-  setRail(readStore('lab8-rail-open', innerWidth >= 1400), false);
+  setRail(readStore('lab8-rail-open', innerWidth >= 1400), false, false);
   loadRail();
   restoreSizes(); initGrip();
   setApp(readStore('lab8-app-open', false), false);
-  $('go-trouble').addEventListener('click', () => { showView('engineer'); $('trouble').scrollIntoView({ behavior: 'smooth' }); });
+  const pill = $('conn');
+  pill.addEventListener('click', () => { if (pill.classList.contains('bad')) showView('troubleshoot'); });
+  pill.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && pill.classList.contains('bad')) { e.preventDefault(); showView('troubleshoot'); } });
   $('reset').addEventListener('click', startAgain);
   $('clear-notes').addEventListener('click', clearNotes);
+  $('earlier-notes').addEventListener('click', (e) => {
+    const box = e.currentTarget.closest('.notes'), on = !box.classList.contains('show-all');
+    box.classList.toggle('show-all', on); e.currentTarget.setAttribute('aria-expanded', String(on)); updateEarlier();
+  });
   for (const b of document.querySelectorAll('nav button')) b.addEventListener('click', () => showView(b.dataset.view));
   await loadLevels();
   renderLog(loadLog());
   if (location.hash === '#explore') setApp(true, false);
-  showView(['engineer', 'verify'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'scenario');
+  showView(['task', 'engineer', 'model', 'verify', 'troubleshoot'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'scenario');
   $('settle').addEventListener('click', settleSample);
   $('revise').addEventListener('click', reviseSelected);
   $('refresh').addEventListener('click', refreshNow);
@@ -844,10 +1089,10 @@ async function init() {
     $('corrected').textContent = JSON.stringify(state.corrected, null, 2);
     const model = await call('GET', '/data-model');
     state.model = model.json;
-    $('conn').textContent = 'Connected to the API and database';
+    $('conn').textContent = 'API & DB connected'; $('conn').classList.remove('bad'); $('conn').setAttribute('role', 'status'); $('conn').removeAttribute('tabindex'); $('conn').removeAttribute('title');
     await loadHours(null);
   } catch (e) {
-    $('conn').textContent = 'Cannot reach the API';
+    $('conn').textContent = 'API unreachable'; $('conn').classList.add('bad'); $('conn').setAttribute('role', 'button'); $('conn').tabIndex = 0; $('conn').title = 'Open Troubleshoot';
     say(`Could not load: ${e.message}`, 'bad');
   }
 }

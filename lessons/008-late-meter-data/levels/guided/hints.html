@@ -1,6 +1,6 @@
     <div><h2>Stuck? Hints, one at a time</h2>
       <p class="note">Guided: these go from the symptom to the answer. Open one, try it, and only then open the next.</p>
-      <details><summary>Hint 1: start from the symptom</summary><p style="margin-top:6px">Run the bug in <strong>the app</strong> and look at the "Source file" line of each run. Run 2 and run 3 share the same one. That repeated value is your clue: the system has seen this file before and does not remember it.</p></details>
+      <details><summary>Hint 1: start from the symptom</summary><p style="margin-top:6px">Run the bug in the <strong>live app</strong> and look at the "Source file" line of each run. Run 2 and run 3 share the same one. That repeated value is your clue: the system has seen this file before and does not remember it.</p></details>
       <details><summary>Hint 2: where to look</summary>
         <ul style="margin-top:6px">
           <li><span class="mono">src/EngineeringLab.Application/Settlement/SettlementRunService.cs</span>, the method <span class="mono">ReviseHourAsync</span>. This is where a corrected file becomes a new run.</li>
@@ -16,4 +16,4 @@
         <pre>dotnet tool restore
 dotnet ef migrations add NameYourChange --project src/EngineeringLab.Infrastructure</pre>
         <p>A new file appears under <span class="mono">Migrations/</span>. Open it and check it says what you meant before you run the app. In Development the app applies new migrations when it starts.</p></details>
-      <details><summary>Hint 6: when the database says no</summary><p style="margin-top:6px">When the second copy hits the unique rule, the database refuses it. Catch that failure and answer it as a repeat, the same way as in step 2. If the app stops on start with "could not create unique index", see "If something goes wrong" below: your practice data holds duplicates.</p></details></div>
+      <details><summary>Hint 6: when the database says no</summary><p style="margin-top:6px">When the second copy hits the unique rule, the database refuses it. Catch that failure and answer it as a repeat, the same way as in step 2. If the app stops on start with "could not create unique index", see the <strong>Troubleshoot</strong> tab: your practice data holds duplicates.</p></details></div>

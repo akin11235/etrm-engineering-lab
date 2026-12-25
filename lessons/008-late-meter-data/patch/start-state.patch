@@ -42,7 +42,7 @@ index 1314df5..e6c6c47 100644
          Guid settlementHourId,
          string sourceFileId,
          IReadOnlyList<MeterInterval> meterIntervals,
-@@ -72,46 +71,9 @@ public sealed class SettlementRunService(ISettlementRunStore store, TimeProvider
+@@ -72,48 +71,9 @@ public sealed class SettlementRunService(ISettlementRunStore store, TimeProvider
              rtIntervalPrices: inputs.RtIntervalPrices);
          var delta = SettlementEngine.CalculateRestatementDelta(prior.Statement, statement);
  
@@ -66,7 +66,9 @@ index 1314df5..e6c6c47 100644
 -            // The same file arrived twice at once and the other request stored it first. Answer as if we had seen it earlier.
 -            var latest = await store.FindAsync(settlementHourId, cancellationToken)
 -                ?? throw new SettlementHourNotFoundException($"No settlement hour {settlementHourId}");
--            return Received(latest.Runs.First(r => r.SourceFileId == sourceFileId), sourceFileId, meterIntervals);
+-            var stored = latest.Runs.FirstOrDefault(r => r.SourceFileId == sourceFileId)
+-                ?? throw new SourceFileConflictException("Another correction was applied to this hour at the same moment. Send the file again.");
+-            return Received(stored, sourceFileId, meterIntervals);
 -        }
 -    }
 -
@@ -116,7 +118,7 @@ diff --git a/src/EngineeringLab.Infrastructure/Persistence/EfSettlementRunStore.
 index 6b82738..18c03dd 100644
 --- a/src/EngineeringLab.Infrastructure/Persistence/EfSettlementRunStore.cs
 +++ b/src/EngineeringLab.Infrastructure/Persistence/EfSettlementRunStore.cs
-@@ -57,14 +57,7 @@ public sealed class EfSettlementRunStore(LabDbContext db) : ISettlementRunStore
+@@ -57,15 +57,7 @@ public sealed class EfSettlementRunStore(LabDbContext db) : ISettlementRunStore
      public async Task AddRunAsync(Guid settlementHourId, StoredRun run, CancellationToken cancellationToken)
      {
          db.SettlementRuns.Add(ToRow(settlementHourId, run));
@@ -124,7 +126,8 @@ index 6b82738..18c03dd 100644
 -        {
 -            await db.SaveChangesAsync(cancellationToken);
 -        }
--        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation, ConstraintName: LabDbContext.SourceFileIndexName })
+-        // Two copies of one file arriving together race for the same run version, so the loser can hit either unique index.
+-        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
 -        {
 -            throw new DuplicateSourceFileException();
 -        }

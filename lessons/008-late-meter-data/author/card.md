@@ -1,9 +1,9 @@
-# Lesson 8 card: late meter data
+# Lesson 8 card: revised meter data after settlement
 
 **For:** the lesson author, not the learner. This card says what is broken at the start and what the fix looks like, so the `author/` folder must never be shipped in a learner's starting repo. The learner-facing text is `../requirements.md`, written later from this card. The build steps and their status are in [build-plan.md](build-plan.md), and the picture of the target is [mockup.html](mockup.html).
 
 **Status:** draft for approval (step 0). **Level:** 2, market operations and settlement. **Pilot:** 2.
-**Unchecked:** how a real market operator accepts and restates late meter data. The figures come from this repo's golden fixtures, which mirror a simulator whose rules were never checked against the operator's.
+**Unchecked:** how a real market operator accepts and restates revised meter data. The figures come from this repo's golden fixtures, which mirror a simulator whose rules were never checked against the operator's.
 
 ## One sentence
 
@@ -73,7 +73,7 @@ All through the API and the database, so any valid solution passes. Names state 
 | 8 | The repeat returns the original run 2 and its delta, not a new run | **fails** |
 | 9 | The same file id with different readings is refused and changes nothing | **fails** |
 
-The learner is done when 7 to 9 pass and 1 to 6 still do. The red-green check (step 5) confirms 7 to 9 fail on the starting state and all nine pass on the solution.
+The learner is done when 7 to 11 pass and 1 to 6 still do. The red-green check (step 5) confirms 7 to 11 fail on the starting state and all eleven pass on the solution. Check 11 is a burst of twenty copies at once, five times: a failure proves the code is unsafe, a pass is strong evidence, not proof.
 
 ## The reference solution (author only)
 

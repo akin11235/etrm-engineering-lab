@@ -370,3 +370,80 @@ The "Your task" step 2 now reads "Open Engineer, read the ticket, and choose how
 - A left rail, permanent but collapsible, lists all 27 lessons under their five Parts. Lesson 8 is dark with a "You are here" tag; the rest are grey and not clickable. Part 2 is open by default; open Parts and the rail's state are remembered. Hide and show is an arrow icon. Folded, the rail stays a full-height 44px strip (arrow plus the word Lessons) and the page keeps 44px for it. Open by default from 1400px wide, folded below. The "one is built so far" line was removed. Under 1100px it overlays the page; at 1100px and up it makes room.
 - The list is `wwwroot/lessons.json`. `lesson_tools.py check` now compares it with `docs/02-curriculum.md` and with the `lessons/` folders.
 - Headless browser at 1600, 1200 and 390 wide: opens, hides, remembers, makes room beside the docked app panel, no sideways scroll, no console errors. Not seen on a real phone.
+
+### Log: two new checks, and a bug found in the reference solution
+- **Found by a burst test:** with 20 copies of one file sent at once, the reference solution returned 500s. The loser of the race hit the run-version unique index first, and the store only turned the source-file index into a "repeat". Fixed: any unique violation on the insert is treated as a possible repeat; the service reloads the hour and answers with the run that file produced, or, if a different file took that version, answers 409 "send the file again". `start-state.patch` was regenerated for the two files this touches.
+- **Check 10:** the same file id with its 12 readings in reverse order is a repeat (200, the original run). The solution already did this and the ticket says "in any order", but nothing tested it.
+- **Check 11:** 20 copies at once, five rounds: every answer is 200 or 201, exactly one is 201, exactly two runs. A failure proves the code is unsafe; a pass is strong evidence, not proof.
+- **Red-green:** the reference passes all 11. The starting state fails 5 (7, 8, 9, 10, 11). A half fix (check in code, no database rule) passes 7 to 10 and fails 11 with 500s; in one run it passed round 1 by luck, so the check runs five rounds.
+- **Not yet done (waiting for the owner's wording):** the page, ticket, hints, ending, Verify table and README still say nine checks and describe the old set; `mustFailAtStart` is already updated.
+- Header now reads "ETRM Engineering Lab: An enterprise engineering training environment". The rail's width-based default is no longer saved as if the learner had chosen it.
+
+### Log: checks 10 and 11 wired in; new look
+- Checks are now eleven. Verify page, task strip, ticket (boxes 3 and 4 point at checks 9, 10 and 11), Senior Dev hint, card and ending updated. The ending no longer says the learner added a unique index; it says what check 11 shows and that a pass is evidence, not proof.
+- Checked end to end: the shipped `verify.dll` from the rebuilt zip, run against the fixed build on a throwaway database, prints 11 passes and the ending.
+- One red-green run failed once and passed on every later run (6 test runs and 3 full checks). The failing output was not kept. Watch check 11 for flakiness.
+- Look: the owner's palette (crimson active tab, deep green banner and floating button, white rail with a border, recessed grey table headers, dark terminal box with a Copy button, a pill for the connection status).
+
+### Log: Paper and vermilion look, header and strip
+- New look from the owner's palette and type spec (`wwwroot/theme.css`, fonts in `wwwroot/fonts/`, options kept in `docs/07-colour-options.md`).
+- Top bar: brand and tagline, the three tabs as one segmented control, a connection status with a dot, and "Open the app" (it says "Close the app" while the panel is open). The task is now a ticket chip with Steps/Hide; the full steps sit below it. The floating "Open the app" button stays.
+- Verify: a terminal block with a TERMINAL label and Copy, a "CLI · 11 CHECKS" tag (counted from the table rows), and two-digit check numbers in the accent colour.
+- A strip under the bar lists the current Part's lessons with short names; "Other parts" opens the rail. Hidden while the rail is open on wide screens.
+- Seen in a headless browser at 1500, 1000 and 390 wide. Not seen on a real phone. The Copy button's clipboard path was not exercised (headless blocks it).
+
+### Log: Data model tab
+- The data model moved off the Engineer page to its own tab, between Engineer and Verify. Tabs: 01 Scenario, 02 Engineer, 03 Data model, 04 Verify. Standard Hint 1 now points at the Data model tab. `#model` in the address opens it.
+
+### Log: header, ticket number, reading width
+- The ticket is now LAB-0801 (lesson number, then a two-digit ticket number). Earlier log entries still say LAB-408; that was the name at the time.
+- Header: brand and mono tagline on the left, "API & DB connected" and "Open app / Close app" on the right, then the four tabs across the full width as one row. Only the tab row stays at the top while scrolling (and not on phones, where the tabs are two rows of two).
+- Reading width: the title block, the task and the lesson text are a centred column, 800px at most. The ticket chip sits on the title's line and the lead text runs the full column below it. With the rail and the app both open the column is about 620px; with the rail folded and the app open it stays 800px.
+
+### Log: Troubleshoot tab
+- A fifth tab, "? Troubleshoot", set apart at the end of the row. Content moved off the Engineer page into `wwwroot/troubleshoot/common.html` (ports, Docker, database, stale page, start over) and `lesson.html` (the 500 after starting over, "could not create unique index", verify cannot reach the app). Loaded the first time the tab opens.
+- The "API unreachable" pill opens it. The task no longer has a "Stuck or something will not start?" button. The Guided and Senior Dev hints and the download README point at the tab.
+- Seen in a headless browser at 1500 wide. Not yet seen on a phone.
+
+### Log: Task tab, step ticks and notes
+- "Your task" moved off the top of every page into tab 02. Tabs: 01 Scenario, 02 Task, 03 Engineer, 04 Data model, 05 Verify, ? Troubleshoot. The ticket chip's "Open task" and a "Next: your task" button at the end of Scenario go there.
+- Four tick boxes, one per step, and a "My notes" box. Both are saved in the browser (`lab8-steps`, `lab8-notes`); the tab shows the count of ticked steps. The auto-fold of the task is gone.
+- Seen in a headless browser: tick two steps, type a note, reload, both are still there; the chip and the Next button open the tab; no console errors.
+
+### Log: refined task header
+- The task page opens with a header row: "YOUR TASK" on the left, and the app link on the right with a line under it. The link reads "Open app →", then "App open on right →" while the panel is docked, or "App open below ↓" when it is the bottom sheet. The bottom "Start: open the app" button is gone.
+
+### Log: the side panel is the "Live app"
+- The panel that shows the running app is now called "Live app" (first tried "Live app", dropped because it suggests the place where you edit code) (drawer title, floating button, top bar button, task link, Verify tables and buttons, tool messages, Guided hint 1). "The app" now only means the learner's own running program, so the two no longer share a name. The element ids (`app-drawer` and so on) are unchanged.
+
+### Log: data model tab after Verify, one-to-many diagram, row counts in the live app
+- Tabs are 01 Scenario, 02 Task, 03 Engineer, 04 Verify, then Data model (database icon, unnumbered) and Troubleshoot.
+- The data model shows the tables side by side with a connector: 1 at the table the key points to, many at the table that holds the key (one to one if the key column is unique). Stacks vertically on narrow screens.
+- The live app panel shows "In the database: settlement_hours N rows, settlement_runs N rows" under the buttons, updated after every action, so a learner sees the extra run without leaving the live app.
+
+### Log: live app panel refinements
+- Numbered full-width buttons (1. Settle the sample hour, 2. Send the corrected meter file); "Reproduce the problem" is a fold, open by default (the learner can collapse it); Settled hours has a label with Refresh and Start again on one line.
+- Notifications show only the latest message as a coloured bar (green for success, red when a repeat made a new run). "What happened, in order" keeps the history.
+- A short run list on top (Run, Metered, Net owed, Change, State) with chips Immutable, Delta and Duplicate. The Duplicate chip shows when a run has the same source file as an earlier run, so it only appears while the bug is present. The line-by-line comparison moved into a closed fold "Compare the runs line by line".
+- Checked in a browser against the reference (chips Immutable, Delta) and the start state (Immutable, Delta, Duplicate), on throwaway apps and databases.
+
+### Log: live app layout, actions beside results
+- The panel's action card is two panes: left, 1. Settle the sample hour, the Settled hours dropdown, 2. Send the corrected meter file (the order the learner works in); right, the row counts and the short run list with state chips. From about 600px of card width they sit side by side (a container query, so it follows the panel width); narrower, the results sit under the buttons.
+- Once the sample hour exists, button 1 becomes a quiet "1. Settled ✓" and stays clickable, so a second click shows the real 409 "already settled" message. Start again restores it.
+- "Settled runs" lower in the panel is the original line-by-line table, open by default, then the duplicate note and a card per run.
+- Checked in a browser at the docked width and at 900px, on a throwaway app and database. At 900px the page tabs were clipped, so tab text shrinks when the page column is under 520px.
+- "The requests the buttons send" fold sits full width below the buttons and run list, above the notification. When the panel is wide the two requests sit side by side.
+- Notifications: the latest is the coloured bar. An "Earlier (N)" button on the label line opens the older messages (up to 20 are kept) as a plain list under it, and "Hide earlier (N)" closes it. Clear removes all and hides the button.
+
+### Log: run list and comparison table share the verdict
+- The short run list keeps only Run, Net owed and State; the figures it repeated live in the comparison table.
+- The line-by-line table's column headings carry the same chip (Immutable, Delta, Duplicate), the last column says which pair it compares ("v4 vs v3"), and a note appears when every line says "same" (the newest run repeated the one before). The table scrolls sideways inside its card when there are many runs.
+- Checked in a browser against the start state with 4 and 5 runs.
+- The "In the database" row counts sit in a full-width strip below the buttons and run list, above "The requests the buttons send".
+
+### Log: lesson 8 retitled
+- The title is now "Revised meter data after settlement" (rail short name "Revised after settlement"). "Late meter data" suggested readings were missing; in this lesson the meter reported 100 MWh and a revised file says 104. "Revised meter data" alone would overlap lesson 9, "Corrected meter readings", so the title says when the revision happens. The folder name `008-late-meter-data` is unchanged so scripts and zip names keep working.
+- Changed: page heading, rail list, curriculum doc, lesson.json, card, ticket component line, and the wording of the unchecked market claim ("how a real operator treats revised meter data").
+- The buttons, hours dropdown and run list sit in an inner box labelled "Do it and see the result", inside the actions card; the row counts, the requests fold and the notification stay outside it, below. The rail's current-lesson row lets a long title wrap beside its number, with the "You are here" badge under it.
+- Button 2 is now "2. Simulate a corrected meter file" everywhere it is named (Task steps, Reproduce box, Verify tables, the requests note, the try-a-corrected-file guide). Both buttons have a help line: what the click simulates, and that clicking button 2 again simulates the file arriving twice.
+- Button 1 is now "1. Run the first settlement" (was "Settle the sample hour"), tagged SETUP, with a help line saying it sets the scene and is done once, first. Button 2 is tagged THE BUG. The old name is replaced everywhere it was used as a button name (Task steps, Reproduce box, Verify tables, requests note, settle-an-hour guide, empty-state text).

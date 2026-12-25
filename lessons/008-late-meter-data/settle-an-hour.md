@@ -23,7 +23,7 @@ Go to <http://localhost:5254/>. The page shows **what the system holds**: the se
 
 ## Settle the hour
 
-Click **Settle the sample hour**. The page sends the sample file for you (open "The request the button sends" to see it), and run 1 appears. Or do the same from a terminal, and press **Refresh**:
+Click **Run the first settlement**. The page sends the sample file for you (open "The request the button sends" to see it), and run 1 appears. Or do the same from a terminal, and press **Refresh**:
 
 ```bash
 curl -i -X POST http://localhost:5254/settlement-runs \

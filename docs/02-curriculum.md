@@ -22,7 +22,7 @@ Objective: turn market commitments and physical measurements into financial obli
 Concepts: state management, asynchronous processing, reconciliation, dependency tracking, calculation engines, transactions, recovery.
 
 7. **Schedule management.** A participant submits a delivery schedule.
-8. **Late meter data.** Actual consumption arrives after settlement has run. *(Pilot 2)*
+8. **Revised meter data after settlement.** Actual consumption arrives after settlement has run. *(Pilot 2)*
 9. **Corrected meter readings.** A submitted reading is revised.
 10. **Actual versus scheduled.** Actual consumption differs from the schedule.
 11. **Settlement calculation.** Several charges and credits must be calculated.
@@ -72,7 +72,7 @@ verification. They are copied here as the raw material for lessons, and this rep
 | The corrected market price | 3 Corrected market prices (pilot 1) |
 | The file that arrives twice | 2 Duplicate market publications |
 | The 25-hour day | 5 Delivery periods and calendars |
-| The late meter correction | 8 Late meter data (pilot 2), 9 Corrected meter readings |
+| The meter correction | 8 Revised meter data after settlement (pilot 2), 9 Corrected meter readings |
 | Our statement and the operator's disagree | 13 Settlement reconciliation |
 | The settlement that runs twice | 12 Failed settlement runs (the closest fit; it is really about idempotent re-runs) |
 | The contract changes its price | 15 Contract amendments |
@@ -88,9 +88,9 @@ The format is tested with three substantial lessons before any platform is built
 | Pilot | Business scenario | Engineering subjects | Notes |
 |---|---|---|---|
 | 1. Corrected prices and settlement restatement (lesson 3) | The operator corrects a published day-ahead price after a statement was generated | Immutable versioning, calculation lineage, targeted recalculation, determinism, restatement, idempotency, transactions | No fixture exercises a price correction yet. By hand, not run: 100 MWh whose day-ahead price moves from 40 to 42 changes the day-ahead charge by 200. Run it and add it as a fixture before lesson text uses it |
-| 2. Late meter data and recalculation (lesson 8) | Actual readings arrive after settlement completed | Ingestion, validation, reconciliation, dependency tracking, replay, idempotency, historical recalculation | `restatement.json` is a checked case: a reading of 100 MWh corrected to 104 changes net settlement from 4,000 to 4,200, a delta of +200 |
+| 2. Revised meter data after settlement and recalculation (lesson 8) | Actual readings arrive after settlement completed | Ingestion, validation, reconciliation, dependency tracking, replay, idempotency, historical recalculation | `restatement.json` is a checked case: a reading of 100 MWh corrected to 104 changes net settlement from 4,000 to 4,200, a delta of +200 |
 | 3. Concurrent trades and risk limits (lesson 18) | Two traders use the same remaining risk capacity | Isolation levels, concurrent updates, locking, consistency, race conditions | New: no scenario exists yet and the reference system has no risk limits. Needs a limits table first, and a deterministic way to test concurrency. Do not run it first |
 
 Expected answers come from the golden fixtures in this repo, not from numbers typed into lesson text. Pilot 2's comes from `restatement.json`. Pilot 1 needs a new fixture for a price correction.
 
-Market claims in lessons 3, 5 and 8 are **unchecked**: how the operator actually republishes prices, how 23 and 25 hour days are treated, and when late meter data is accepted. Verify against the operator's own rules before writing lesson text.
+Market claims in lessons 3, 5 and 8 are **unchecked**: how the operator actually republishes prices, how 23 and 25 hour days are treated, and when revised meter data is accepted. Verify against the operator's own rules before writing lesson text.

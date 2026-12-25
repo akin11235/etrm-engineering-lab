@@ -68,7 +68,7 @@ One hour has many runs. Run 1 is the first calculation, run 2 is the one after a
 There are two tables.
 
 - **`settlement_hours`** has one row for each account, node and delivery hour. It is the thing being settled.
-- **`settlement_runs`** has one row for each time that hour was calculated. A late meter file produces a new row. Nothing is ever overwritten, so the first calculation can always be explained later.
+- **`settlement_runs`** has one row for each time that hour was calculated. A corrected meter file produces a new row. Nothing is ever overwritten, so the first calculation can always be explained later.
 
 Each run row holds the statement figures (`net_settlement_cad` is what the account owes) and an `inputs` column with the exact trades, prices and meter readings that were used. Money columns are `numeric(18,4)`: exact decimals with four places, never floating point.
 

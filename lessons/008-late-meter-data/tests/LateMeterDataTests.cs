@@ -5,7 +5,7 @@ using System.Text.Json;
 namespace EngineeringLab.Lesson08.Tests;
 
 /// <summary>
-/// Lesson 8, late meter data. The hour is 14:00 UTC on 15 July 2026: 100 MWh bought day-ahead at 40, real-time price 50.
+/// Lesson 8, revised meter data after settlement. The hour is 14:00 UTC on 15 July 2026: 100 MWh bought day-ahead at 40, real-time price 50.
 /// Metered at 100 MWh the account owes 4,000. A corrected file says 104 MWh, so it owes 4,200: an adjustment of +200.
 /// Every test goes through the API only, so any correct design passes.
 /// </summary>
@@ -150,5 +150,50 @@ public class LateMeterDataTests(LessonApi api)
         var runs = await Runs(hourId);
         Assert.Equal(2, runs.GetArrayLength());
         Assert.Equal("4200.0000", runs[1].GetProperty("netSettlementCad").GetString());
+    }
+
+    [Fact]
+    [Trait("Check", "10")]
+    public async Task The_same_file_with_its_readings_in_a_different_order_is_a_repeat()
+    {
+        var hourId = await SettleHour();
+        var first = await Json(await SendFile(hourId, "FILE-A"));
+
+        var reordered = new
+        {
+            sourceFileId = "FILE-A",
+            meterIntervals = SampleHour.MeterIntervals(104m).Reverse().ToArray(),
+        };
+        var repeat = await api.Client.PostAsJsonAsync($"/settlement-runs/{hourId}/revisions", reordered);
+
+        Assert.Equal(HttpStatusCode.OK, repeat.StatusCode);
+        Assert.Equal(first.GetProperty("recordedAt").GetString(), (await Json(repeat)).GetProperty("recordedAt").GetString());
+        Assert.Equal(2, (await Runs(hourId)).GetArrayLength());
+    }
+
+    /// <summary>
+    /// Twenty copies of one file arrive at the same moment, five times over. A failing result proves the code is unsafe;
+    /// a passing result is strong evidence, not proof, because a race can get lucky.
+    /// </summary>
+    [Fact]
+    [Trait("Check", "11")]
+    public async Task Twenty_copies_of_one_file_sent_at_the_same_moment_make_exactly_one_run()
+    {
+        for (var round = 1; round <= 5; round++)
+        {
+            var hourId = await SettleHour();
+            var start = new TaskCompletionSource();
+            var sends = Enumerable.Range(0, 20).Select(async _ =>
+            {
+                await start.Task;
+                return (await SendFile(hourId, $"BURST-{round}")).StatusCode;
+            }).ToList();
+            start.SetResult();
+            var statuses = await Task.WhenAll(sends);
+
+            Assert.All(statuses, s => Assert.True(s is HttpStatusCode.Created or HttpStatusCode.OK, $"round {round}: got {(int)s}"));
+            Assert.Equal(1, statuses.Count(s => s == HttpStatusCode.Created));
+            Assert.Equal(2, (await Runs(hourId)).GetArrayLength());
+        }
     }
 }

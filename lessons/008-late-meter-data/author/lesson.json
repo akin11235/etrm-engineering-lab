@@ -1,12 +1,14 @@
 {
   "id": "008-late-meter-data",
-  "title": "Late meter data",
+  "title": "Revised meter data after settlement",
   "verification": {
     "project": "lessons/008-late-meter-data/tests/EngineeringLab.Lesson08.Tests.csproj",
     "mustFailAtStart": [
       "The_same_corrected_file_sent_twice_leaves_exactly_two_runs",
       "The_repeat_returns_the_original_run_2_and_its_delta_not_a_new_run",
-      "The_same_file_id_with_different_readings_is_refused_and_changes_nothing"
+      "The_same_file_id_with_different_readings_is_refused_and_changes_nothing",
+      "The_same_file_with_its_readings_in_a_different_order_is_a_repeat",
+      "Twenty_copies_of_one_file_sent_at_the_same_moment_make_exactly_one_run"
     ]
   },
   "spoilerTerms": [

@@ -6,7 +6,7 @@ The hour is settled and run 1 says the account owes 4,000. Later, a corrected me
 
 ## Send it
 
-Start where [Settle an hour](settle-an-hour.md) ended: the app is running and the hour is settled. On the page, select the hour and click **Send the corrected meter file**. Or from a terminal (use your own `settlementHourId`):
+Start where [Settle an hour](settle-an-hour.md) ended: the app is running and the hour is settled. On the page, select the hour and click **Simulate a corrected meter file**. Or from a terminal (use your own `settlementHourId`):
 
 ```bash
 curl -i -X POST http://localhost:5254/settlement-runs/<settlementHourId>/revisions \
@@ -20,7 +20,7 @@ Check that run 1 still says 4,000. It must: it may already have been invoiced.
 
 ## Now send it again
 
-Click **Send the corrected meter file** a second time, or run the same `curl` again.
+Click **Simulate a corrected meter file** a second time, or run the same `curl` again.
 
 Look at the runs table, the "rows for the selected hour" count in the data model, and the source file of each run.
 

@@ -92,7 +92,9 @@ public sealed class SettlementRunService(ISettlementRunStore store, TimeProvider
             // The same file arrived twice at once and the other request stored it first. Answer as if we had seen it earlier.
             var latest = await store.FindAsync(settlementHourId, cancellationToken)
                 ?? throw new SettlementHourNotFoundException($"No settlement hour {settlementHourId}");
-            return Received(latest.Runs.First(r => r.SourceFileId == sourceFileId), sourceFileId, meterIntervals);
+            var stored = latest.Runs.FirstOrDefault(r => r.SourceFileId == sourceFileId)
+                ?? throw new SourceFileConflictException("Another correction was applied to this hour at the same moment. Send the file again.");
+            return Received(stored, sourceFileId, meterIntervals);
         }
     }
 
