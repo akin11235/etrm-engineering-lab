@@ -28,7 +28,8 @@ public static class DataModelDescriber
         foreach (var entity in entities)
         {
             var table = StoreObjectIdentifier.Table(entity.GetTableName()!, entity.GetSchema());
-            var columns = entity.GetProperties().Select(p => new ColumnDescription(
+            // Keys first (primary, then foreign), then the rest in the order the model gives them.
+            var columns = entity.GetProperties().OrderBy(p => p.IsPrimaryKey() ? 0 : p.IsForeignKey() ? 1 : 2).Select(p => new ColumnDescription(
                 p.GetColumnName(table)!,
                 p.GetColumnType(),
                 p.IsNullable,

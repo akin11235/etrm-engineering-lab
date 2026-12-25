@@ -7,8 +7,9 @@ services:
       POSTGRES_PASSWORD: engineeringlab
       POSTGRES_DB: engineeringlab
     ports:
-      # Another Postgres on 5432? Set LAB_DB_PORT to a free port, for example 5433.
-      - "${LAB_DB_PORT:-5432}:5432"
+      # The lab uses 55432 on your machine so it does not collide with a PostgreSQL you already run on 5432.
+      # Port 55432 taken too? Set LAB_DB_PORT to a free port.
+      - "${LAB_DB_PORT:-55432}:5432"
     volumes:
       - engineeringlab-pgdata:/var/lib/postgresql/data
     healthcheck:

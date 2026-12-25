@@ -461,3 +461,7 @@ The "Your task" step 2 now reads "Open Engineer, read the ticket, and choose how
 - Migrations were regenerated (create tables, then the unique index as a second migration so the start-state patch can still remove it). `start-state.patch` was regenerated. The red-green check passes with the same five failing checks.
 - The page, the lesson text, the Guided hints, the troubleshoot text and the card use the new words. Checked in a browser on a throwaway database: settle, two corrected-file clicks (second is a repeat), counts strip and comparison table all show the new names.
 - Anyone with an older practice database must recreate it (`docker compose down -v && docker compose up -d --wait`).
+
+### Log: database port 55432, keys first in the data model
+- The lab database now listens on host port 55432 (was 5432) so a learner's own PostgreSQL does not collide. Changed in `docker-compose.yml`, `appsettings.Development.json`, `LabDbContextFactory`, the README, the troubleshoot text and the verify help in `lesson_tools.py`. The database must be recreated once (`docker compose down -v && docker compose up -d --wait`).
+- The data model lists a table's keys first (primary, then foreign), then the other columns.

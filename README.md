@@ -37,10 +37,21 @@ Each lesson starts from a realistic business event (a market price is corrected 
 You need the .NET 10 SDK (`dotnet --version` should print 10.0.x) and Docker.
 
 ```bash
-docker compose up -d            # PostgreSQL on localhost:5432 (not used by the code yet)
+docker compose up -d            # PostgreSQL on localhost:55432 (not used by the code yet)
 dotnet build
 dotnet test
 dotnet run --project src/EngineeringLab.Api      # then open http://localhost:5254/health
 ```
 
 Warnings are errors, nullable reference types are on, money is `decimal`, and the Domain project references nothing outside itself. The architecture is in [docs/reference-system/architecture.md](docs/reference-system/architecture.md).
+
+## Try it as a student (author only)
+
+Running this repo gives you the finished solution, where the lesson's bug is already fixed. To see what a learner sees, with the bug present and on its own database and ports:
+
+```bash
+python3 scripts/student-mode.py        # builds the lesson zip, unpacks it in /tmp/lab-student, opens http://localhost:5300/
+python3 scripts/student-mode.py stop   # deletes that copy and its database
+```
+
+The student copy uses database port 55442 and app port 5300, so it never clashes with this repo (55432 and 5254).

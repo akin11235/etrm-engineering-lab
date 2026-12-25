@@ -9,7 +9,7 @@ public sealed class LabDbContextFactory : IDesignTimeDbContextFactory<LabDbConte
     public LabDbContext CreateDbContext(string[] args)
     {
         var connection = Environment.GetEnvironmentVariable("LAB_DB")
-            ?? "Host=localhost;Port=5432;Database=engineeringlab;Username=engineeringlab;Password=engineeringlab";
+            ?? "Host=localhost;Port=55432;Database=engineeringlab;Username=engineeringlab;Password=engineeringlab";
         var options = new DbContextOptionsBuilder<LabDbContext>().UseNpgsql(connection).Options;
         return new LabDbContext(options);
     }
