@@ -465,3 +465,7 @@ The "Your task" step 2 now reads "Open Engineer, read the ticket, and choose how
 ### Log: database port 55432, keys first in the data model
 - The lab database now listens on host port 55432 (was 5432) so a learner's own PostgreSQL does not collide. Changed in `docker-compose.yml`, `appsettings.Development.json`, `LabDbContextFactory`, the README, the troubleshoot text and the verify help in `lesson_tools.py`. The database must be recreated once (`docker compose down -v && docker compose up -d --wait`).
 - The data model lists a table's keys first (primary, then foreign), then the other columns.
+
+### Log: student mode and the plan for the first online release
+- `scripts/student-mode.py` runs the lesson zip on its own database (55442) and app port (5300). It refuses to start or stop while the app is running, because deleting a running copy's folder crashes it.
+- Decision: the first online release is a download site (static page and zips), not a hosted app. Next: owner pushes and does the cold run at each help level.
