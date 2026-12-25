@@ -4,7 +4,22 @@ Status of the whole project lives here. Add a line when you decide something som
 
 ## Where things stand
 
-Concept, plus a skeleton of the C# reference system (moved here from `energytrade`). It is on GitHub (private) and CI passes, since 2026-12-23. Projects and namespaces are `EngineeringLab.*`. A mockup of the lesson 8 experience is in `lessons/008-late-meter-data/author/`. The hourly settlement engine is ported (`Domain/Settlement`) and reproduces all 83 settlement cases, the restatement delta and the day-ahead clearing table from the golden fixtures. There are no lessons. The next step is the audit spine pilot 1 needs: versioned prices, stored run inputs and run ids, a price-correction fixture, then the ledger and restatement. Sign-in follows. A guided tour of what exists is in `06-tutorial-whats-in-the-lab.md`.
+(Updated 2026-12-25.) The lab is on GitHub (private, `akin11235/etrm-engineering-lab`). Projects and namespaces are `EngineeringLab.*`. The C# reference system has the hourly settlement engine (reproduces all 83 golden settlement cases, the restatement delta and the day-ahead clearing table) and the lesson 8 slice: settle an hour, accept a corrected meter file as a new run, and treat a repeat of the same file as no new run.
+
+**Lesson 8, "Revised meter data after settlement", is built end to end and is the test bed for every later lesson.** The reference solution is in `src/`; the starting state is `lessons/008-late-meter-data/patch/start-state.patch`; eleven checks run over HTTP (`lessons/008-late-meter-data/tests/`, `mustFailAtStart` has five of them); the learner's page is `src/EngineeringLab.Api/wwwroot/index.html`. Three help levels exist (Guided, Standard, Senior Dev). `python3 scripts/lesson_tools.py check lessons/008-late-meter-data` is the red-green check, and `package` builds the learner zips into `dist/` (git-ignored). The step-by-step history of lesson 8 is the log in `lessons/008-late-meter-data/author/build-plan.md`.
+
+**Last commit on this stretch:** `6df189d` (the concurrent-repeat fix, checks 10 and 11, the page redesign, the retitle). It is local until the owner pushes; CI on it is unconfirmed. Later page edits (run list title and key, "Original" instead of "Immutable") may sit uncommitted: run `git status`.
+
+**Open items:**
+- A cold run by the owner at each help level (Guided, Standard, Senior Dev), then a Reflect stage after it.
+- The Settled hours dropdown holds at most one hour in this lesson. The owner asked to leave it for now; the idea on the table is a plain line when there is one hour and the dropdown only when there are several.
+- Hosted source for the locked help levels.
+- Push and confirm CI (`lesson-check` job). Check 11 (twenty copies at once) may be flaky: one earlier run failed once and the cause was not found. Watch it.
+- Unseen in a browser: the Copy button's real clipboard path, and the page on a phone or touch device.
+- Trademark, domain and the operator's terms are unchecked (see below).
+- Later lessons: lesson 9 is "Corrected meter readings" (a submitted reading is revised); keep its title distinct from lesson 8.
+
+**How to check the page in a browser without touching the owner's data:** start a separate copy of the app on another port with a throwaway database on the lab Postgres container (`CREATE DATABASE chk_x`, run with `ConnectionStrings__Lab=...Database=chk_x...` and `--urls http://localhost:5258`), drive it with headless Chrome, then stop it and drop the database. Never point a check at the `engineeringlab` database on port 5432 while the owner is testing, and never use "Start again" there.
 
 ## Milestones
 
@@ -56,6 +71,11 @@ Do not start milestone 3 or 4 before milestone 2 has told you the format works.
 - **Skill levels change the help, not the lesson** (owner, 2026-12-24). A lesson has one reference system and one story. Levels differ only in how much help there is: the starting code, the ticket's detail, the hints, and the extra checks. Names: Guided, Standard and Senior Dev (owner, 2026-12-24). Not built yet: the owner will say when to proceed.
 - **Curriculum groups are called "Part", not "Level"** (owner, 2026-12-24), so "level" can mean only the help level (Guided, Standard, Senior Dev). Do not use "tier" (it suggests paid plans), "stage" or "phase" (see the vocabulary rule).
 - **One folder per lesson, with an `author/` subfolder.** Everything for a lesson lives in `lessons/<number>-<name>/`. The `author/` folder holds the design card and the solution notes. The export of a learner's starting repo leaves out `author/`, `tests/` and `patch/`, and the red-green check in CI fails if any of them appears in the export.
+
+- **The page's side panel is called "Live app"** (owner, 2026-12-25). "Sandbox" suggested the place where you edit code, which this is not; the panel only shows the learner's running app. "The app" still means the learner's own program in running text. The panel has two stages: Setup (button 1, "Run the first settlement", which creates the starting hour) and The bug (button 2, "Simulate a corrected meter file"). A second click on button 1 shows the real 409 "already settled"; it is not disabled, it becomes "Settled".
+- **Lesson 8 is titled "Revised meter data after settlement"** (owner, 2026-12-25), not "Late meter data": in the scenario the meter did report (100 MWh) and a revised file says 104, so "late" suggested missing readings. "Revised meter data" alone would overlap lesson 9, "Corrected meter readings", so the title says when the revision happens. The folder name `008-late-meter-data` is unchanged on purpose (scripts and zip names depend on it).
+- **The run list shows a state chip per run: Original, Delta, Duplicate** (2026-12-25). Original is the first run. Delta is a later run from a corrected file not seen before, and its delta is the change in net settlement from the run before. Duplicate is a later run from a source file an earlier run already used, so it only appears while the bug is present. The short list gives the verdict; the line-by-line comparison below it gives the explanation, and its column headings carry the same chips. Its last column compares only the newest two runs ("v4 vs v3").
+- **Notifications show only the latest message as a bar, with an "Earlier (N)" toggle** (owner, 2026-12-25). "What happened, in order" (the request log) is separate and keeps the last 10 requests.
 
 ## Open questions
 

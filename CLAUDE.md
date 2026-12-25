@@ -57,6 +57,9 @@ CI (`.github/workflows/ci.yml`) restores, builds in Release and tests, and runs 
 - **Parsing stays out of the Domain project.** Fixture JSON is read and mapped in the test project.
 - The mockup is a picture of the target, not working software. Do not claim a UI works unless it was seen in a browser.
 - Record a choice someone might undo in the decisions document, with the reason.
+- **Check the page in a browser on a throwaway app and database, never the owner's.** See "How to check the page in a browser" in [docs/04-decisions-and-risks.md](docs/04-decisions-and-risks.md). Stop only processes you started, and never touch other projects' containers on this machine.
+- **Commit only when the owner says so**, one commit per request, staged with `git add -A`. The owner pushes (no GitHub credentials here). End the commit message with the co-author line the session gives you.
+- **Propose before wiring UI or wording.** The owner reviews closely and answers one decision at a time in plain words. Show the shape, get a yes, then build, test, log it in `author/build-plan.md` and report.
 
 ## Working with the owner
 

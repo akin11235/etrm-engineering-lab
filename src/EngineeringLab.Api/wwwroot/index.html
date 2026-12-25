@@ -637,20 +637,22 @@ function runKinds(runs) {
   return runs.map((r) => {
     const dup = !!(r.sourceFileId && seen.has(r.sourceFileId));
     if (r.sourceFileId) seen.add(r.sourceFileId);
-    return r.runVersion === 1 ? { label: 'Immutable', cls: '', dup } : dup ? { label: 'Duplicate', cls: 'dup', dup } : { label: 'Delta', cls: 'delta', dup };
+    return r.runVersion === 1 ? { label: 'Original', cls: '', dup } : dup ? { label: 'Duplicate', cls: 'dup', dup } : { label: 'Delta', cls: 'delta', dup };
   });
 }
 const chip = (k) => el('span', { class: `chip ${k.cls}`, text: k.label });
 
 function renderRunList() {
   const box = $('runlist'), d = state.detail;
-  if (!d) { box.replaceChildren(el('p', { class: 'empty', text: 'No runs yet. Click 1. Run the first settlement.' })); return; }
+  const title = el('div', { class: 'lab', text: 'Runs for this hour' });
+  if (!d) { box.replaceChildren(title, el('p', { class: 'empty', text: 'No runs yet. Click 1. Run the first settlement.' })); return; }
   const runs = d.runs;
   const kinds = runKinds(runs);
   const listRows = runs.map((r, i) => el('tr', { class: kinds[i].dup ? 'duprow' : '' },
     el('td', { class: 'mono', text: `v${r.runVersion}` }), el('td', { text: r.netSettlementCad }), el('td', {}, chip(kinds[i]))));
   const listHead = el('tr', {}, ...['Run', 'Net owed', 'State'].map((t) => el('th', { text: t })));
-  box.replaceChildren(el('table', { class: 'runlist' }, el('thead', {}, listHead), el('tbody', {}, ...listRows)));
+  box.replaceChildren(title, el('table', { class: 'runlist' }, el('thead', {}, listHead), el('tbody', {}, ...listRows)),
+    el('p', { class: 'bhelp', style: 'margin:8px 0 0', text: 'Original: the first run. Delta: a corrected run that changes the one before it. Duplicate: a run from a file already used, which is the bug.' }));
 }
 
 function renderRuns() {

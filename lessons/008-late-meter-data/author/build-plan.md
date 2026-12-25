@@ -447,3 +447,7 @@ The "Your task" step 2 now reads "Open Engineer, read the ticket, and choose how
 - The buttons, hours dropdown and run list sit in an inner box labelled "Do it and see the result", inside the actions card; the row counts, the requests fold and the notification stay outside it, below. The rail's current-lesson row lets a long title wrap beside its number, with the "You are here" badge under it.
 - Button 2 is now "2. Simulate a corrected meter file" everywhere it is named (Task steps, Reproduce box, Verify tables, the requests note, the try-a-corrected-file guide). Both buttons have a help line: what the click simulates, and that clicking button 2 again simulates the file arriving twice.
 - Button 1 is now "1. Run the first settlement" (was "Settle the sample hour"), tagged SETUP, with a help line saying it sets the scene and is done once, first. Button 2 is tagged THE BUG. The old name is replaced everywhere it was used as a button name (Task steps, Reproduce box, Verify tables, requests note, settle-an-hour guide, empty-state text).
+
+### Log: run list title and key, "Original" state
+- The short run list has a title ("Runs for this hour") and a one-line key under it (Original, Delta, Duplicate). The first run's chip is "Original" (it was "Immutable", but every run is immutable).
+- Handoff: the status, open items and the browser-check method are in docs/04-decisions-and-risks.md, "Where things stand".
