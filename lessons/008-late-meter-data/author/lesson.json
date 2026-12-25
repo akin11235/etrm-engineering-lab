@@ -16,7 +16,7 @@
     "deliberately absent",
     "lesson 8 teaches",
     "reference solution",
-    "ux_settlement_runs_hour_source_file",
+    "ux_settlement_statements_period_source_file",
     "OneRunPerSourceFile",
     "SourceFileConflictException",
     "DuplicateSourceFileException",

@@ -4,53 +4,58 @@ using EngineeringLab.Domain.Settlement;
 
 namespace EngineeringLab.Api.Settlement;
 
-public sealed record SettleHourRequest(
+public sealed record SettlePeriodRequest(
     string AccountId,
     string NodeId,
-    DateTimeOffset DeliveryHour,
+    DateTimeOffset PeriodStart,
+    DateTimeOffset PeriodEnd,
     IReadOnlyList<Trade> Trades,
     LmpPrice DaPrice,
     LmpPrice RtPrice,
     IReadOnlyList<MeterInterval> MeterIntervals,
     IReadOnlyList<decimal>? RtIntervalPrices = null);
 
-public sealed record ReviseHourRequest(string SourceFileId, IReadOnlyList<MeterInterval> MeterIntervals);
+public sealed record ReviseStatementRequest(string SourceFileId, IReadOnlyList<MeterInterval> MeterIntervals);
 
-public sealed record SettlementHourSummaryResponse(
-    Guid SettlementHourId,
+public sealed record DeliveryPeriodSummaryResponse(
+    Guid DeliveryPeriodId,
     string AccountId,
     string NodeId,
-    DateTimeOffset DeliveryHour,
-    int RunCount,
+    DateTimeOffset PeriodStart,
+    DateTimeOffset PeriodEnd,
+    int StatementCount,
     string LatestNetSettlementCad)
 {
-    public static SettlementHourSummaryResponse From(StoredHourSummary hour) => new(
-        hour.Id,
-        hour.AccountId,
-        hour.NodeId,
-        hour.DeliveryHour,
-        hour.RunCount,
-        hour.LatestNetSettlementCad.ToString("0.0000", CultureInfo.InvariantCulture));
+    public static DeliveryPeriodSummaryResponse From(StoredPeriodSummary period) => new(
+        period.Id,
+        period.AccountId,
+        period.NodeId,
+        period.PeriodStart,
+        period.PeriodEnd,
+        period.StatementCount,
+        period.LatestNetSettlementCad.ToString("0.0000", CultureInfo.InvariantCulture));
 }
 
-public sealed record SettlementHourResponse(
-    Guid SettlementHourId,
+public sealed record DeliveryPeriodResponse(
+    Guid DeliveryPeriodId,
     string AccountId,
     string NodeId,
-    DateTimeOffset DeliveryHour,
-    IReadOnlyList<SettlementRunResponse> Runs)
+    DateTimeOffset PeriodStart,
+    DateTimeOffset PeriodEnd,
+    IReadOnlyList<SettlementStatementResponse> Statements)
 {
-    public static SettlementHourResponse From(StoredHour hour) => new(
-        hour.Id,
-        hour.AccountId,
-        hour.NodeId,
-        hour.DeliveryHour,
-        [.. hour.Runs.Select(SettlementRunResponse.From)]);
+    public static DeliveryPeriodResponse From(StoredPeriod period) => new(
+        period.Id,
+        period.AccountId,
+        period.NodeId,
+        period.PeriodStart,
+        period.PeriodEnd,
+        [.. period.Statements.Select(SettlementStatementResponse.From)]);
 }
 
-/// <summary>One run. Money and volume figures are strings with four decimal places.</summary>
-public sealed record SettlementRunResponse(
-    int RunVersion,
+/// <summary>One settlement statement. Money and volume figures are strings with four decimal places.</summary>
+public sealed record SettlementStatementResponse(
+    int StatementVersion,
     string? SourceFileId,
     string IdempotencyKey,
     string DaScheduledMwh,
@@ -66,22 +71,22 @@ public sealed record SettlementRunResponse(
     IReadOnlyList<MeterInterval> MeterIntervals,
     DateTimeOffset RecordedAt)
 {
-    public static SettlementRunResponse From(StoredRun run) => new(
-        run.Statement.RunVersion,
-        run.SourceFileId,
-        run.Statement.IdempotencyKey,
-        Money(run.Statement.DaScheduledMwh),
-        Money(run.Statement.RtActualMwh),
-        Money(run.Statement.ImbalanceMwh),
-        Money(run.Statement.DaLmp),
-        Money(run.Statement.RtLmp),
-        Money(run.Statement.DaChargeCad),
-        Money(run.Statement.ImbalanceChargeCad),
-        Money(run.Statement.FinSwapPnlCad),
-        Money(run.Statement.NetSettlementCad),
-        run.RestatementDeltaCad is { } delta ? Money(delta) : null,
-        run.Inputs.MeterIntervals,
-        run.RecordedAt);
+    public static SettlementStatementResponse From(StoredStatement stored) => new(
+        stored.Statement.RunVersion,
+        stored.SourceFileId,
+        stored.Statement.IdempotencyKey,
+        Money(stored.Statement.DaScheduledMwh),
+        Money(stored.Statement.RtActualMwh),
+        Money(stored.Statement.ImbalanceMwh),
+        Money(stored.Statement.DaLmp),
+        Money(stored.Statement.RtLmp),
+        Money(stored.Statement.DaChargeCad),
+        Money(stored.Statement.ImbalanceChargeCad),
+        Money(stored.Statement.FinSwapPnlCad),
+        Money(stored.Statement.NetSettlementCad),
+        stored.RestatementDeltaCad is { } delta ? Money(delta) : null,
+        stored.Inputs.MeterIntervals,
+        stored.RecordedAt);
 
     private static string Money(decimal value) => value.ToString("0.0000", CultureInfo.InvariantCulture);
 }

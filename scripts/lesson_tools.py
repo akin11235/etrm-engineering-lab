@@ -75,7 +75,7 @@ Then open http://localhost:5254/ in a browser. The lesson starts on the Scenario
 | `Failed to connect to 127.0.0.1:5432` / `Connection refused` when the app starts | The database is not listening. If an earlier `docker compose up` failed on a busy port, the container was left without its port. Run `docker compose down`, then `docker compose up -d --wait` again, and check that `docker compose ps` shows `5432->5432`. |
 | `Failed to bind to address ... 5254: address already in use` | Another copy of the app is running. Stop it, or use another port: `dotnet run --project src/EngineeringLab.Api --urls http://localhost:5300` |
 | `500 Internal Server Error` when you send the same file twice, after you started your code over | Your database still has the changes from your earlier attempt (the unique rule), but your code does not. Start again only clears rows. Run `docker compose down -v`, then `docker compose up -d --wait`, to get a database that matches the starting code. |
-| `could not create unique index` | Your practice data holds two runs from one file. Clear it: `docker compose exec -T postgres psql -U engineeringlab -d engineeringlab -c "truncate settlement_runs, settlement_hours"` |
+| `could not create unique index` | Your practice data holds two statements from one file. Clear it: `docker compose exec -T postgres psql -U engineeringlab -d engineeringlab -c "truncate settlement_statements, delivery_periods"` |
 
 More fixes, and how to start your code over, are on the **Troubleshoot** tab once the page is up.
 
@@ -311,7 +311,7 @@ def check_workspace_commands(zip_path: Path, manifest: dict) -> list[str]:
         count = git("rev-list", "--count", "HEAD").stdout.strip()
         if count != "1":
             failures.append(f"workspace: expected 1 commit of history, found {count}")
-        service = ws / "src/EngineeringLab.Application/Settlement/SettlementRunService.cs"
+        service = ws / "src/EngineeringLab.Application/Settlement/SettlementStatementService.cs"
         original = service.read_text(encoding="utf-8")
         service.write_text(original + "\n// my change\n", encoding="utf-8")
         saved = lesson("save", "first try")
@@ -328,7 +328,7 @@ def check_workspace_commands(zip_path: Path, manifest: dict) -> list[str]:
             failures.append("workspace: restart left the old attempt's new file behind")
         if git("branch", "--show-current").stdout.strip() != "attempt-2":
             failures.append("workspace: restart did not move to attempt-2")
-        kept = git("show", "attempt-1:src/EngineeringLab.Application/Settlement/SettlementRunService.cs").stdout
+        kept = git("show", "attempt-1:src/EngineeringLab.Application/Settlement/SettlementStatementService.cs").stdout
         if "a second change, not yet saved" not in kept:
             failures.append("workspace: the earlier attempt did not keep the unsaved work")
         if "notes.txt" not in git("ls-tree", "-r", "--name-only", "attempt-1").stdout:

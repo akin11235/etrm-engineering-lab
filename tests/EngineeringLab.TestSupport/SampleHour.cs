@@ -15,7 +15,8 @@ public static class SampleHour
     {
         accountId,
         nodeId = "TORONTO-ZONE",
-        deliveryHour = "2026-07-15T14:00:00Z",
+        periodStart = "2026-07-15T14:00:00Z",
+        periodEnd = "2026-07-15T15:00:00Z",
         trades = new[]
         {
             new { tradeId = "T-1", instrument = "DaPhysical", side = "Buy", volumeMwh = "100", contractPrice = "40" },

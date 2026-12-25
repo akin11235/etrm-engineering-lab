@@ -142,9 +142,6 @@
   .drawer.open { transform:none; visibility:visible; transition:transform .2s ease; }
   .drawer-head { position:sticky; top:0; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 0 10px; background:var(--app-bg); border-bottom:1px solid var(--app-line); margin-bottom:16px; z-index:1; }
   .drawer-head h2 { margin:0; font-size:20px; } .drawer-head h2:focus { outline:none; }
-  .drawer-tab { position:fixed; right:22px; bottom:22px; z-index:25; min-height:48px; padding:12px 22px; border-radius:999px; background:var(--teal); color:#fff; border-color:var(--teal); font-size:16px; box-shadow:0 6px 20px rgba(20,24,31,.28); }
-  .drawer-tab:hover { background:var(--green-ink); }
-  body.drawer-open .drawer-tab { display:none; }
   .grip { position:fixed; z-index:31; display:none; background:transparent; touch-action:none; }
   .grip::after { content:""; position:absolute; background:var(--line); border-radius:3px; }
   .grip:hover::after, .grip:focus-visible::after, .grip.drag::after { background:var(--teal); }
@@ -316,7 +313,7 @@
     <div><h3>Steps</h3>
       <p class="note" style="margin:0 0 8px">Tick each step as you finish it. The ticks are saved in this browser.</p>
       <ol class="steps">
-        <li><label><input type="checkbox" data-step="0"> <span><strong>See it.</strong> Read <em>Scenario</em>, then open the <em>live app</em> (the button at the bottom right). Click <em>Run the first settlement</em>, then click <em>Simulate a corrected meter file</em> twice. A third run appears. That is the bug.</span></label></li>
+        <li><label><input type="checkbox" data-step="0"> <span><strong>See it.</strong> Read <em>Scenario</em>, then open the <em>live app</em> (the <em>Open live app</em> button at the top). Click <em>Run the first settlement</em>, then click <em>Simulate a corrected meter file</em> twice. A third run appears. That is the bug.</span></label></li>
         <li><label><input type="checkbox" data-step="1"> <span><strong>Understand it.</strong> Open <em>Engineer</em>, read the ticket, and choose how much help you want.</span></label></li>
         <li><label><input type="checkbox" data-step="2"> <span><strong>Fix it.</strong> Change the code in <span class="mono">src/</span> in your editor, then stop and start the app. Hints are on the <em>Engineer</em> tab, under your level, if you are stuck.</span></label></li>
         <li><label><input type="checkbox" data-step="3"> <span><strong>Check it.</strong> Open <em>Verify</em>. Run the check command in a second terminal until every check passes.</span></label></li>
@@ -335,12 +332,12 @@
     <div><h2>The engineering problem</h2>
       <p>The system must accept the corrected file, record a new statement with the right amounts, and report the adjustment. The statement that was already issued must stay exactly as it was, because it may already have been invoiced and an auditor will ask what the system said, and when.</p></div>
     <div><h2>Constraints</h2><ul>
-      <li>A corrected file creates a new run. An earlier run is never changed or deleted.</li>
-      <li>Each run keeps the exact inputs it used, so it can be explained later.</li>
-      <li>The restatement delta is the difference in net settlement between the two runs.</li>
+      <li>A corrected file creates a new statement. An earlier statement is never changed or deleted.</li>
+      <li>Each statement keeps the exact inputs it used, so it can be explained later.</li>
+      <li>The restatement delta is the difference in net settlement between the two statements.</li>
       <li>A file without exactly 12 five-minute readings is refused, and nothing is stored.</li></ul></div>
     <div><h2>Next</h2>
-      <p>Open the <strong>live app</strong> (the button at the bottom right) and try it: settle the hour, send the corrected file, and look at what the system holds. As you go, ask whether it does everything an auditor and a sender would need.</p>
+      <p>Open the <strong>live app</strong> (the <strong>Open live app</strong> button at the top) and try it: settle the hour, send the corrected file, and look at what the system holds. As you go, ask whether it does everything an auditor and a sender would need.</p>
       <p style="margin-top:12px"><button type="button" class="primary" id="go-task">Next: your task</button></p></div>
     <div class="terms"><h2 style="font-size:16px">Terms in this lesson</h2>
       <dl class="terms-list">
@@ -348,9 +345,9 @@
         <div><dt>Real-time (RT)</dt><dd>The price actually paid for the hour as it is delivered.</dd></div>
         <div><dt>Imbalance</dt><dd>The gap between what the account used and what it scheduled, charged at the real-time price.</dd></div>
         <div><dt>Restatement</dt><dd>A new version of a settlement that replaces earlier figures, with the old version kept.</dd></div>
-        <div><dt>Run version</dt><dd>The number of the settlement run for an hour: 1 first, 2 after a correction.</dd></div>
+        <div><dt>Statement version</dt><dd>The number of the settlement statement for a delivery period: 1 first, 2 after a correction.</dd></div>
         <div><dt>Net settlement</dt><dd>The total the account owes for the hour after all charges. Positive means it owes.</dd></div>
-        <div><dt>Source file id</dt><dd>The sender's name for a meter file. The system stores it with the run the file produced.</dd></div>
+        <div><dt>Source file id</dt><dd>The sender's name for a meter file. The system stores it with the statement the file produced.</dd></div>
       </dl>
       <p class="note" style="margin-top:12px">General definitions. How a real market operator treats revised meter data is not yet checked against its published rules.</p></div>
   </section>
@@ -381,8 +378,8 @@
 dotnet run --project src/EngineeringLab.Api       # the app, then open http://localhost:5254/
 dotnet test                                       # the tests already in the repo (needs Docker)</pre>
       <p class="note" style="margin-top:8px">After a code change, stop the app and run it again. <strong>Start again</strong> in the live app clears the practice data. It does not touch your code.</p>
-      <p class="note" style="margin-top:8px"><strong>If you tested the bug first,</strong> click Start again before you run your fix. Your practice data holds two runs from the same file, and the database will refuse your new rule until they are gone. If the app will not start and the error mentions a unique index, clear the practice data by hand:</p>
-      <pre>docker compose exec -T postgres psql -U engineeringlab -d engineeringlab -c "truncate settlement_runs, settlement_hours"</pre></div>
+      <p class="note" style="margin-top:8px"><strong>If you tested the bug first,</strong> click Start again before you run your fix. Your practice data holds two statements from the same file, and the database will refuse your new rule until they are gone. If the app will not start and the error mentions a unique index, clear the practice data by hand:</p>
+      <pre>docker compose exec -T postgres psql -U engineeringlab -d engineeringlab -c "truncate settlement_statements, delivery_periods"</pre></div>
   </section>
 
   <section class="card stack lesson-text" id="view-model" aria-label="Data model" hidden>
@@ -405,11 +402,11 @@ dotnet test                                       # the tests already in the rep
       <table class="outcomes">
         <thead><tr><th>#</th><th>In the live app, do this</th><th>You should see</th></tr></thead>
         <tbody>
-          <tr><td>07</td><td>Run the first settlement. Click <em>Simulate a corrected meter file</em> twice. <button type="button" class="small" data-open-app>Open live app</button></td><td>Two runs, v1 and v2. Never a v3.</td></tr>
+          <tr><td>07</td><td>Run the first settlement. Click <em>Simulate a corrected meter file</em> twice. <button type="button" class="small" data-open-app>Open live app</button></td><td>Two statements, v1 and v2. Never a v3.</td></tr>
           <tr><td>08</td><td>Look at the answer to the second click. <button type="button" class="small" data-open-app>Open live app</button></td><td>Status 200, not 201. It shows Run 2 with +200.0000 and the same recorded time as the first answer.</td></tr>
           <tr><td>09</td><td>Send the corrected file again with the same <span class="mono">sourceFileId</span> but one reading changed. <button type="button" class="small" data-open-app>Open live app</button></td><td>Status 409 and no new run.</td></tr>
           <tr><td>10</td><td>Send the corrected file again with the same <span class="mono">sourceFileId</span>, but with its 12 readings in a different order. <button type="button" class="small" data-open-app>Open live app</button></td><td>Status 200 and the original run. No new run.</td></tr>
-          <tr><td>11</td><td>This one is for the command only. It sends twenty copies of one file at the same moment, five times over.</td><td>Every answer is 200 or 201, exactly one is 201, and each hour ends with two runs.</td></tr>
+          <tr><td>11</td><td>This one is for the command only. It sends twenty copies of one file at the same moment, five times over.</td><td>Every answer is 200 or 201, exactly one is 201, and each hour ends with two statements.</td></tr>
         </tbody></table></div>
     <div><h3>B. Existing rules: what must keep working (checks 1 to 6)</h3>
       <p class="note">These pass before you change anything. They are here so your fix does not break them.</p>
@@ -419,9 +416,9 @@ dotnet test                                       # the tests already in the rep
           <tr><td>01</td><td>Click <em>Run the first settlement</em>. <button type="button" class="small" data-open-app>Open live app</button></td><td>Run v1 with a net settlement of 4000.0000.</td></tr>
           <tr><td>02</td><td>Click <em>Simulate a corrected meter file</em> once. <button type="button" class="small" data-open-app>Open live app</button></td><td>A v2 column with 4200.0000 and a change of +200.0000.</td></tr>
           <tr><td>03</td><td>Look at v1 after step 2. <button type="button" class="small" data-open-app>Open live app</button></td><td>v1 keeps its figures and its recorded time.</td></tr>
-          <tr><td>04</td><td>Open "12 meter readings" under each run. <button type="button" class="small" data-open-app>Open live app</button></td><td>Each run shows the readings it used.</td></tr>
+          <tr><td>04</td><td>Open "12 meter readings" under each statement. <button type="button" class="small" data-open-app>Open live app</button></td><td>Each statement shows the readings it used.</td></tr>
           <tr><td>05</td><td>Send a copy of <span class="mono">samples/corrected-meter-file.json</span> with one reading removed. <button type="button" class="small" data-open-app>Open live app</button></td><td>Status 422 and no new run.</td></tr>
-          <tr><td>06</td><td>Send the corrected file to a made-up hour id. <button type="button" class="small" data-open-app>Open live app</button></td><td>Status 404.</td></tr>
+          <tr><td>06</td><td>Send the corrected file to a made-up delivery period id. <button type="button" class="small" data-open-app>Open live app</button></td><td>Status 404.</td></tr>
         </tbody></table></div>
     </details>
     <div><h2>Stuck?</h2>
@@ -444,11 +441,11 @@ dotnet test                                       # the tests already in the rep
   <details class="card small repro" open>
     <summary>Reproduce the problem</summary>
     <ol>
-      <li>Click <strong>Run the first settlement</strong>. One run appears: v1, and the account owes 4,000.</li>
-      <li>Click <strong>Simulate a corrected meter file</strong>. A second run appears: v2, owing 4,200, with a change of +200. That is correct.</li>
-      <li>Click <strong>Simulate a corrected meter file</strong> again. A third run appears, but this is the same file sent twice, so Finance now has two corrected statements. That is the bug.</li>
+      <li>Click <strong>Run the first settlement</strong>. One statement appears: v1, and the account owes 4,000.</li>
+      <li>Click <strong>Simulate a corrected meter file</strong>. A second statement appears: v2, owing 4,200, with a change of +200. That is correct.</li>
+      <li>Click <strong>Simulate a corrected meter file</strong> again. A third statement appears, but this is the same file sent twice, so Finance now has two corrected statements. That is the bug.</li>
     </ol>
-    <p class="note" style="margin:8px 0 0">After your change, do the same steps. The third click should not add a run.</p>
+    <p class="note" style="margin:8px 0 0">After your change, do the same steps. The third click should not add a statement.</p>
   </details>
 
   <section class="card" aria-label="Actions">
@@ -459,8 +456,9 @@ dotnet test                                       # the tests already in the rep
         <button type="button" class="primary" id="settle">1. Run the first settlement</button>
         <p class="bhelp">Sets the scene: settles the 14:00 hour with the first meter reading (100 MWh), so the account owes 4,000. Do this once, first.</p>
         <div class="hoursrow">
-          <label class="lab" for="hours">Settled hours</label>
-          <select id="hours" aria-label="Settled hours"></select>
+          <label class="lab" for="hours">Delivery periods</label>
+          <select id="hours" aria-label="Delivery periods"></select>
+          <p class="bhelp" style="margin:6px 0 0">Picks which delivery period to look at. The statement list, the comparison table and button 2 all follow it. After you run <span class="mono">verify</span>, each check leaves its own delivery period here.</p>
         </div>
         <div class="stage">The bug</div>
         <button type="button" id="revise" disabled>2. Simulate a corrected meter file</button>
@@ -476,11 +474,11 @@ dotnet test                                       # the tests already in the rep
       <summary>The requests the buttons send</summary>
       <div class="reqwrap"><div class="reqgrid">
         <div class="req">
-      <p class="note"><strong>Run the first settlement</strong> sends <span class="mono">samples/settle-hour.json</span> to <span class="mono">POST /settlement-runs</span>. ACCT-TOR bought 100 MWh day-ahead at 40 for the hour starting 14:00 UTC on 15 July 2026, and the meter says 100 MWh.</p>
+      <p class="note"><strong>Run the first settlement</strong> sends <span class="mono">samples/settle-hour.json</span> to <span class="mono">POST /settlement-statements</span>. ACCT-TOR bought 100 MWh day-ahead at 40 for the hour starting 14:00 UTC on 15 July 2026, and the meter says 100 MWh.</p>
       <pre id="sample">Loading…</pre>
         </div>
         <div class="req">
-      <p class="note"><strong>Simulate a corrected meter file</strong> sends <span class="mono">samples/corrected-meter-file.json</span> to <span class="mono">POST /settlement-runs/{id}/revisions</span> for the selected hour. The corrected reading is 104 MWh.</p>
+      <p class="note"><strong>Simulate a corrected meter file</strong> sends <span class="mono">samples/corrected-meter-file.json</span> to <span class="mono">POST /settlement-statements/{id}/revisions</span> for the selected hour. The corrected reading is 104 MWh.</p>
       <pre id="corrected">Loading…</pre>
         </div>
       </div></div>
@@ -491,7 +489,7 @@ dotnet test                                       # the tests already in the rep
     </div>
   </section>
 
-  <section class="card" id="runs-card" aria-label="Runs for the selected hour"></section>
+  <section class="card" id="runs-card" aria-label="Settlement statements for the selected delivery period"></section>
   <div class="card small">
         <h2 style="font-size:16px;margin-bottom:4px">What happened, in order</h2>
         <p class="note" style="margin:0 0 12px">The last 10 steps. Kept in this browser, so a reload keeps them. <strong>Start again</strong> clears them.</p>
@@ -501,7 +499,6 @@ dotnet test                                       # the tests already in the rep
   </div>
 </aside>
 <div class="grip" id="drawer-grip" role="separator" tabindex="0" aria-label="Resize the live app panel. Use the arrow keys."></div>
-<button type="button" class="drawer-tab" id="drawer-toggle" aria-expanded="false" aria-controls="app-drawer">Open live app</button>
 </div>
 
 <dialog id="confirm" aria-labelledby="confirm-title">
@@ -592,22 +589,22 @@ function askConfirm(title, text, yesLabel, gentle = false) {
   });
 }
 const fmtHour = (iso) => `${iso.slice(0, 10)} ${iso.slice(11, 16)} UTC`;
-const hourLabel = (h) => `${h.accountId} · ${h.nodeId} · ${fmtHour(h.deliveryHour)} · ${h.runCount} run${h.runCount === 1 ? '' : 's'}`;
+const hourLabel = (h) => `${h.accountId} · ${h.nodeId} · ${fmtHour(h.periodStart)} · ${h.statementCount} statement${h.statementCount === 1 ? '' : 's'}`;
 
 async function loadHours(selectId) {
-  const r = await call('GET', '/settlement-runs');
-  if (!r.ok) { say('Could not read the list of hours.', 'bad'); return; }
+  const r = await call('GET', '/settlement-statements');
+  if (!r.ok) { say('Could not read the list of delivery periods.', 'bad'); return; }
   state.hours = r.json;
   const sel = $('hours');
-  sel.replaceChildren(...state.hours.map((h) => el('option', { value: h.settlementHourId, text: hourLabel(h) })));
+  sel.replaceChildren(...state.hours.map((h) => el('option', { value: h.deliveryPeriodId, text: hourLabel(h) })));
   if (state.hours.length === 0) { state.selected = null; state.detail = null; render(); return; }
-  state.selected = state.hours.some((h) => h.settlementHourId === selectId) ? selectId : state.hours[0].settlementHourId;
+  state.selected = state.hours.some((h) => h.deliveryPeriodId === selectId) ? selectId : state.hours[0].deliveryPeriodId;
   sel.value = state.selected;
   await loadDetail();
 }
 
 async function loadDetail() {
-  const r = await call('GET', `/settlement-runs/${state.selected}`);
+  const r = await call('GET', `/settlement-statements/${state.selected}`);
   state.detail = r.ok ? r.json : null;
   render();
 }
@@ -620,9 +617,9 @@ const LINES = [
 ];
 
 function renderCounts() {
-  const hours = state.hours.length, runs = state.hours.reduce((n, h) => n + h.runCount, 0);
+  const hours = state.hours.length, runs = state.hours.reduce((n, h) => n + h.statementCount, 0);
   const one = (name, n) => el('span', { class: 'mono' }, name + ' ', el('b', { text: String(n) }), ` row${n === 1 ? '' : 's'}`);
-  $('dbcounts').replaceChildren(el('span', { class: 'lab', text: 'In the database' }), one('settlement_hours', hours), one('settlement_runs', runs));
+  $('dbcounts').replaceChildren(el('span', { class: 'lab', text: 'In the database' }), one('delivery_periods', hours), one('settlement_statements', runs));
 }
 function renderSettleButton() {
   const done = state.hours.length > 0, b = $('settle');
@@ -631,42 +628,42 @@ function renderSettleButton() {
 }
 function render() { renderCounts(); renderSettleButton(); renderRunList(); renderRuns(); renderModel(); $('revise').disabled = !state.detail; }
 
-// What kind of run each one is: the first is immutable, a later run is a delta, and a run from a source file an earlier run already used is a duplicate.
+// What kind of statement each one is: the first is immutable, a later one is a delta, and one from a source file an earlier statement already used is a duplicate.
 function runKinds(runs) {
   const seen = new Set();
   return runs.map((r) => {
     const dup = !!(r.sourceFileId && seen.has(r.sourceFileId));
     if (r.sourceFileId) seen.add(r.sourceFileId);
-    return r.runVersion === 1 ? { label: 'Original', cls: '', dup } : dup ? { label: 'Duplicate', cls: 'dup', dup } : { label: 'Delta', cls: 'delta', dup };
+    return r.statementVersion === 1 ? { label: 'Original', cls: '', dup } : dup ? { label: 'Duplicate', cls: 'dup', dup } : { label: 'Delta', cls: 'delta', dup };
   });
 }
 const chip = (k) => el('span', { class: `chip ${k.cls}`, text: k.label });
 
 function renderRunList() {
   const box = $('runlist'), d = state.detail;
-  const title = el('div', { class: 'lab', text: 'Runs for this hour' });
-  if (!d) { box.replaceChildren(title, el('p', { class: 'empty', text: 'No runs yet. Click 1. Run the first settlement.' })); return; }
-  const runs = d.runs;
+  const title = el('div', { class: 'lab', text: 'Statements for this period' });
+  if (!d) { box.replaceChildren(title, el('p', { class: 'empty', text: 'No statements yet. Click 1. Run the first settlement.' })); return; }
+  const runs = d.statements;
   const kinds = runKinds(runs);
   const listRows = runs.map((r, i) => el('tr', { class: kinds[i].dup ? 'duprow' : '' },
-    el('td', { class: 'mono', text: `v${r.runVersion}` }), el('td', { text: r.netSettlementCad }), el('td', {}, chip(kinds[i]))));
-  const listHead = el('tr', {}, ...['Run', 'Net owed', 'State'].map((t) => el('th', { text: t })));
+    el('td', { class: 'mono', text: `v${r.statementVersion}` }), el('td', { text: r.netSettlementCad }), el('td', {}, chip(kinds[i]))));
+  const listHead = el('tr', {}, ...['Version', 'Net owed', 'State'].map((t) => el('th', { text: t })));
   box.replaceChildren(title, el('table', { class: 'runlist' }, el('thead', {}, listHead), el('tbody', {}, ...listRows)),
-    el('p', { class: 'bhelp', style: 'margin:8px 0 0', text: 'Original: the first run. Delta: a corrected run that changes the one before it. Duplicate: a run from a file already used, which is the bug.' }));
+    el('p', { class: 'bhelp', style: 'margin:8px 0 0', text: 'Original: the first statement. Delta: a corrected statement that changes the one before it. Duplicate: a statement from a file already used, which is the bug.' }));
 }
 
 function renderRuns() {
   const card = $('runs-card');
   const d = state.detail;
   if (!d) {
-    card.replaceChildren(el('h2', { text: 'No hours settled yet' }),
-      el('p', { class: 'empty', text: 'Click "Run the first settlement". The system will run the settlement engine, store run 1, and show it here.' }));
+    card.replaceChildren(el('h2', { text: 'No delivery periods settled yet' }),
+      el('p', { class: 'empty', text: 'Click "Run the first settlement". The system will run the settlement engine, store statement 1, and show it here.' }));
     return;
   }
-  const runs = d.runs;
+  const runs = d.statements;
   const kinds = runKinds(runs);
-  const head = el('tr', {}, el('th', { text: 'Line' }), ...runs.map((r, i) => el('th', {}, `v${r.runVersion}`, el('br'), chip(kinds[i]))));
-  if (runs.length > 1) head.append(el('th', { text: `v${runs[runs.length - 1].runVersion} vs v${runs[runs.length - 2].runVersion}` }));
+  const head = el('tr', {}, el('th', { text: 'Line' }), ...runs.map((r, i) => el('th', {}, `v${r.statementVersion}`, el('br'), chip(kinds[i]))));
+  if (runs.length > 1) head.append(el('th', { text: `v${runs[runs.length - 1].statementVersion} vs v${runs[runs.length - 2].statementVersion}` }));
   const body = LINES.map(([key, label]) => {
     const tr = el('tr', { class: key === 'netSettlementCad' ? 'total' : '' }, el('td', { text: label }),
       ...runs.map((r) => el('td', { text: r[key] ?? '–' })));
@@ -679,28 +676,28 @@ function renderRuns() {
     return tr;
   });
   const lastPair = runs.length > 1 && LINES.filter(([k]) => k !== 'restatementDeltaCad').every(([k]) => toUnits(runs[runs.length - 1][k]) === toUnits(runs[runs.length - 2][k]));
-  const sameNote = lastPair ? el('p', { class: 'note', style: 'margin:8px 0 0', text: `Every line says "same": the newest run (v${runs[runs.length - 1].runVersion}) repeated the one before it (v${runs[runs.length - 2].runVersion}).` }) : '';
-  // The same source file should not have produced more than one run. Shown only while it has.
+  const sameNote = lastPair ? el('p', { class: 'note', style: 'margin:8px 0 0', text: `Every line says "same": the newest statement (v${runs[runs.length - 1].statementVersion}) repeated the one before it (v${runs[runs.length - 2].statementVersion}).` }) : '';
+  // The same source file should not have produced more than one statement. Shown only while it has.
   const bySource = new Map();
-  for (const r of runs) if (r.sourceFileId) bySource.set(r.sourceFileId, [...(bySource.get(r.sourceFileId) ?? []), r.runVersion]);
+  for (const r of runs) if (r.sourceFileId) bySource.set(r.sourceFileId, [...(bySource.get(r.sourceFileId) ?? []), r.statementVersion]);
   const repeats = [...bySource].filter(([, v]) => v.length > 1)
     .map(([id, v]) => `${v.map((n) => 'v' + n).join(' and ')} came from the same source file (${id}).`);
   const dupNote = repeats.length
-    ? el('p', { class: 'dup-note', role: 'status', text: `${repeats.join(' ')} One file produced more than one run. That is the problem in the ticket.` })
+    ? el('p', { class: 'dup-note', role: 'status', text: `${repeats.join(' ')} One file produced more than one statement. That is the problem in the ticket.` })
     : '';
   const cards = runs.map((r) => {
     const meta = el('dl', { class: 'runmeta' },
-      el('dt', { text: 'Source file' }), el('dd', { text: r.sourceFileId ?? 'none (the first run)' }),
+      el('dt', { text: 'Source file' }), el('dd', { text: r.sourceFileId ?? 'none (the first statement)' }),
       el('dt', { text: 'Recorded' }), el('dd', { text: r.recordedAt }),
-      el('dt', { text: 'Run key' }), el('dd', { class: 'mono', text: r.idempotencyKey }));
+      el('dt', { text: 'Statement key' }), el('dd', { class: 'mono', text: r.idempotencyKey }));
     const readings = el('details', {}, el('summary', { text: `${r.meterIntervals.length} meter readings` }),
       el('pre', { text: r.meterIntervals.map((m) => `${m.intervalStart}  ${m.actualMwh}`).join('\n') }));
-    return el('div', { class: 'run' }, el('h3', { text: `Run v${r.runVersion}` }), meta, readings);
+    return el('div', { class: 'run' }, el('h3', { text: `Statement v${r.statementVersion}` }), meta, readings);
   });
   card.replaceChildren(
-    el('h2', { text: `Settled runs · ${d.deliveryHour.slice(11, 16)}` }),
-    el('div', { class: 'note', text: `${d.accountId} · ${d.nodeId} · ${d.deliveryHour.slice(0, 10)} · positive means the account owes` }),
-    el('h3', { class: 'sub', text: 'Compare the runs line by line' }),
+    el('h2', { text: `Settlement statements · ${d.periodStart.slice(11, 16)}` }),
+    el('div', { class: 'note', text: `${d.accountId} · ${d.nodeId} · ${d.periodStart.slice(0, 10)} · positive means the account owes` }),
+    el('h3', { class: 'sub', text: 'Compare the statements line by line' }),
     el('div', { class: 'tscroll' }, el('table', { class: 'compare' }, el('thead', {}, head), el('tbody', {}, ...body))),
     sameNote,
     dupNote,
@@ -710,10 +707,10 @@ function renderRuns() {
 function renderModel() {
   const m = state.model; const box = $('model');
   if (!m) return;
-  const runCount = state.detail ? state.detail.runs.length : 0;
+  const runCount = state.detail ? state.detail.statements.length : 0;
   const rowsText = (t) => {
-    const rows = t.name === 'settlement_hours' ? (state.detail ? 1 : 0) : runCount;
-    return state.detail ? `${rows} row${rows === 1 ? '' : 's'} for the selected hour` : 'no rows yet';
+    const rows = t.name === 'delivery_periods' ? (state.detail ? 1 : 0) : runCount;
+    return state.detail ? `${rows} row${rows === 1 ? '' : 's'} for the selected delivery period` : 'no rows yet';
   };
   const tableBox = (t) => el('div', {},
     el('div', { class: 'tbl' },
@@ -750,10 +747,10 @@ function renderModel() {
 async function settleSample() {
   $('settle').disabled = true;
   try {
-    const r = await call('POST', '/settlement-runs', state.sample);
+    const r = await call('POST', '/settlement-statements', state.sample);
     if (r.ok) {
-      say(`Settled ${r.json.accountId} for ${fmtHour(r.json.deliveryHour)}. Run 1 owes ${r.json.runs[0].netSettlementCad}.`, 'ok');
-      await loadHours(r.json.settlementHourId);
+      say(`Settled ${r.json.accountId} for ${fmtHour(r.json.periodStart)}. Statement 1 owes ${r.json.statements[0].netSettlementCad}.`, 'ok');
+      await loadHours(r.json.deliveryPeriodId);
     } else {
       say(`${r.status}: ${r.json?.detail ?? 'The request was refused.'}`, 'bad');
     }
@@ -763,14 +760,14 @@ async function settleSample() {
 async function reviseSelected() {
   $('revise').disabled = true;
   try {
-    const r = await call('POST', `/settlement-runs/${state.selected}/revisions`, state.corrected);
+    const r = await call('POST', `/settlement-statements/${state.selected}/revisions`, state.corrected);
     if (r.ok) {
       const delta = r.json.restatementDeltaCad ? `, a change of ${fromUnits(toUnits(r.json.restatementDeltaCad), true)}` : '';
       await loadHours(state.selected);
-      const runs = state.detail ? state.detail.runs : [];
-      const repeat = r.status === 201 && runs.some((x) => x.runVersion < r.json.runVersion && x.sourceFileId && x.sourceFileId === r.json.sourceFileId);
-      if (repeat) say(`Duplicate run v${r.json.runVersion} created from a file that already made a run (the bug, reproduced).`, 'bad');
-      else say(`Run ${r.json.runVersion}: net settlement ${r.json.netSettlementCad}${delta}.`, 'ok');
+      const runs = state.detail ? state.detail.statements : [];
+      const repeat = r.status === 201 && runs.some((x) => x.statementVersion < r.json.statementVersion && x.sourceFileId && x.sourceFileId === r.json.sourceFileId);
+      if (repeat) say(`Duplicate statement v${r.json.statementVersion} created from a file that already made a statement (the bug, reproduced).`, 'bad');
+      else say(`Statement ${r.json.statementVersion}: net settlement ${r.json.netSettlementCad}${delta}.`, 'ok');
     } else {
       say(`${r.status}: ${r.json?.detail ?? 'The request was refused.'}`, 'bad');
     }
@@ -930,10 +927,9 @@ function setApp(open, moveFocus) {
   $('header-open-label').textContent = open ? 'Close live app' : 'Open live app';
   $('app-drawer').classList.toggle('open', open);
   document.body.classList.toggle('drawer-open', open);
-  $('drawer-toggle').setAttribute('aria-expanded', String(open));
   writeStore('lab8-app-open', open);
   updateAppLink();
-   if (moveFocus) (open ? $('app-title') : $('drawer-toggle')).focus();
+   if (moveFocus) (open ? $('app-title') : $('header-open-app')).focus();
 }
 
 // The lesson rail: all lessons by Part. Built lessons are dark, planned ones are grey. Open by default on wide screens.
@@ -1019,14 +1015,14 @@ async function refreshNow() {
   button.disabled = true; button.textContent = 'Refreshing…';
   try {
     await loadHours(state.selected);
-    const hours = state.hours.length; const runs = state.hours.reduce((n, h) => n + h.runCount, 0);
+    const hours = state.hours.length; const runs = state.hours.reduce((n, h) => n + h.statementCount, 0);
     const time = new Date().toLocaleTimeString([], { hour12: false });
-    say(`Refreshed at ${time}: ${hours} settled hour${hours === 1 ? '' : 's'}, ${runs} run${runs === 1 ? '' : 's'}.`);
+    say(`Refreshed at ${time}: ${hours} settled delivery period${hours === 1 ? '' : 's'}, ${runs} statement${runs === 1 ? '' : 's'}.`);
   } finally { button.disabled = false; button.textContent = 'Refresh'; }
 }
 
 async function startAgain() {
-  if (!(await askConfirm('Start again?', 'This deletes every settled hour and run, so you can repeat the lesson from the beginning. It only affects your local practice database.', 'Delete everything'))) return;
+  if (!(await askConfirm('Start again?', 'This deletes every delivery period and statement, so you can repeat the lesson from the beginning. It only affects your local practice database.', 'Delete everything'))) return;
   $('reset').disabled = true;
   try {
     const r = await call('POST', '/lesson/reset');
@@ -1044,7 +1040,6 @@ async function init() {
   $('go-hints').addEventListener('click', () => { showView('engineer'); $('slot-level').scrollIntoView({ behavior: 'smooth' }); });
   $('go-explore').addEventListener('click', () => setApp(true, true));
   for (const b of document.querySelectorAll('[data-open-app]')) b.addEventListener('click', () => setApp(true, true));
-  $('drawer-toggle').addEventListener('click', () => setApp(true, true));
   $('drawer-close').addEventListener('click', () => setApp(false, true));
   $('app-drawer').addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('confirm').open) setApp(false, true); });
   initTask();

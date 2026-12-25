@@ -19,43 +19,43 @@ In Development the app creates its own tables when it starts. Leave it running a
 
 ## Open the page
 
-Go to <http://localhost:5254/>. The page shows **what the system holds**: the settled hours, the runs for the hour you pick, the data model, and a log of the calls the page makes. It is read only apart from one button. At the start it is empty.
+Go to <http://localhost:5254/>. The page shows **what the system holds**: the delivery periods, the settlement statements for the one you pick, the data model, and a log of the calls the page makes. It is read only apart from one button. At the start it is empty.
 
 ## Settle the hour
 
-Click **Run the first settlement**. The page sends the sample file for you (open "The request the button sends" to see it), and run 1 appears. Or do the same from a terminal, and press **Refresh**:
+Click **Run the first settlement**. The page sends the sample file for you (open "The request the button sends" to see it), and statement 1 appears. Or do the same from a terminal, and press **Refresh**:
 
 ```bash
-curl -i -X POST http://localhost:5254/settlement-runs \
+curl -i -X POST http://localhost:5254/settlement-statements \
   -H 'Content-Type: application/json' \
   -d @lessons/008-late-meter-data/samples/settle-hour.json
 ```
 
 You get `201 Created`, a `Location` header and a body. Look for:
 
-- `settlementHourId`: the id of this account, node and hour. Copy it.
-- `runs`: one run, `runVersion` 1, with `netSettlementCad` of `"4000.0000"`.
+- `deliveryPeriodId`: the id of this account, node and delivery period. Copy it.
+- `statements`: one statement, `statementVersion` 1, with `netSettlementCad` of `"4000.0000"`.
 - `restatementDeltaCad` is `null`: nothing has been restated yet.
-- `meterIntervals`: the twelve readings this run used.
+- `meterIntervals`: the twelve readings this statement used.
 
 Amounts are strings so that no program reading them turns them into floating point.
 
 ## Read it back
 
 ```bash
-curl http://localhost:5254/settlement-runs/<settlementHourId>
+curl http://localhost:5254/settlement-statements/<deliveryPeriodId>
 ```
 
 ## Try to break it
 
 - Send the same file again (click the button a second time). You get `409`: that hour is already settled.
 - Remove one reading from the file and send it with a different `accountId`. You get `422`, and the message says twelve were expected. Nothing is stored.
-- Change `deliveryHour` to `14:30:00Z`. You get `422`: an hour starts on the hour.
+- Change `periodStart` to `14:30:00Z`. You get `422`: a period starts on the hour. Change `periodEnd` to `15:30:00Z` and you get `422` too: this lesson's periods are one hour long.
 
 ## Start again
 
-Click **Start again** on the page (it asks first). It deletes every settled hour and run from your local practice database, so you can repeat the lesson from the beginning. It only works on your own machine: elsewhere it is refused with `403`. From a terminal: `curl -X POST http://localhost:5254/lesson/reset`.
+Click **Start again** on the page (it asks first). It deletes every delivery period and statement from your local practice database, so you can repeat the lesson from the beginning. It only works on your own machine: elsewhere it is refused with `403`. From a terminal: `curl -X POST http://localhost:5254/lesson/reset`.
 
 ## Look in the database
 
-The run you just made is a row in `settlement_runs`. See [Look at the tables](look-at-the-tables.md) for how to open it, and look at the `inputs` column.
+The statement you just made is a row in `settlement_statements`. See [Look at the tables](look-at-the-tables.md) for how to open it, and look at the `inputs` column.

@@ -12,26 +12,28 @@ namespace EngineeringLab.Infrastructure.Persistence.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
-                name: "settlement_hours",
+                name: "delivery_periods",
                 columns: table => new
                 {
                     id = table.Column<Guid>(type: "uuid", nullable: false),
                     account_id = table.Column<string>(type: "text", nullable: false),
                     node_id = table.Column<string>(type: "text", nullable: false),
-                    delivery_hour = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false)
+                    period_start = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    period_end = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_settlement_hours", x => x.id);
+                    table.PrimaryKey("PK_delivery_periods", x => x.id);
+                    table.CheckConstraint("ck_delivery_periods_end_after_start", "period_end > period_start");
                 });
 
             migrationBuilder.CreateTable(
-                name: "settlement_runs",
+                name: "settlement_statements",
                 columns: table => new
                 {
                     id = table.Column<Guid>(type: "uuid", nullable: false),
-                    settlement_hour_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    run_version = table.Column<int>(type: "integer", nullable: false),
+                    delivery_period_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    statement_version = table.Column<int>(type: "integer", nullable: false),
                     source_file_id = table.Column<string>(type: "text", nullable: true),
                     idempotency_key = table.Column<string>(type: "text", nullable: false),
                     da_scheduled_mwh = table.Column<decimal>(type: "numeric(18,4)", precision: 18, scale: 4, nullable: false),
@@ -49,25 +51,25 @@ namespace EngineeringLab.Infrastructure.Persistence.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_settlement_runs", x => x.id);
+                    table.PrimaryKey("PK_settlement_statements", x => x.id);
                     table.ForeignKey(
-                        name: "FK_settlement_runs_settlement_hours_settlement_hour_id",
-                        column: x => x.settlement_hour_id,
-                        principalTable: "settlement_hours",
+                        name: "FK_settlement_statements_delivery_periods_delivery_period_id",
+                        column: x => x.delivery_period_id,
+                        principalTable: "delivery_periods",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_settlement_hours_account_id_node_id_delivery_hour",
-                table: "settlement_hours",
-                columns: new[] { "account_id", "node_id", "delivery_hour" },
+                name: "IX_delivery_periods_account_id_node_id_period_start",
+                table: "delivery_periods",
+                columns: new[] { "account_id", "node_id", "period_start" },
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_settlement_runs_settlement_hour_id_run_version",
-                table: "settlement_runs",
-                columns: new[] { "settlement_hour_id", "run_version" },
+                name: "IX_settlement_statements_delivery_period_id_statement_version",
+                table: "settlement_statements",
+                columns: new[] { "delivery_period_id", "statement_version" },
                 unique: true);
         }
 
@@ -75,10 +77,10 @@ namespace EngineeringLab.Infrastructure.Persistence.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "settlement_runs");
+                name: "settlement_statements");
 
             migrationBuilder.DropTable(
-                name: "settlement_hours");
+                name: "delivery_periods");
         }
     }
 }

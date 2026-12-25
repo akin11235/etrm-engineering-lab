@@ -20,7 +20,7 @@ public static class ServiceRegistration
                 ?? throw new InvalidOperationException("No connection string named 'Lab'. See appsettings.Development.json.");
             options.UseNpgsql(connection);
         });
-        services.AddScoped<ISettlementRunStore, EfSettlementRunStore>();
+        services.AddScoped<ISettlementStatementStore, EfSettlementStatementStore>();
         return services;
     }
 }

@@ -10,35 +10,36 @@ public static class SettlementEndpoints
     {
         ArgumentNullException.ThrowIfNull(app);
 
-        app.MapPost("/settlement-runs", async (SettleHourRequest request, SettlementRunService service, CancellationToken ct) =>
+        app.MapPost("/settlement-statements", async (SettlePeriodRequest request, SettlementStatementService service, CancellationToken ct) =>
         {
             try
             {
-                var hour = await service.SettleHourAsync(
-                    new SettleHourCommand(
+                var period = await service.SettlePeriodAsync(
+                    new SettlePeriodCommand(
                         request.AccountId,
                         request.NodeId,
-                        request.DeliveryHour,
+                        request.PeriodStart,
+                        request.PeriodEnd,
                         request.Trades,
                         request.DaPrice,
                         request.RtPrice,
                         request.MeterIntervals,
                         request.RtIntervalPrices),
                     ct);
-                return Results.Created($"/settlement-runs/{hour.Id}", SettlementHourResponse.From(hour));
+                return Results.Created($"/settlement-statements/{period.Id}", DeliveryPeriodResponse.From(period));
             }
             catch (InvalidSettlementInputException ex)
             {
                 return Results.Problem(detail: ex.Message, title: "The inputs cannot be settled", statusCode: StatusCodes.Status422UnprocessableEntity);
             }
-            catch (HourAlreadySettledException ex)
+            catch (PeriodAlreadySettledException ex)
             {
                 return Results.Problem(detail: ex.Message, title: "Already settled", statusCode: StatusCodes.Status409Conflict);
             }
-        }).WithName("SettleHour");
+        }).WithName("SettlePeriod");
 
         // Starting the lesson again. Switched on only on a developer machine (appsettings.Development.json).
-        app.MapPost("/lesson/reset", async (IConfiguration configuration, SettlementRunService service, CancellationToken ct) =>
+        app.MapPost("/lesson/reset", async (IConfiguration configuration, SettlementStatementService service, CancellationToken ct) =>
         {
             if (!configuration.GetValue("Lesson:AllowReset", false))
             {
@@ -52,19 +53,19 @@ public static class SettlementEndpoints
             return Results.NoContent();
         }).WithName("ResetLesson");
 
-        app.MapGet("/settlement-runs", async (SettlementRunService service, CancellationToken ct) =>
-            Results.Ok((await service.ListRecentAsync(ct)).Select(SettlementHourSummaryResponse.From)))
-            .WithName("ListSettlementHours");
+        app.MapGet("/settlement-statements", async (SettlementStatementService service, CancellationToken ct) =>
+            Results.Ok((await service.ListRecentAsync(ct)).Select(DeliveryPeriodSummaryResponse.From)))
+            .WithName("ListDeliveryPeriods");
 
-        app.MapPost("/settlement-runs/{settlementHourId:guid}/revisions", async (Guid settlementHourId, ReviseHourRequest request, SettlementRunService service, CancellationToken ct) =>
+        app.MapPost("/settlement-statements/{deliveryPeriodId:guid}/revisions", async (Guid deliveryPeriodId, ReviseStatementRequest request, SettlementStatementService service, CancellationToken ct) =>
         {
             try
             {
-                var result = await service.ReviseHourAsync(settlementHourId, request.SourceFileId, request.MeterIntervals, ct);
-                var body = SettlementRunResponse.From(result.Run);
-                return result.Created ? Results.Created($"/settlement-runs/{settlementHourId}", body) : Results.Ok(body);
+                var result = await service.ReviseStatementAsync(deliveryPeriodId, request.SourceFileId, request.MeterIntervals, ct);
+                var body = SettlementStatementResponse.From(result.Statement);
+                return result.Created ? Results.Created($"/settlement-statements/{deliveryPeriodId}", body) : Results.Ok(body);
             }
-            catch (SettlementHourNotFoundException ex)
+            catch (DeliveryPeriodNotFoundException ex)
             {
                 return Results.Problem(detail: ex.Message, title: "Not found", statusCode: StatusCodes.Status404NotFound);
             }
@@ -76,7 +77,7 @@ public static class SettlementEndpoints
             {
                 return Results.Problem(detail: ex.Message, title: "Source file conflict", statusCode: StatusCodes.Status409Conflict);
             }
-        }).WithName("ReviseHour");
+        }).WithName("ReviseStatement");
 
         // The sample request from the lesson folder, embedded in the app so the page and the lesson text share one file.
         app.MapGet("/samples/{name}", (string name) =>
@@ -91,13 +92,13 @@ public static class SettlementEndpoints
         app.MapGet("/data-model", (LabDbContext db) => Results.Ok(DataModelDescriber.Describe(db)))
             .WithName("DataModel");
 
-        app.MapGet("/settlement-runs/{settlementHourId:guid}", async (Guid settlementHourId, SettlementRunService service, CancellationToken ct) =>
+        app.MapGet("/settlement-statements/{deliveryPeriodId:guid}", async (Guid deliveryPeriodId, SettlementStatementService service, CancellationToken ct) =>
         {
-            var hour = await service.GetAsync(settlementHourId, ct);
-            return hour is null
-                ? Results.Problem(detail: $"No settlement hour {settlementHourId}", title: "Not found", statusCode: StatusCodes.Status404NotFound)
-                : Results.Ok(SettlementHourResponse.From(hour));
-        }).WithName("GetSettlementHour");
+            var period = await service.GetAsync(deliveryPeriodId, ct);
+            return period is null
+                ? Results.Problem(detail: $"No delivery period {deliveryPeriodId}", title: "Not found", statusCode: StatusCodes.Status404NotFound)
+                : Results.Ok(DeliveryPeriodResponse.From(period));
+        }).WithName("GetDeliveryPeriod");
 
         return app;
     }

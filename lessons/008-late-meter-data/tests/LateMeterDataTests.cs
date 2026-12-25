@@ -14,16 +14,16 @@ public class LateMeterDataTests(LessonApi api)
 {
     private async Task<Guid> SettleHour()
     {
-        var created = await api.Client.PostAsJsonAsync("/settlement-runs", SampleHour.Request(SampleHour.NewAccount()));
+        var created = await api.Client.PostAsJsonAsync("/settlement-statements", SampleHour.Request(SampleHour.NewAccount()));
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
-        return (await Json(created)).GetProperty("settlementHourId").GetGuid();
+        return (await Json(created)).GetProperty("deliveryPeriodId").GetGuid();
     }
 
     private Task<HttpResponseMessage> SendFile(Guid hourId, string fileId, decimal metered = 104m, int readings = 12) =>
-        api.Client.PostAsJsonAsync($"/settlement-runs/{hourId}/revisions", SampleHour.Revision(fileId, metered, readings));
+        api.Client.PostAsJsonAsync($"/settlement-statements/{hourId}/revisions", SampleHour.Revision(fileId, metered, readings));
 
     private async Task<JsonElement> Runs(Guid hourId) =>
-        (await Json(await api.Client.GetAsync($"/settlement-runs/{hourId}"))).GetProperty("runs");
+        (await Json(await api.Client.GetAsync($"/settlement-statements/{hourId}"))).GetProperty("statements");
 
     private static async Task<JsonElement> Json(HttpResponseMessage response)
     {
@@ -40,7 +40,7 @@ public class LateMeterDataTests(LessonApi api)
         var hourId = await SettleHour();
 
         var run = Assert.Single((await Runs(hourId)).EnumerateArray());
-        Assert.Equal(1, run.GetProperty("runVersion").GetInt32());
+        Assert.Equal(1, run.GetProperty("statementVersion").GetInt32());
         Assert.Equal("4000.0000", run.GetProperty("netSettlementCad").GetString());
     }
 
@@ -54,7 +54,7 @@ public class LateMeterDataTests(LessonApi api)
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         var run = await Json(response);
-        Assert.Equal(2, run.GetProperty("runVersion").GetInt32());
+        Assert.Equal(2, run.GetProperty("statementVersion").GetInt32());
         Assert.Equal("4200.0000", run.GetProperty("netSettlementCad").GetString());
         Assert.Equal("200.0000", run.GetProperty("restatementDeltaCad").GetString());
     }
@@ -132,7 +132,7 @@ public class LateMeterDataTests(LessonApi api)
 
         Assert.Equal(HttpStatusCode.OK, repeat.StatusCode);
         var again = await Json(repeat);
-        Assert.Equal(2, again.GetProperty("runVersion").GetInt32());
+        Assert.Equal(2, again.GetProperty("statementVersion").GetInt32());
         Assert.Equal("200.0000", again.GetProperty("restatementDeltaCad").GetString());
         Assert.Equal(first.GetProperty("recordedAt").GetString(), again.GetProperty("recordedAt").GetString());
     }
@@ -164,7 +164,7 @@ public class LateMeterDataTests(LessonApi api)
             sourceFileId = "FILE-A",
             meterIntervals = SampleHour.MeterIntervals(104m).Reverse().ToArray(),
         };
-        var repeat = await api.Client.PostAsJsonAsync($"/settlement-runs/{hourId}/revisions", reordered);
+        var repeat = await api.Client.PostAsJsonAsync($"/settlement-statements/{hourId}/revisions", reordered);
 
         Assert.Equal(HttpStatusCode.OK, repeat.StatusCode);
         Assert.Equal(first.GetProperty("recordedAt").GetString(), (await Json(repeat)).GetProperty("recordedAt").GetString());

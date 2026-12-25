@@ -11,9 +11,9 @@ namespace EngineeringLab.Infrastructure.Persistence.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateIndex(
-                name: "ux_settlement_runs_hour_source_file",
-                table: "settlement_runs",
-                columns: new[] { "settlement_hour_id", "source_file_id" },
+                name: "ux_settlement_statements_period_source_file",
+                table: "settlement_statements",
+                columns: new[] { "delivery_period_id", "source_file_id" },
                 unique: true);
         }
 
@@ -21,8 +21,8 @@ namespace EngineeringLab.Infrastructure.Persistence.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropIndex(
-                name: "ux_settlement_runs_hour_source_file",
-                table: "settlement_runs");
+                name: "ux_settlement_statements_period_source_file",
+                table: "settlement_statements");
         }
     }
 }

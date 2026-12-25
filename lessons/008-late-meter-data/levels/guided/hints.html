@@ -1,17 +1,17 @@
     <div><h2>Stuck? Hints, one at a time</h2>
       <p class="note">Guided: these go from the symptom to the answer. Open one, try it, and only then open the next.</p>
-      <details><summary>Hint 1: start from the symptom</summary><p style="margin-top:6px">Run the bug in the <strong>live app</strong> and look at the "Source file" line of each run. Run 2 and run 3 share the same one. That repeated value is your clue: the system has seen this file before and does not remember it.</p></details>
+      <details><summary>Hint 1: start from the symptom</summary><p style="margin-top:6px">Run the bug in the <strong>live app</strong> and look at the "Source file" line of each statement. Statement 2 and statement 3 share the same one. That repeated value is your clue: the system has seen this file before and does not remember it.</p></details>
       <details><summary>Hint 2: where to look</summary>
         <ul style="margin-top:6px">
-          <li><span class="mono">src/EngineeringLab.Application/Settlement/SettlementRunService.cs</span>, the method <span class="mono">ReviseHourAsync</span>. This is where a corrected file becomes a new run.</li>
+          <li><span class="mono">src/EngineeringLab.Application/Settlement/SettlementStatementService.cs</span>, the method <span class="mono">ReviseStatementAsync</span>. This is where a corrected file becomes a new statement.</li>
           <li><span class="mono">src/EngineeringLab.Api/Settlement/SettlementEndpoints.cs</span>. This is where an answer becomes a status code (201, 404, 422).</li>
           <li><span class="mono">src/EngineeringLab.Infrastructure/Persistence/LabDbContext.cs</span>. This is where the tables are described.</li></ul></details>
-      <details><summary>Hint 3: step 1, recognise a repeat</summary><p style="margin-top:6px">After <span class="mono">ReviseHourAsync</span> loads the hour, it holds every run so far. Does any of them come from this source file id? Add that look before the method creates the next run.</p></details>
+      <details><summary>Hint 3: step 1, recognise a repeat</summary><p style="margin-top:6px">After <span class="mono">ReviseStatementAsync</span> loads the hour, it holds every statement so far. Does any of them come from this source file id? Add that look before the method creates the next statement.</p></details>
       <details><summary>Hint 4: step 2, decide what to answer</summary>
         <ul style="margin-top:6px">
-          <li><strong>Same readings:</strong> return that run and tell the caller it was a repeat, so the endpoint can answer <strong>200</strong> instead of 201. "Same" means every interval has the same start time and value, in any order.</li>
+          <li><strong>Same readings:</strong> return that statement and tell the caller it was a repeat, so the endpoint can answer <strong>200</strong> instead of 201. "Same" means every interval has the same start time and value, in any order.</li>
           <li><strong>Different readings:</strong> refuse it as a conflict. The endpoint answers <strong>409</strong>.</li></ul>
-        <p>The method returns only the run, so the endpoint cannot tell a new run from a repeat. Change what it returns, for example the run plus whether it was created. Add a new kind of error for the conflict, and look at how the endpoint file already maps errors to 404 and 422.</p></details>
+        <p>The method returns only the statement, so the endpoint cannot tell a new statement from a repeat. Change what it returns, for example the statement plus whether it was created. Add a new kind of error for the conflict, and look at how the endpoint file already maps errors to 404 and 422.</p></details>
       <details><summary>Hint 5: step 3, make the database enforce it too</summary><p style="margin-top:6px">Two copies can arrive at the same moment, and both can pass your check before either is saved. Add a unique rule on the hour plus the source file id in <span class="mono">LabDbContext.cs</span>. Then create the migration:</p>
         <pre>dotnet tool restore
 dotnet ef migrations add NameYourChange --project src/EngineeringLab.Infrastructure</pre>

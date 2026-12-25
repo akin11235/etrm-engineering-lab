@@ -1,7 +1,7 @@
 You are done. Here is what you just did.
 
   1. The check in your code.
-     When a corrected file arrives, you look for a run that already came from that
+     When a corrected file arrives, you look for a statement that already came from that
      file id. If there is one, you answer with it instead of making another. This
      is what makes an ordinary retry safe. Readings count as the same in any order.
 
@@ -10,7 +10,7 @@ You are done. Here is what you just did.
      check in your code before either is saved, so that check alone is not enough.
      Something that cannot be raced has to decide. The usual answer is a unique rule
      in the database, with the loser answered as a repeat.
-     Check 11 sent twenty copies at once, five times, and each time exactly one run
+     Check 11 sent twenty copies at once, five times, and each time exactly one statement
      was made. A pass is strong evidence, not proof, because a race can get lucky.
 
   3. The 409.
@@ -22,6 +22,6 @@ Why it matters: every duplicate statement has to be explained to a customer, and
 may already have been invoiced. When a retry is safe, a sender can keep retrying
 until it gets an answer, and nobody has to clean up afterwards.
 
-Left out on purpose: deleting or correcting a run that already exists, and how a
+Left out on purpose: deleting or correcting a statement that already exists, and how a
 real market operator treats revised meter data. Those market rules are not yet checked
 against the operator's published rules.

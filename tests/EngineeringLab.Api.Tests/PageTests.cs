@@ -38,15 +38,15 @@ public class PageTests(ApiFixture api)
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         using var model = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         var tables = model.RootElement.GetProperty("tables").EnumerateArray().ToDictionary(t => t.GetProperty("name").GetString()!);
-        Assert.Equal(["settlement_hours", "settlement_runs"], tables.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal(["delivery_periods", "settlement_statements"], tables.Keys.Order(StringComparer.Ordinal));
 
-        var net = tables["settlement_runs"].GetProperty("columns").EnumerateArray()
+        var net = tables["settlement_statements"].GetProperty("columns").EnumerateArray()
             .Single(c => c.GetProperty("name").GetString() == "net_settlement_cad");
         Assert.Equal("numeric(18,4)", net.GetProperty("type").GetString());
 
         var link = Assert.Single(model.RootElement.GetProperty("foreignKeys").EnumerateArray());
-        Assert.Equal("settlement_runs", link.GetProperty("fromTable").GetString());
-        Assert.Equal("settlement_hours", link.GetProperty("toTable").GetString());
+        Assert.Equal("settlement_statements", link.GetProperty("fromTable").GetString());
+        Assert.Equal("delivery_periods", link.GetProperty("toTable").GetString());
     }
 
     [Theory]

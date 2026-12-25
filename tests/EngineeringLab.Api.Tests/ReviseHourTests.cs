@@ -11,18 +11,18 @@ public class ReviseHourTests(ApiFixture api)
     private async Task<(Guid HourId, string Account)> SettledHour()
     {
         var account = SampleHour.NewAccount();
-        var created = await api.Client.PostAsJsonAsync("/settlement-runs", SampleHour.Request(account));
+        var created = await api.Client.PostAsJsonAsync("/settlement-statements", SampleHour.Request(account));
         using var body = JsonDocument.Parse(await created.Content.ReadAsStringAsync());
-        return (body.RootElement.GetProperty("settlementHourId").GetGuid(), account);
+        return (body.RootElement.GetProperty("deliveryPeriodId").GetGuid(), account);
     }
 
     private Task<HttpResponseMessage> Revise(Guid hourId, string fileId, decimal metered = 104m, int readings = 12) =>
-        api.Client.PostAsJsonAsync($"/settlement-runs/{hourId}/revisions", SampleHour.Revision(fileId, metered, readings));
+        api.Client.PostAsJsonAsync($"/settlement-statements/{hourId}/revisions", SampleHour.Revision(fileId, metered, readings));
 
     private async Task<JsonElement> Runs(Guid hourId)
     {
-        using var doc = JsonDocument.Parse(await api.Client.GetStringAsync($"/settlement-runs/{hourId}"));
-        return doc.RootElement.GetProperty("runs").Clone();
+        using var doc = JsonDocument.Parse(await api.Client.GetStringAsync($"/settlement-statements/{hourId}"));
+        return doc.RootElement.GetProperty("statements").Clone();
     }
 
     [Fact]
@@ -34,7 +34,7 @@ public class ReviseHourTests(ApiFixture api)
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         using var run = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
-        Assert.Equal(2, run.RootElement.GetProperty("runVersion").GetInt32());
+        Assert.Equal(2, run.RootElement.GetProperty("statementVersion").GetInt32());
         Assert.Equal("4200.0000", run.RootElement.GetProperty("netSettlementCad").GetString());
         Assert.Equal("200.0000", run.RootElement.GetProperty("imbalanceChargeCad").GetString());
         Assert.Equal("200.0000", run.RootElement.GetProperty("restatementDeltaCad").GetString());
@@ -76,7 +76,7 @@ public class ReviseHourTests(ApiFixture api)
         await Revise(hourId, "FILE-A");
 
         await using var db = api.NewContext();
-        var second = await db.SettlementRuns.SingleAsync(r => r.SettlementHour!.AccountId == account && r.RunVersion == 2);
+        var second = await db.SettlementStatements.SingleAsync(r => r.DeliveryPeriod!.AccountId == account && r.StatementVersion == 2);
         using var inputs = JsonDocument.Parse(second.InputsJson);
 
         Assert.Equal("T-1", inputs.RootElement.GetProperty("trades")[0].GetProperty("tradeId").GetString());

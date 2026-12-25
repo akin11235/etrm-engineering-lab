@@ -24,27 +24,28 @@ Then list the tables and look at one:
 
 ```
 \dt
-\d settlement_runs
+\d settlement_statements
 ```
 
 ## The data model
 
 ```mermaid
 erDiagram
-    settlement_hours ||--o{ settlement_runs : "has runs"
+    delivery_periods ||--o{ settlement_statements : "has statements"
 
-    settlement_hours {
+    delivery_periods {
         uuid id PK
         text account_id
         text node_id
-        timestamptz delivery_hour "unique with account and node"
+        timestamptz period_start "unique with account and node"
+        timestamptz period_end "one hour after the start"
     }
 
-    settlement_runs {
+    settlement_statements {
         uuid id PK
-        uuid settlement_hour_id FK
-        int run_version "unique with the hour"
-        text source_file_id "null for the first run"
+        uuid delivery_period_id FK
+        int statement_version "unique with the period"
+        text source_file_id "null for the first statement"
         text idempotency_key
         numeric da_scheduled_mwh
         numeric rt_actual_mwh
@@ -55,21 +56,21 @@ erDiagram
         numeric imbalance_charge_cad
         numeric fin_swap_pnl_cad
         numeric net_settlement_cad "what the account owes"
-        numeric restatement_delta_cad "change from the prior run"
+        numeric restatement_delta_cad "change from the prior statement"
         jsonb inputs "trades, prices, meter readings used"
         timestamptz recorded_at
     }
 ```
 
-One hour has many runs. Run 1 is the first calculation, run 2 is the one after a corrected meter file, and so on.
+One delivery period has many settlement statements. Statement 1 is the first calculation, statement 2 is the one after a corrected meter file, and so on. A delivery period is the usage being settled: one account at one node for one interval, here one hour (twelve five-minute readings). A settlement statement is one calculation of it.
 
 ## What you are looking at
 
 There are two tables.
 
-- **`settlement_hours`** has one row for each account, node and delivery hour. It is the thing being settled.
-- **`settlement_runs`** has one row for each time that hour was calculated. A corrected meter file produces a new row. Nothing is ever overwritten, so the first calculation can always be explained later.
+- **`delivery_periods`** has one row for each account, node and delivery period, with its start and end. It is the thing being settled.
+- **`settlement_statements`** has one row for each time that period was calculated. A corrected meter file produces a new row. Nothing is ever overwritten, so the first calculation can always be explained later.
 
-Each run row holds the statement figures (`net_settlement_cad` is what the account owes) and an `inputs` column with the exact trades, prices and meter readings that were used. Money columns are `numeric(18,4)`: exact decimals with four places, never floating point.
+Each statement row holds the statement figures (`net_settlement_cad` is what the account owes) and an `inputs` column with the exact trades, prices and meter readings that were used. Money columns are `numeric(18,4)`: exact decimals with four places, never floating point.
 
-Each hour can have only one run for each version number, and the database refuses a second.
+Each delivery period can have only one statement for each version number, and the database refuses a second.

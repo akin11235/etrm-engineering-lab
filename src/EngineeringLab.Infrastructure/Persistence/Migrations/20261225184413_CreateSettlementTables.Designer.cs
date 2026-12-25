@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace EngineeringLab.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(LabDbContext))]
-    [Migration("20261223233125_CreateSettlementTables")]
+    [Migration("20261225184413_CreateSettlementTables")]
     partial class CreateSettlementTables
     {
         /// <inheritdoc />
@@ -25,7 +25,7 @@ namespace EngineeringLab.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("EngineeringLab.Infrastructure.Persistence.SettlementHourRow", b =>
+            modelBuilder.Entity("EngineeringLab.Infrastructure.Persistence.DeliveryPeriodRow", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -37,24 +37,31 @@ namespace EngineeringLab.Infrastructure.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("account_id");
 
-                    b.Property<DateTimeOffset>("DeliveryHour")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("delivery_hour");
-
                     b.Property<string>("NodeId")
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("node_id");
 
+                    b.Property<DateTimeOffset>("PeriodEnd")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("period_end");
+
+                    b.Property<DateTimeOffset>("PeriodStart")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("period_start");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("AccountId", "NodeId", "DeliveryHour")
+                    b.HasIndex("AccountId", "NodeId", "PeriodStart")
                         .IsUnique();
 
-                    b.ToTable("settlement_hours", (string)null);
+                    b.ToTable("delivery_periods", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_delivery_periods_end_after_start", "period_end > period_start");
+                        });
                 });
 
-            modelBuilder.Entity("EngineeringLab.Infrastructure.Persistence.SettlementRunRow", b =>
+            modelBuilder.Entity("EngineeringLab.Infrastructure.Persistence.SettlementStatementRow", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -75,6 +82,10 @@ namespace EngineeringLab.Infrastructure.Persistence.Migrations
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)")
                         .HasColumnName("da_scheduled_mwh");
+
+                    b.Property<Guid>("DeliveryPeriodId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("delivery_period_id");
 
                     b.Property<decimal>("FinSwapPnlCad")
                         .HasPrecision(18, 4)
@@ -125,40 +136,36 @@ namespace EngineeringLab.Infrastructure.Persistence.Migrations
                         .HasColumnType("numeric(18,4)")
                         .HasColumnName("rt_lmp");
 
-                    b.Property<int>("RunVersion")
-                        .HasColumnType("integer")
-                        .HasColumnName("run_version");
-
-                    b.Property<Guid>("SettlementHourId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("settlement_hour_id");
-
                     b.Property<string>("SourceFileId")
                         .HasColumnType("text")
                         .HasColumnName("source_file_id");
 
+                    b.Property<int>("StatementVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("statement_version");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("SettlementHourId", "RunVersion")
+                    b.HasIndex("DeliveryPeriodId", "StatementVersion")
                         .IsUnique();
 
-                    b.ToTable("settlement_runs", (string)null);
+                    b.ToTable("settlement_statements", (string)null);
                 });
 
-            modelBuilder.Entity("EngineeringLab.Infrastructure.Persistence.SettlementRunRow", b =>
+            modelBuilder.Entity("EngineeringLab.Infrastructure.Persistence.SettlementStatementRow", b =>
                 {
-                    b.HasOne("EngineeringLab.Infrastructure.Persistence.SettlementHourRow", "SettlementHour")
-                        .WithMany("Runs")
-                        .HasForeignKey("SettlementHourId")
+                    b.HasOne("EngineeringLab.Infrastructure.Persistence.DeliveryPeriodRow", "DeliveryPeriod")
+                        .WithMany("Statements")
+                        .HasForeignKey("DeliveryPeriodId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("SettlementHour");
+                    b.Navigation("DeliveryPeriod");
                 });
 
-            modelBuilder.Entity("EngineeringLab.Infrastructure.Persistence.SettlementHourRow", b =>
+            modelBuilder.Entity("EngineeringLab.Infrastructure.Persistence.DeliveryPeriodRow", b =>
                 {
-                    b.Navigation("Runs");
+                    b.Navigation("Statements");
                 });
 #pragma warning restore 612, 618
         }

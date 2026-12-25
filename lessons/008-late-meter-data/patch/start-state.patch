@@ -1,20 +1,20 @@
 diff --git a/src/EngineeringLab.Api/Settlement/SettlementEndpoints.cs b/src/EngineeringLab.Api/Settlement/SettlementEndpoints.cs
-index bb0dc8e..af3be42 100644
+index 2ed3fef..916d798 100644
 --- a/src/EngineeringLab.Api/Settlement/SettlementEndpoints.cs
 +++ b/src/EngineeringLab.Api/Settlement/SettlementEndpoints.cs
-@@ -60,9 +60,8 @@ public static class SettlementEndpoints
+@@ -61,9 +61,8 @@ public static class SettlementEndpoints
          {
              try
              {
--                var result = await service.ReviseHourAsync(settlementHourId, request.SourceFileId, request.MeterIntervals, ct);
--                var body = SettlementRunResponse.From(result.Run);
--                return result.Created ? Results.Created($"/settlement-runs/{settlementHourId}", body) : Results.Ok(body);
-+                var run = await service.ReviseHourAsync(settlementHourId, request.SourceFileId, request.MeterIntervals, ct);
-+                return Results.Created($"/settlement-runs/{settlementHourId}", SettlementRunResponse.From(run));
+-                var result = await service.ReviseStatementAsync(deliveryPeriodId, request.SourceFileId, request.MeterIntervals, ct);
+-                var body = SettlementStatementResponse.From(result.Statement);
+-                return result.Created ? Results.Created($"/settlement-statements/{deliveryPeriodId}", body) : Results.Ok(body);
++                var statement = await service.ReviseStatementAsync(deliveryPeriodId, request.SourceFileId, request.MeterIntervals, ct);
++                return Results.Created($"/settlement-statements/{deliveryPeriodId}", SettlementStatementResponse.From(statement));
              }
-             catch (SettlementHourNotFoundException ex)
+             catch (DeliveryPeriodNotFoundException ex)
              {
-@@ -72,10 +71,6 @@ public static class SettlementEndpoints
+@@ -73,10 +72,6 @@ public static class SettlementEndpoints
              {
                  return Results.Problem(detail: ex.Message, title: "The inputs cannot be settled", statusCode: StatusCodes.Status422UnprocessableEntity);
              }
@@ -22,31 +22,31 @@ index bb0dc8e..af3be42 100644
 -            {
 -                return Results.Problem(detail: ex.Message, title: "Source file conflict", statusCode: StatusCodes.Status409Conflict);
 -            }
-         }).WithName("ReviseHour");
+         }).WithName("ReviseStatement");
  
          // The sample request from the lesson folder, embedded in the app so the page and the lesson text share one file.
-diff --git a/src/EngineeringLab.Application/Settlement/SettlementRunService.cs b/src/EngineeringLab.Application/Settlement/SettlementRunService.cs
-index 1314df5..e6c6c47 100644
---- a/src/EngineeringLab.Application/Settlement/SettlementRunService.cs
-+++ b/src/EngineeringLab.Application/Settlement/SettlementRunService.cs
-@@ -39,10 +39,9 @@ public sealed class SettlementRunService(ISettlementRunStore store, TimeProvider
+diff --git a/src/EngineeringLab.Application/Settlement/SettlementStatementService.cs b/src/EngineeringLab.Application/Settlement/SettlementStatementService.cs
+index a0828ac..fef107d 100644
+--- a/src/EngineeringLab.Application/Settlement/SettlementStatementService.cs
++++ b/src/EngineeringLab.Application/Settlement/SettlementStatementService.cs
+@@ -46,10 +46,9 @@ public sealed class SettlementStatementService(ISettlementStatementStore store,
  
      /// <summary>
-     /// A corrected meter file arrives for an hour that was already settled. Settles the hour again with the new readings,
--    /// as the next run, and records the difference from the run before it. A file already received is not applied twice:
--    /// the run it produced is returned. The same file id with different readings is refused.
-+    /// as the next run, and records the difference from the run before it.
+     /// A corrected meter file arrives for a delivery period that was already settled. Settles the period again with the new
+-    /// readings, as the next statement, and records the difference from the statement before it. A file already received is not
+-    /// applied twice: the statement it produced is returned. The same file id with different readings is refused.
++    /// readings, as the next statement, and records the difference from the statement before it.
      /// </summary>
--    public async Task<RevisionResult> ReviseHourAsync(
-+    public async Task<StoredRun> ReviseHourAsync(
-         Guid settlementHourId,
+-    public async Task<RevisionResult> ReviseStatementAsync(
++    public async Task<StoredStatement> ReviseStatementAsync(
+         Guid deliveryPeriodId,
          string sourceFileId,
          IReadOnlyList<MeterInterval> meterIntervals,
-@@ -72,48 +71,9 @@ public sealed class SettlementRunService(ISettlementRunStore store, TimeProvider
+@@ -79,48 +78,9 @@ public sealed class SettlementStatementService(ISettlementStatementStore store,
              rtIntervalPrices: inputs.RtIntervalPrices);
          var delta = SettlementEngine.CalculateRestatementDelta(prior.Statement, statement);
  
--        var already = hour.Runs.FirstOrDefault(r => r.SourceFileId == sourceFileId);
+-        var already = period.Statements.FirstOrDefault(s => s.SourceFileId == sourceFileId);
 -        if (already is not null)
 -        {
 -            return Received(already, sourceFileId, meterIntervals);
@@ -55,24 +55,24 @@ index 1314df5..e6c6c47 100644
 -        // The database keeps microseconds. Rounding here means the answer to a repeat, read back from the database,
 -        // is identical to the answer given the first time.
 -        var recordedAt = new DateTimeOffset(clock.GetUtcNow().Ticks / 10 * 10, TimeSpan.Zero);
--        var run = new StoredRun(statement, sourceFileId, delta, inputs, recordedAt);
+-        var stored = new StoredStatement(statement, sourceFileId, delta, inputs, recordedAt);
 -        try
 -        {
--            await store.AddRunAsync(settlementHourId, run, cancellationToken);
--            return new RevisionResult(run, Created: true);
+-            await store.AddStatementAsync(deliveryPeriodId, stored, cancellationToken);
+-            return new RevisionResult(stored, Created: true);
 -        }
 -        catch (DuplicateSourceFileException)
 -        {
 -            // The same file arrived twice at once and the other request stored it first. Answer as if we had seen it earlier.
--            var latest = await store.FindAsync(settlementHourId, cancellationToken)
--                ?? throw new SettlementHourNotFoundException($"No settlement hour {settlementHourId}");
--            var stored = latest.Runs.FirstOrDefault(r => r.SourceFileId == sourceFileId)
--                ?? throw new SourceFileConflictException("Another correction was applied to this hour at the same moment. Send the file again.");
--            return Received(stored, sourceFileId, meterIntervals);
+-            var latest = await store.FindAsync(deliveryPeriodId, cancellationToken)
+-                ?? throw new DeliveryPeriodNotFoundException($"No delivery period {deliveryPeriodId}");
+-            var existing = latest.Statements.FirstOrDefault(s => s.SourceFileId == sourceFileId)
+-                ?? throw new SourceFileConflictException("Another correction was applied to this period at the same moment. Send the file again.");
+-            return Received(existing, sourceFileId, meterIntervals);
 -        }
 -    }
 -
--    private static RevisionResult Received(StoredRun existing, string sourceFileId, IReadOnlyList<MeterInterval> meterIntervals) =>
+-    private static RevisionResult Received(StoredStatement existing, string sourceFileId, IReadOnlyList<MeterInterval> meterIntervals) =>
 -        SameReadings(existing.Inputs.MeterIntervals, meterIntervals)
 -            ? new RevisionResult(existing, Created: false)
 -            : throw new SourceFileConflictException($"Source file {sourceFileId} was already received with different readings");
@@ -88,45 +88,45 @@ index 1314df5..e6c6c47 100644
 -        return stored.OrderBy(m => m.IntervalStart.UtcDateTime)
 -            .Zip(received.OrderBy(m => m.IntervalStart.UtcDateTime), (a, b) => a.IntervalStart == b.IntervalStart && a.ActualMwh == b.ActualMwh)
 -            .All(same => same);
-+        var run = new StoredRun(statement, sourceFileId, delta, inputs, clock.GetUtcNow());
-+        await store.AddRunAsync(settlementHourId, run, cancellationToken);
-+        return run;
++        var stored = new StoredStatement(statement, sourceFileId, delta, inputs, clock.GetUtcNow());
++        await store.AddStatementAsync(deliveryPeriodId, stored, cancellationToken);
++        return stored;
      }
  
      public Task ResetAllAsync(CancellationToken cancellationToken) => store.ResetAllAsync(cancellationToken);
 diff --git a/src/EngineeringLab.Application/Settlement/Types.cs b/src/EngineeringLab.Application/Settlement/Types.cs
-index 4288e0d..9443563 100644
+index df4fd51..4c51ed5 100644
 --- a/src/EngineeringLab.Application/Settlement/Types.cs
 +++ b/src/EngineeringLab.Application/Settlement/Types.cs
-@@ -46,15 +46,6 @@ public sealed record StoredHourSummary(
-     int RunCount,
+@@ -49,15 +49,6 @@ public sealed record StoredPeriodSummary(
+     int StatementCount,
      decimal LatestNetSettlementCad);
  
--/// <summary>The outcome of a corrected file: the run it belongs to, and whether this call created it.</summary>
--public sealed record RevisionResult(StoredRun Run, bool Created);
+-/// <summary>The outcome of a corrected file: the statement it belongs to, and whether this call created it.</summary>
+-public sealed record RevisionResult(StoredStatement Statement, bool Created);
 -
--/// <summary>A source file id has already been received for this hour, with different readings.</summary>
+-/// <summary>A source file id has already been received for this delivery period, with different readings.</summary>
 -public sealed class SourceFileConflictException(string message) : Exception(message);
 -
--/// <summary>The store found that this hour already has a run from this source file. Another request got there first.</summary>
+-/// <summary>The store found that this delivery period already has a statement from this source file. Another request got there first.</summary>
 -public sealed class DuplicateSourceFileException : Exception;
 -
- /// <summary>There is no settlement hour with that id.</summary>
- public sealed class SettlementHourNotFoundException(string message) : Exception(message);
+ /// <summary>There is no delivery period with that id.</summary>
+ public sealed class DeliveryPeriodNotFoundException(string message) : Exception(message);
  
-diff --git a/src/EngineeringLab.Infrastructure/Persistence/EfSettlementRunStore.cs b/src/EngineeringLab.Infrastructure/Persistence/EfSettlementRunStore.cs
-index 6b82738..18c03dd 100644
---- a/src/EngineeringLab.Infrastructure/Persistence/EfSettlementRunStore.cs
-+++ b/src/EngineeringLab.Infrastructure/Persistence/EfSettlementRunStore.cs
-@@ -57,15 +57,7 @@ public sealed class EfSettlementRunStore(LabDbContext db) : ISettlementRunStore
-     public async Task AddRunAsync(Guid settlementHourId, StoredRun run, CancellationToken cancellationToken)
+diff --git a/src/EngineeringLab.Infrastructure/Persistence/EfSettlementStatementStore.cs b/src/EngineeringLab.Infrastructure/Persistence/EfSettlementStatementStore.cs
+index ea135ff..f7a74c1 100644
+--- a/src/EngineeringLab.Infrastructure/Persistence/EfSettlementStatementStore.cs
++++ b/src/EngineeringLab.Infrastructure/Persistence/EfSettlementStatementStore.cs
+@@ -59,15 +59,7 @@ public sealed class EfSettlementStatementStore(LabDbContext db) : ISettlementSta
+     public async Task AddStatementAsync(Guid deliveryPeriodId, StoredStatement statement, CancellationToken cancellationToken)
      {
-         db.SettlementRuns.Add(ToRow(settlementHourId, run));
+         db.SettlementStatements.Add(ToRow(deliveryPeriodId, statement));
 -        try
 -        {
 -            await db.SaveChangesAsync(cancellationToken);
 -        }
--        // Two copies of one file arriving together race for the same run version, so the loser can hit either unique index.
+-        // Two copies of one file arriving together race for the same statement version, so the loser can hit either unique index.
 -        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
 -        {
 -            throw new DuplicateSourceFileException();
@@ -134,35 +134,35 @@ index 6b82738..18c03dd 100644
 +        await db.SaveChangesAsync(cancellationToken);
      }
  
-     public async Task<IReadOnlyList<StoredHourSummary>> ListRecentAsync(int limit, CancellationToken cancellationToken)
+     public async Task<IReadOnlyList<StoredPeriodSummary>> ListRecentAsync(int limit, CancellationToken cancellationToken)
 diff --git a/src/EngineeringLab.Infrastructure/Persistence/LabDbContext.cs b/src/EngineeringLab.Infrastructure/Persistence/LabDbContext.cs
-index bdd3f6f..08d8fe8 100644
+index 4eca02b..3bcf4e0 100644
 --- a/src/EngineeringLab.Infrastructure/Persistence/LabDbContext.cs
 +++ b/src/EngineeringLab.Infrastructure/Persistence/LabDbContext.cs
 @@ -4,8 +4,6 @@ namespace EngineeringLab.Infrastructure.Persistence;
  
  public sealed class LabDbContext(DbContextOptions<LabDbContext> options) : DbContext(options)
  {
--    public const string SourceFileIndexName = "ux_settlement_runs_hour_source_file";
+-    public const string SourceFileIndexName = "ux_settlement_statements_period_source_file";
 -
-     public DbSet<SettlementHourRow> SettlementHours => Set<SettlementHourRow>();
-     public DbSet<SettlementRunRow> SettlementRuns => Set<SettlementRunRow>();
+     public DbSet<DeliveryPeriodRow> DeliveryPeriods => Set<DeliveryPeriodRow>();
+     public DbSet<SettlementStatementRow> SettlementStatements => Set<SettlementStatementRow>();
  
-@@ -48,8 +46,6 @@ public sealed class LabDbContext(DbContextOptions<LabDbContext> options) : DbCon
+@@ -49,8 +47,6 @@ public sealed class LabDbContext(DbContextOptions<LabDbContext> options) : DbCon
  
-             e.HasOne(x => x.SettlementHour).WithMany(h => h.Runs).HasForeignKey(x => x.SettlementHourId).OnDelete(DeleteBehavior.Restrict);
-             // One run per version per hour.
--            // And one run per source file per hour: a meter file that arrives again must not create another run.
--            e.HasIndex(x => new { x.SettlementHourId, x.SourceFileId }).IsUnique().HasDatabaseName(SourceFileIndexName);
-             e.HasIndex(x => new { x.SettlementHourId, x.RunVersion }).IsUnique();
+             e.HasOne(x => x.DeliveryPeriod).WithMany(p => p.Statements).HasForeignKey(x => x.DeliveryPeriodId).OnDelete(DeleteBehavior.Restrict);
+             // One statement per version per delivery period.
+-            // And one statement per source file per period: a meter file that arrives again must not create another statement.
+-            e.HasIndex(x => new { x.DeliveryPeriodId, x.SourceFileId }).IsUnique().HasDatabaseName(SourceFileIndexName);
+             e.HasIndex(x => new { x.DeliveryPeriodId, x.StatementVersion }).IsUnique();
          });
      }
-diff --git a/src/EngineeringLab.Infrastructure/Persistence/Migrations/20261224144118_OneRunPerSourceFile.Designer.cs b/src/EngineeringLab.Infrastructure/Persistence/Migrations/20261224144118_OneRunPerSourceFile.Designer.cs
+diff --git a/src/EngineeringLab.Infrastructure/Persistence/Migrations/20261225184419_OneRunPerSourceFile.Designer.cs b/src/EngineeringLab.Infrastructure/Persistence/Migrations/20261225184419_OneRunPerSourceFile.Designer.cs
 deleted file mode 100644
-index c50e184..0000000
---- a/src/EngineeringLab.Infrastructure/Persistence/Migrations/20261224144118_OneRunPerSourceFile.Designer.cs
+index d5c5178..0000000
+--- a/src/EngineeringLab.Infrastructure/Persistence/Migrations/20261225184419_OneRunPerSourceFile.Designer.cs
 +++ /dev/null
-@@ -1,170 +0,0 @@
+@@ -1,177 +0,0 @@
 -﻿// <auto-generated />
 -using System;
 -using EngineeringLab.Infrastructure.Persistence;
@@ -177,7 +177,7 @@ index c50e184..0000000
 -namespace EngineeringLab.Infrastructure.Persistence.Migrations
 -{
 -    [DbContext(typeof(LabDbContext))]
--    [Migration("20261224144118_OneRunPerSourceFile")]
+-    [Migration("20261225184419_OneRunPerSourceFile")]
 -    partial class OneRunPerSourceFile
 -    {
 -        /// <inheritdoc />
@@ -190,7 +190,7 @@ index c50e184..0000000
 -
 -            NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 -
--            modelBuilder.Entity("EngineeringLab.Infrastructure.Persistence.SettlementHourRow", b =>
+-            modelBuilder.Entity("EngineeringLab.Infrastructure.Persistence.DeliveryPeriodRow", b =>
 -                {
 -                    b.Property<Guid>("Id")
 -                        .ValueGeneratedOnAdd()
@@ -202,24 +202,31 @@ index c50e184..0000000
 -                        .HasColumnType("text")
 -                        .HasColumnName("account_id");
 -
--                    b.Property<DateTimeOffset>("DeliveryHour")
--                        .HasColumnType("timestamp with time zone")
--                        .HasColumnName("delivery_hour");
--
 -                    b.Property<string>("NodeId")
 -                        .IsRequired()
 -                        .HasColumnType("text")
 -                        .HasColumnName("node_id");
 -
+-                    b.Property<DateTimeOffset>("PeriodEnd")
+-                        .HasColumnType("timestamp with time zone")
+-                        .HasColumnName("period_end");
+-
+-                    b.Property<DateTimeOffset>("PeriodStart")
+-                        .HasColumnType("timestamp with time zone")
+-                        .HasColumnName("period_start");
+-
 -                    b.HasKey("Id");
 -
--                    b.HasIndex("AccountId", "NodeId", "DeliveryHour")
+-                    b.HasIndex("AccountId", "NodeId", "PeriodStart")
 -                        .IsUnique();
 -
--                    b.ToTable("settlement_hours", (string)null);
+-                    b.ToTable("delivery_periods", null, t =>
+-                        {
+-                            t.HasCheckConstraint("ck_delivery_periods_end_after_start", "period_end > period_start");
+-                        });
 -                });
 -
--            modelBuilder.Entity("EngineeringLab.Infrastructure.Persistence.SettlementRunRow", b =>
+-            modelBuilder.Entity("EngineeringLab.Infrastructure.Persistence.SettlementStatementRow", b =>
 -                {
 -                    b.Property<Guid>("Id")
 -                        .ValueGeneratedOnAdd()
@@ -240,6 +247,10 @@ index c50e184..0000000
 -                        .HasPrecision(18, 4)
 -                        .HasColumnType("numeric(18,4)")
 -                        .HasColumnName("da_scheduled_mwh");
+-
+-                    b.Property<Guid>("DeliveryPeriodId")
+-                        .HasColumnType("uuid")
+-                        .HasColumnName("delivery_period_id");
 -
 -                    b.Property<decimal>("FinSwapPnlCad")
 -                        .HasPrecision(18, 4)
@@ -290,53 +301,49 @@ index c50e184..0000000
 -                        .HasColumnType("numeric(18,4)")
 -                        .HasColumnName("rt_lmp");
 -
--                    b.Property<int>("RunVersion")
--                        .HasColumnType("integer")
--                        .HasColumnName("run_version");
--
--                    b.Property<Guid>("SettlementHourId")
--                        .HasColumnType("uuid")
--                        .HasColumnName("settlement_hour_id");
--
 -                    b.Property<string>("SourceFileId")
 -                        .HasColumnType("text")
 -                        .HasColumnName("source_file_id");
 -
+-                    b.Property<int>("StatementVersion")
+-                        .HasColumnType("integer")
+-                        .HasColumnName("statement_version");
+-
 -                    b.HasKey("Id");
 -
--                    b.HasIndex("SettlementHourId", "RunVersion")
+-                    b.HasIndex("DeliveryPeriodId", "SourceFileId")
+-                        .IsUnique()
+-                        .HasDatabaseName("ux_settlement_statements_period_source_file");
+-
+-                    b.HasIndex("DeliveryPeriodId", "StatementVersion")
 -                        .IsUnique();
 -
--                    b.HasIndex("SettlementHourId", "SourceFileId")
--                        .IsUnique()
--                        .HasDatabaseName("ux_settlement_runs_hour_source_file");
--
--                    b.ToTable("settlement_runs", (string)null);
+-                    b.ToTable("settlement_statements", (string)null);
 -                });
 -
--            modelBuilder.Entity("EngineeringLab.Infrastructure.Persistence.SettlementRunRow", b =>
+-            modelBuilder.Entity("EngineeringLab.Infrastructure.Persistence.SettlementStatementRow", b =>
 -                {
--                    b.HasOne("EngineeringLab.Infrastructure.Persistence.SettlementHourRow", "SettlementHour")
--                        .WithMany("Runs")
--                        .HasForeignKey("SettlementHourId")
+-                    b.HasOne("EngineeringLab.Infrastructure.Persistence.DeliveryPeriodRow", "DeliveryPeriod")
+-                        .WithMany("Statements")
+-                        .HasForeignKey("DeliveryPeriodId")
 -                        .OnDelete(DeleteBehavior.Restrict)
 -                        .IsRequired();
 -
--                    b.Navigation("SettlementHour");
+-                    b.Navigation("DeliveryPeriod");
 -                });
 -
--            modelBuilder.Entity("EngineeringLab.Infrastructure.Persistence.SettlementHourRow", b =>
+-            modelBuilder.Entity("EngineeringLab.Infrastructure.Persistence.DeliveryPeriodRow", b =>
 -                {
--                    b.Navigation("Runs");
+-                    b.Navigation("Statements");
 -                });
 -#pragma warning restore 612, 618
 -        }
 -    }
 -}
-diff --git a/src/EngineeringLab.Infrastructure/Persistence/Migrations/20261224144118_OneRunPerSourceFile.cs b/src/EngineeringLab.Infrastructure/Persistence/Migrations/20261224144118_OneRunPerSourceFile.cs
+diff --git a/src/EngineeringLab.Infrastructure/Persistence/Migrations/20261225184419_OneRunPerSourceFile.cs b/src/EngineeringLab.Infrastructure/Persistence/Migrations/20261225184419_OneRunPerSourceFile.cs
 deleted file mode 100644
-index a2ccdee..0000000
---- a/src/EngineeringLab.Infrastructure/Persistence/Migrations/20261224144118_OneRunPerSourceFile.cs
+index 9da8115..0000000
+--- a/src/EngineeringLab.Infrastructure/Persistence/Migrations/20261225184419_OneRunPerSourceFile.cs
 +++ /dev/null
 @@ -1,28 +0,0 @@
 -﻿using Microsoft.EntityFrameworkCore.Migrations;
@@ -352,9 +359,9 @@ index a2ccdee..0000000
 -        protected override void Up(MigrationBuilder migrationBuilder)
 -        {
 -            migrationBuilder.CreateIndex(
--                name: "ux_settlement_runs_hour_source_file",
--                table: "settlement_runs",
--                columns: new[] { "settlement_hour_id", "source_file_id" },
+-                name: "ux_settlement_statements_period_source_file",
+-                table: "settlement_statements",
+-                columns: new[] { "delivery_period_id", "source_file_id" },
 -                unique: true);
 -        }
 -
@@ -362,23 +369,23 @@ index a2ccdee..0000000
 -        protected override void Down(MigrationBuilder migrationBuilder)
 -        {
 -            migrationBuilder.DropIndex(
--                name: "ux_settlement_runs_hour_source_file",
--                table: "settlement_runs");
+-                name: "ux_settlement_statements_period_source_file",
+-                table: "settlement_statements");
 -        }
 -    }
 -}
 diff --git a/src/EngineeringLab.Infrastructure/Persistence/Migrations/LabDbContextModelSnapshot.cs b/src/EngineeringLab.Infrastructure/Persistence/Migrations/LabDbContextModelSnapshot.cs
-index 6c941ff..f929487 100644
+index f6ad6b2..7c10507 100644
 --- a/src/EngineeringLab.Infrastructure/Persistence/Migrations/LabDbContextModelSnapshot.cs
 +++ b/src/EngineeringLab.Infrastructure/Persistence/Migrations/LabDbContextModelSnapshot.cs
-@@ -139,10 +139,6 @@ namespace EngineeringLab.Infrastructure.Persistence.Migrations
-                     b.HasIndex("SettlementHourId", "RunVersion")
-                         .IsUnique();
+@@ -143,10 +143,6 @@ namespace EngineeringLab.Infrastructure.Persistence.Migrations
  
--                    b.HasIndex("SettlementHourId", "SourceFileId")
+                     b.HasKey("Id");
+ 
+-                    b.HasIndex("DeliveryPeriodId", "SourceFileId")
 -                        .IsUnique()
--                        .HasDatabaseName("ux_settlement_runs_hour_source_file");
+-                        .HasDatabaseName("ux_settlement_statements_period_source_file");
 -
-                     b.ToTable("settlement_runs", (string)null);
-                 });
+                     b.HasIndex("DeliveryPeriodId", "StatementVersion")
+                         .IsUnique();
  

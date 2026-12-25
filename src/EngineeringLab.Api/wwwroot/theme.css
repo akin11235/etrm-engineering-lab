@@ -92,8 +92,6 @@ nav.tabs button[aria-current="true"] + button { border-left:1px solid var(--ink)
 /* ---- the app panel and its floating button ---- */
 .drawer { border-left:1px solid var(--ink); }
 .drawer-head { border-bottom-color:var(--ink); }
-.drawer-tab { background:var(--accent); border-color:var(--accent); border-radius:2px; color:#fff; font-size:14px; }
-.drawer-tab:hover { background:#A83208; }
 .grip::after { background:var(--muted); }
 .repro summary { font-family:var(--display); }
 

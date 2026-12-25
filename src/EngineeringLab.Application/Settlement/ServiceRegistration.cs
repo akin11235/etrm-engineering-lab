@@ -8,7 +8,7 @@ public static class ServiceRegistration
     {
         ArgumentNullException.ThrowIfNull(services);
         services.AddSingleton(TimeProvider.System);
-        services.AddScoped<SettlementRunService>();
+        services.AddScoped<SettlementStatementService>();
         return services;
     }
 }

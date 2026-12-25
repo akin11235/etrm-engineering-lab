@@ -451,3 +451,13 @@ The "Your task" step 2 now reads "Open Engineer, read the ticket, and choose how
 ### Log: run list title and key, "Original" state
 - The short run list has a title ("Runs for this hour") and a one-line key under it (Original, Delta, Duplicate). The first run's chip is "Original" (it was "Immutable", but every run is immutable).
 - Handoff: the status, open items and the browser-check method are in docs/04-decisions-and-risks.md, "Where things stand".
+- A help line under the Settled hours dropdown says what it is for (it picks the hour the run list, comparison table and button 2 follow; after verify, each check leaves its own hour).
+- The floating "Open live app" button at the bottom right is removed; the top bar button and the Task tab link open the panel. Task text says "the Open live app button at the top". Closing the panel returns focus to the top bar button.
+
+### Log: rename to delivery periods and settlement statements
+- Tables `settlement_hours` and `settlement_runs` became `delivery_periods` and `settlement_statements`. `delivery_hour` became `period_start` plus `period_end` (check constraint end > start), `settlement_hour_id` became `delivery_period_id`, `run_version` became `statement_version`, and the index is `ux_settlement_statements_period_source_file`.
+- Routes are `/settlement-statements`, `/settlement-statements/{id}` and `/settlement-statements/{id}/revisions`. JSON fields: `periodStart`, `periodEnd`, `deliveryPeriodId`, `statements`, `statementVersion`, `statementCount`.
+- The API refuses a period that does not start on the hour or is not one hour long (422); a new Api test covers the length. The Domain engine and golden fixtures are unchanged.
+- Migrations were regenerated (create tables, then the unique index as a second migration so the start-state patch can still remove it). `start-state.patch` was regenerated. The red-green check passes with the same five failing checks.
+- The page, the lesson text, the Guided hints, the troubleshoot text and the card use the new words. Checked in a browser on a throwaway database: settle, two corrected-file clicks (second is a repeat), counts strip and comparison table all show the new names.
+- Anyone with an older practice database must recreate it (`docker compose down -v && docker compose up -d --wait`).

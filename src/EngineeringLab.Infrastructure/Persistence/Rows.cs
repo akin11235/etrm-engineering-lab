@@ -1,31 +1,34 @@
 namespace EngineeringLab.Infrastructure.Persistence;
 
-/// <summary>One account, node and delivery hour. Every run for that hour hangs off this row.</summary>
-public sealed class SettlementHourRow
+/// <summary>One account, node and delivery period. Every settlement statement for that period hangs off this row.</summary>
+public sealed class DeliveryPeriodRow
 {
     public Guid Id { get; set; }
     public required string AccountId { get; set; }
     public required string NodeId { get; set; }
 
-    /// <summary>The start of the delivery hour, in UTC.</summary>
-    public DateTimeOffset DeliveryHour { get; set; }
+    /// <summary>The start of the delivery period, in UTC.</summary>
+    public DateTimeOffset PeriodStart { get; set; }
 
-    public List<SettlementRunRow> Runs { get; set; } = [];
+    /// <summary>The end of the delivery period, in UTC. Always after the start.</summary>
+    public DateTimeOffset PeriodEnd { get; set; }
+
+    public List<SettlementStatementRow> Statements { get; set; } = [];
 }
 
 /// <summary>
-/// One settlement run for an hour: the statement figures and a snapshot of the exact inputs used.
-/// Rows are only ever added, never changed, so an earlier run can always be explained.
+/// One settlement statement for a delivery period: the calculated figures and a snapshot of the exact inputs used.
+/// Rows are only ever added, never changed, so an earlier statement can always be explained.
 /// </summary>
-public sealed class SettlementRunRow
+public sealed class SettlementStatementRow
 {
     public Guid Id { get; set; }
-    public Guid SettlementHourId { get; set; }
-    public SettlementHourRow? SettlementHour { get; set; }
+    public Guid DeliveryPeriodId { get; set; }
+    public DeliveryPeriodRow? DeliveryPeriod { get; set; }
 
-    public int RunVersion { get; set; }
+    public int StatementVersion { get; set; }
 
-    /// <summary>Which meter-data file produced this run. Null for the first run.</summary>
+    /// <summary>Which meter-data file produced this statement. Null for the first statement.</summary>
     public string? SourceFileId { get; set; }
 
     public required string IdempotencyKey { get; set; }
@@ -39,7 +42,7 @@ public sealed class SettlementRunRow
     public decimal FinSwapPnlCad { get; set; }
     public decimal NetSettlementCad { get; set; }
 
-    /// <summary>Net settlement minus the prior run's net settlement. Null for the first run.</summary>
+    /// <summary>Net settlement minus the prior statement's net settlement. Null for the first statement.</summary>
     public decimal? RestatementDeltaCad { get; set; }
 
     /// <summary>The trades, prices and meter readings used, as JSON.</summary>
