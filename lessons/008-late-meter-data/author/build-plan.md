@@ -469,3 +469,6 @@ The "Your task" step 2 now reads "Open Engineer, read the ticket, and choose how
 ### Log: student mode and the plan for the first online release
 - `scripts/student-mode.py` runs the lesson zip on its own database (55442) and app port (5300). It refuses to start or stop while the app is running, because deleting a running copy's folder crashes it.
 - Decision: the first online release is a download site (static page and zips), not a hosted app. Next: owner pushes and does the cold run at each help level.
+
+### Log: CI actions
+- `actions/checkout` v4 to v7 and `actions/setup-dotnet` v4 to v6 (both Node 24), to end the Node 20 deprecation notice. The run on the old versions was green (`build-and-test` and `lesson-check`). The first run on the new versions is not yet seen.

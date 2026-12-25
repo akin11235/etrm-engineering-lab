@@ -24,7 +24,7 @@ returns to the starting state and never deletes a save.
 
 - **Read only.** It reads the API and database. The learner never edits it, and it is not part of what they build.
 - **It shows state, not a verdict.** Pass or fail stays with the tests, which run outside the learner's workspace.
-- **At the start it shows only what exists.** In lesson 8 that is run v1 and the fact that a corrected meter file has
+- **At the start it shows only what exists.** In lesson 8 that is statement v1 and the fact that a corrected meter file has
   arrived. Run v2 is not shown, because producing it is the task.
 - **After the learner's code runs it shows what that code produced,** right or wrong. A wrong answer shows too.
 - **It never carries the expected result,** and test names do not carry the expected figures.
@@ -35,7 +35,7 @@ A learner new to the field needs more than figures. Each lesson gives:
 
 - a one-sentence plain-English summary at the top;
 - the business situation, problem and constraints, written for someone who has never worked in energy;
-- short definitions of the terms the lesson uses (day-ahead, real-time, imbalance, restatement, run version, net
+- short definitions of the terms the lesson uses (day-ahead, real-time, imbalance, restatement, statement version, net
   settlement for lesson 8).
 
 General definitions are written from general knowledge. How a real operator treats revised meter data is unchecked and

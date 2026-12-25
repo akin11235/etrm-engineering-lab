@@ -2,6 +2,8 @@
 
 A guided tour of the code and tests that exist now, for someone new to the repo. It is also a learning exercise: each part ends with something to try.
 
+**Written 2026-12-23, about the engine only. Later changes (2026-12-25):** the lab now also has an API, a PostgreSQL database that the API uses (host port 55432), lesson 8, the `lesson` and `verify` commands and a student-mode script. Read `docs/04-decisions-and-risks.md` for the current state. The parts below on the Domain project and the golden fixtures are still accurate.
+
 **State as of 2026-12-23.** The lab has one working piece of domain logic, the hourly settlement engine, and a test per golden fixture case. Everything else is structure waiting for lessons. There is no database code, no lesson, no `lesson` command and no Dev Container yet.
 
 Figures here come from `fixtures/golden/` or from running the code. Market claims are unchecked: the fixtures mirror a simulator whose rules were never checked against the operator's.
@@ -27,7 +29,7 @@ The health page returns `{"status":"ok"}`. That comes from the API test, which c
 EngineeringLab.slnx            the solution: six projects
 global.json                    pins the SDK version
 Directory.Build.props          settings shared by every project
-docker-compose.yml             a local PostgreSQL (not used by code yet)
+docker-compose.yml             a local PostgreSQL (host port 55432)
 .github/workflows/ci.yml       restore, Release build, test on every push
 fixtures/golden/               the expected results the engine must reproduce
 src/
@@ -181,7 +183,7 @@ Each case has an `input` and either an `expected` statement or an `expected_erro
 ## 7. Continuous integration and the database
 
 - **CI** (`.github/workflows/ci.yml`) runs on pushes to `main` and on pull requests: restore, Release build, test. It is green on GitHub.
-- **`docker-compose.yml`** starts PostgreSQL 17 for local work. Nothing connects to it yet. The user, password, database and volume are all named `engineeringlab`. They were renamed from `energytrade` on 2026-12-23, so a Docker volume made earlier under the old name is no longer used.
+- **`docker-compose.yml`** starts PostgreSQL 17 for local work. The API connects to it, on host port 55432 (container port 5432). The user, password, database and volume are all named `engineeringlab`. They were renamed from `energytrade` on 2026-12-23, so a Docker volume made earlier under the old name is no longer used.
 
 ## 8. Exercises, with what actually happened
 
@@ -200,7 +202,7 @@ Result: **1 test failed**: the clearing-table test. None of the settlement cases
 
 ## 9. What is not here, and what comes next
 
-Not built: stored runs, versioned prices, the ledger, re-running a past day, idempotent requests, authentication, any lesson text, the `lesson` commands and the Dev Container.
+Not built (as of 2026-12-23; stored statements, a corrected-file endpoint, idempotent repeats, lesson text and the `lesson` commands have since been built for lesson 8): versioned prices, the ledger, re-running a past day, authentication and the Dev Container.
 
 Known gaps in the tests:
 - no fixture with a half-way rounding value (exercise 2);
@@ -208,7 +210,7 @@ Known gaps in the tests:
 - no price-correction fixture, which pilot 1 needs;
 - no tests for odd inputs such as negative volumes.
 
-Next, in the lab's own plan: versioned prices, stored run inputs and run ids, then restatement for a corrected price or meter reading. `docs/04-decisions-and-risks.md` holds the current status.
+Next, in the lab's own plan: versioned prices, then restatement for a corrected price. `docs/04-decisions-and-risks.md` holds the current status.
 
 ## 10. Where to read more
 

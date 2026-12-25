@@ -30,7 +30,7 @@ Inside each layer, code is grouped by module. They become separate projects only
 | `Commercial` | 1 Contract, 2 Trade capture | Participants, counterparties, contracts, trades and their history |
 | `MarketData` | 3 | Prices from the operator: ingestion, validation, versions, provenance |
 | `Positions` | 4, 5, 6 | Net positions, valuation, exposure |
-| `Settlement` | 8, 9, 10, 11 | Meter data, settlement runs, restatements, reconciliation, the ledger |
+| `Settlement` | 8, 9, 10, 11 | Meter data, settlement statements, restatements, reconciliation, the ledger |
 | `Scheduling` | 7 | Offers, bids, clearing, schedules |
 
 The numbers are steps in a transaction's life: 1 Contract, 2 Trade capture, 3 Market data, 4 Position, 5 Valuation, 6 Risk, 7 Scheduling, 8 Metering, 9 Settlement, 10 Reconciliation, 11 Auditability and versioning.
@@ -62,4 +62,4 @@ The numbers are steps in a transaction's life: 1 Contract, 2 Trade capture, 3 Ma
 
 ## Local development
 
-`docker compose up -d` starts PostgreSQL. Nothing connects to it yet.
+`docker compose up -d` starts PostgreSQL on host port 55432. The API stores delivery periods and settlement statements in it (`delivery_periods`, `settlement_statements`), and EF Core migrations build the tables.

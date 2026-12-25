@@ -12,13 +12,15 @@ Status and next steps live in [docs/04-decisions-and-risks.md](docs/04-decisions
 dotnet build
 dotnet test                                              # the Infrastructure tests need Docker running
 dotnet test --filter "FullyQualifiedName~Real_day"     # one group of tests, by name
-dotnet run --project src/EngineeringLab.Api            # then open http://localhost:5254/health
-docker compose up -d --wait                             # local PostgreSQL (stop it with docker compose down)
+dotnet run --project src/EngineeringLab.Api            # then open http://localhost:5254/ (this repo is the finished solution: the bug is fixed, so no v3 appears)
+docker compose up -d --wait                             # local PostgreSQL on host port 55432 (stop it with docker compose down)
 dotnet tool restore                                    # pins dotnet-ef to the version in dotnet-tools.json
 dotnet ef database update --project src/EngineeringLab.Infrastructure   # apply migrations to the local database
 dotnet ef migrations add <Name> --project src/EngineeringLab.Infrastructure --output-dir Persistence/Migrations
 python3 scripts/lesson_tools.py check lessons/008-late-meter-data     # the red-green check (needs Docker; a few minutes)
 python3 scripts/lesson_tools.py export lessons/008-late-meter-data OUT_DIR   # build the learner's starting repo
+python3 scripts/student-mode.py                         # run the lesson zip as a student (bug present), db 55442, app http://localhost:5300/
+python3 scripts/student-mode.py stop                    # delete that copy and its database
 ```
 
 CI (`.github/workflows/ci.yml`) restores, builds in Release and tests, and runs the red-green check for each lesson. It is green on GitHub (private repo `akin11235/etrm-engineering-lab`). The `gh` tool is not installed in the agent environment, so ask the owner to look at the Actions tab.
@@ -57,6 +59,8 @@ CI (`.github/workflows/ci.yml`) restores, builds in Release and tests, and runs 
 - **Parsing stays out of the Domain project.** Fixture JSON is read and mapped in the test project.
 - The mockup is a picture of the target, not working software. Do not claim a UI works unless it was seen in a browser.
 - Record a choice someone might undo in the decisions document, with the reason.
+- **Two environments, never mixed.** This repo is the admin copy (the finished solution; database 55432, app 5254). The student copy is `scripts/student-mode.py` (lesson zip, bug present; database 55442, app 5300). Never run one database under both code versions: the solution's unique index fails to build over the duplicates the starting state makes. Do not stop or restart the owner's app or containers, and do not run `docker compose down -v` on the owner's database, without being asked.
+- **Vocabulary for the data:** a *delivery period* is the usage being settled (account at a node for an interval, here one hour, `delivery_periods`); a *settlement statement* is one calculation of it (`settlement_statements`, `statement_version`). Do not say "settlement hour" or "run" in learner text. The Domain engine still says `deliveryHour` and `runVersion` on purpose (see the decisions doc).
 - **Check the page in a browser on a throwaway app and database, never the owner's.** See "How to check the page in a browser" in [docs/04-decisions-and-risks.md](docs/04-decisions-and-risks.md). Stop only processes you started, and never touch other projects' containers on this machine.
 - **Commit only when the owner says so**, one commit per request, staged with `git add -A`. The owner pushes (no GitHub credentials here). End the commit message with the co-author line the session gives you.
 - **Propose before wiring UI or wording.** The owner reviews closely and answers one decision at a time in plain words. Show the shape, get a yes, then build, test, log it in `author/build-plan.md` and report.

@@ -24,6 +24,10 @@ A Dev Container is not a lesson. On its own it is a clean, empty workspace. Some
 - By default a lesson starts from the **reference** baseline. Starting from the learner's own earlier work is allowed but flagged, because a wrong earlier answer can make a later test fail for the wrong reason.
 - "Passed" is stored against the baseline version it passed on.
 
+## As built for the pilot (2026-12-25)
+
+What exists today differs from the plan below. A learner gets a **lesson zip** (an exported starting repo with no history, the bug present). They run `docker compose up -d --wait` and `dotnet run --project src/EngineeringLab.Api`, open the page on port 5254, and use `lesson save` and `lesson restart` (the `tools/lesson` program) and `verify` (the checks, run over HTTP) from a second terminal. The database listens on host port 55432 so it does not collide with a PostgreSQL the learner already runs. There is no Dev Container yet. The author tests the student's experience with `python3 scripts/student-mode.py`, which runs the same zip on its own database (55442) and app port (5300) beside the repo. The first online release will be a download site (decision in `docs/04-decisions-and-risks.md`).
+
 ## Simplest version (the pilot)
 
 No server, accounts or platform. A repo, Docker, and three commands.
