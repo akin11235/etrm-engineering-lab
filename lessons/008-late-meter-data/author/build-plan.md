@@ -492,3 +492,9 @@ The "Your task" step 2 now reads "Open Engineer, read the ticket, and choose how
 
 ### Log: the requests fold moved to the arrow
 - "The requests the Send button makes" is now "What travels from the sender to the receiver", a fold under the arrow between the two panels. It is the receiver's own routes that carry the file, not a request the settlement engine makes (the engine is code inside the receiver).
+
+### Log: Live app renamed Simulator
+- The panel, its button and all learner text, hints and tool messages say "Simulator" or "the simulator" instead of "live app". Internal ids are unchanged. Older log lines above keep the old name. Note the clash with the sibling project etrm-simulator, recorded in CLAUDE.md and docs/04.
+
+### Log: four wording changes from an outside review
+- Chips: Original, Revised (was Delta), Duplicate. Last column: "Change" (was "v2 vs v1"). Sender status: Available, Delivered, "Delivered · n times". "Last received" says what happened to the file; a repeat says "Already processed ... Existing statement: vN. No new statement was created." The "What travels" fold says the sender just sends a file and the receiver exposes two routes.

@@ -53,7 +53,7 @@ switch (args[0])
         Console.WriteLine($"To go back to your earlier work: git switch {from}");
         Console.WriteLine("Stop and start your app again so it runs the new files.");
         Console.WriteLine("Your database is not part of your code. It still has any changes your earlier attempt made (a new rule or index, for example).");
-        Console.WriteLine("Start again in the live app clears the rows only. For a database that matches the starting code, run:");
+        Console.WriteLine("Start again in the simulator clears the rows only. For a database that matches the starting code, run:");
         Console.WriteLine("    docker compose down -v");
         Console.WriteLine("    docker compose up -d --wait");
         return 0;

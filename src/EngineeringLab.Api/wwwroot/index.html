@@ -200,6 +200,10 @@
   .syshead h2 { margin:0; }
   .systag { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:10px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; border:1px solid var(--line); padding:2px 8px; color:var(--muted); }
   .systag.mine { color:var(--green); border-color:var(--green); }
+  .travels > summary { list-style:none; text-align:center; cursor:pointer; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12px; color:var(--muted); }
+  .travels > summary::-webkit-details-marker { display:none; }
+  .travels > summary .hint { opacity:.75; }
+  .travels[open] > summary { margin-bottom:6px; }
   .handoff { text-align:center; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12px; color:var(--muted); margin:-4px 0; }
   .sendbtns { display:flex; flex-direction:column; gap:8px; margin-top:12px; }
   .sendbtns button { width:100%; min-height:44px; font-size:14px; font-weight:700; font-family:ui-monospace,Menlo,Consolas,monospace; }
@@ -295,7 +299,7 @@
     <div class="brand"><strong>ETRM Engineering Lab</strong><span class="tagline">An enterprise engineering training environment</span></div>
     <div class="bar-right">
       <span class="status" id="conn" role="status">Connecting</span>
-      <button type="button" class="darkbtn" id="header-open-app" aria-expanded="false" aria-controls="app-drawer"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1.5" y="1.5" width="11" height="11"/><path d="M8 1.5v11"/></svg><span id="header-open-label">Open live app</span></button>
+      <button type="button" class="darkbtn" id="header-open-app" aria-expanded="false" aria-controls="app-drawer"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1.5" y="1.5" width="11" height="11"/><path d="M8 1.5v11"/></svg><span id="header-open-label">Open simulator</span></button>
     </div>
   </header>
   <nav class="tabs" aria-label="Lesson sections">
@@ -320,12 +324,12 @@
 
 
   <section class="card stack lesson-text" id="view-task" aria-label="Your task" hidden>
-    <div><div class="taskhead"><h2 class="tlabel">Your task</h2><button type="button" class="applink" id="go-explore">Open live app →</button></div>
+    <div><div class="taskhead"><h2 class="tlabel">Your task</h2><button type="button" class="applink" id="go-explore">Open simulator →</button></div>
       <p style="margin-top:14px">You are the engineer on ticket <strong>LAB-0801</strong>. A corrected meter file was applied twice, and Finance now has two corrected statements. Make a retry safe, then check your work.</p></div>
     <div><h3>Steps</h3>
       <p class="note" style="margin:0 0 8px">Tick each step as you finish it. The ticks are saved in this browser.</p>
       <ol class="steps">
-        <li><label><input type="checkbox" data-step="0"> <span><strong>See it.</strong> Read <em>Scenario</em>, then open the <em>live app</em> (the <em>Open live app</em> button at the top). In the sender, send the original file, then send the corrected file twice. A third statement appears in the receiver. That is the bug.</span></label></li>
+        <li><label><input type="checkbox" data-step="0"> <span><strong>See it.</strong> Read <em>Scenario</em>, then open the <em>simulator</em> (the <em>Open simulator</em> button at the top). In the sender, send the original file, then send the corrected file twice. A third statement appears in the receiver. That is the bug.</span></label></li>
         <li><label><input type="checkbox" data-step="1"> <span><strong>Understand it.</strong> Open <em>Engineer</em>, read the ticket, and choose how much help you want.</span></label></li>
         <li><label><input type="checkbox" data-step="2"> <span><strong>Fix it.</strong> Change the code in <span class="mono">src/</span> in your editor, then stop and start the app. Hints are on the <em>Engineer</em> tab, under your level, if you are stuck.</span></label></li>
         <li><label><input type="checkbox" data-step="3"> <span><strong>Check it.</strong> Open <em>Verify</em>. Run the check command in a second terminal until every check passes.</span></label></li>
@@ -349,7 +353,7 @@
       <li>The restatement delta is the difference in net settlement between the two statements.</li>
       <li>A file without exactly 12 five-minute readings is refused, and nothing is stored.</li></ul></div>
     <div><h2>Next</h2>
-      <p>Open the <strong>live app</strong> (the <strong>Open live app</strong> button at the top) and try it: send the original file from the sender, then the corrected file, and look at what the receiver holds. As you go, ask whether it does everything an auditor and a sender would need.</p>
+      <p>Open the <strong>simulator</strong> (the <strong>Open simulator</strong> button at the top) and try it: send the original file from the sender, then the corrected file, and look at what the receiver holds. As you go, ask whether it does everything an auditor and a sender would need.</p>
       <p style="margin-top:12px"><button type="button" class="primary" id="go-task">Next: your task</button></p></div>
     <div class="terms"><h2 style="font-size:16px">Terms in this lesson</h2>
       <dl class="terms-list">
@@ -389,7 +393,7 @@
       <pre>docker compose up -d --wait                       # the database
 dotnet run --project src/EngineeringLab.Api       # the app, then open http://localhost:5254/
 dotnet test                                       # the tests already in the repo (needs Docker)</pre>
-      <p class="note" style="margin-top:8px">After a code change, stop the app and run it again. <strong>Start again</strong> in the live app clears the practice data. It does not touch your code.</p>
+      <p class="note" style="margin-top:8px">After a code change, stop the app and run it again. <strong>Start again</strong> in the simulator clears the practice data. It does not touch your code.</p>
       <p class="note" style="margin-top:8px"><strong>If you tested the bug first,</strong> click Start again before you run your fix. Your practice data holds two statements from the same file, and the database will refuse your new rule until they are gone. If the app will not start and the error mentions a unique index, clear the practice data by hand:</p>
       <pre>docker compose exec -T postgres psql -U engineeringlab -d engineeringlab -c "truncate settlement_statements, delivery_periods"</pre></div>
   </section>
@@ -407,30 +411,30 @@ dotnet test                                       # the tests already in the rep
       <p>This is the way to check your work. With your app running, open a <strong>second</strong> terminal in the repository folder (the one that contains <span class="mono">docker-compose.yml</span>) and run:</p>
       <div class="term"><div class="term-bar"><span class="mono">Terminal</span><button type="button" class="copy" id="copy-verify">Copy</button></div><pre id="verify-cmd">dotnet lessons/008-late-meter-data/verify/verify.dll</pre></div>
       <p class="note">It sends the same requests as the checks below to your app at http://localhost:5254 and prints PASS or FAIL for each. If your app uses another address, add it after the command. The checks add a few test accounts to your practice data: click <strong>Start again</strong> in the app to clear them, and do that before you add a unique index.</p></div>
-    <details class="byhand"><summary>Check by hand in the live app</summary>
-      <p class="note" style="margin-top:8px">The same eleven checks, one at a time. Do each one in the live app and compare what you see with the right-hand column.</p>
+    <details class="byhand"><summary>Check by hand in the simulator</summary>
+      <p class="note" style="margin-top:8px">The same eleven checks, one at a time. Do each one in the simulator and compare what you see with the right-hand column.</p>
     <div><h3>A. New rule: what you are adding (checks 7 to 11)</h3>
       <p class="note">These fail until you fix the bug in the ticket. Start here.</p>
       <table class="outcomes">
-        <thead><tr><th>#</th><th>In the live app, do this</th><th>You should see</th></tr></thead>
+        <thead><tr><th>#</th><th>In the simulator, do this</th><th>You should see</th></tr></thead>
         <tbody>
-          <tr><td>07</td><td>In the sender, send the original file, then send the corrected file twice. <button type="button" class="small" data-open-app>Open live app</button></td><td>Two statements, v1 and v2. Never a v3.</td></tr>
-          <tr><td>08</td><td>Look at the answer to the second click. <button type="button" class="small" data-open-app>Open live app</button></td><td>Status 200, not 201. It shows Run 2 with +200.0000 and the same recorded time as the first answer.</td></tr>
-          <tr><td>09</td><td>Send the corrected file again with the same <span class="mono">sourceFileId</span> but one reading changed. <button type="button" class="small" data-open-app>Open live app</button></td><td>Status 409 and no new run.</td></tr>
-          <tr><td>10</td><td>Send the corrected file again with the same <span class="mono">sourceFileId</span>, but with its 12 readings in a different order. <button type="button" class="small" data-open-app>Open live app</button></td><td>Status 200 and the original run. No new run.</td></tr>
+          <tr><td>07</td><td>In the sender, send the original file, then send the corrected file twice. <button type="button" class="small" data-open-app>Open simulator</button></td><td>Two statements, v1 and v2. Never a v3.</td></tr>
+          <tr><td>08</td><td>Look at the answer to the second click. <button type="button" class="small" data-open-app>Open simulator</button></td><td>Status 200, not 201. It shows Run 2 with +200.0000 and the same recorded time as the first answer.</td></tr>
+          <tr><td>09</td><td>Send the corrected file again with the same <span class="mono">sourceFileId</span> but one reading changed. <button type="button" class="small" data-open-app>Open simulator</button></td><td>Status 409 and no new run.</td></tr>
+          <tr><td>10</td><td>Send the corrected file again with the same <span class="mono">sourceFileId</span>, but with its 12 readings in a different order. <button type="button" class="small" data-open-app>Open simulator</button></td><td>Status 200 and the original run. No new run.</td></tr>
           <tr><td>11</td><td>This one is for the command only. It sends twenty copies of one file at the same moment, five times over.</td><td>Every answer is 200 or 201, exactly one is 201, and each hour ends with two statements.</td></tr>
         </tbody></table></div>
     <div><h3>B. Existing rules: what must keep working (checks 1 to 6)</h3>
       <p class="note">These pass before you change anything. They are here so your fix does not break them.</p>
       <table class="outcomes">
-        <thead><tr><th>#</th><th>In the live app, do this</th><th>You should see</th></tr></thead>
+        <thead><tr><th>#</th><th>In the simulator, do this</th><th>You should see</th></tr></thead>
         <tbody>
-          <tr><td>01</td><td>In the sender, send <em>METER-2026-07-15-ORIGINAL-1</em>. <button type="button" class="small" data-open-app>Open live app</button></td><td>Statement v1 with a net settlement of 4000.0000.</td></tr>
-          <tr><td>02</td><td>In the sender, send <em>METER-2026-07-15-CORRECTED-1</em> once. <button type="button" class="small" data-open-app>Open live app</button></td><td>A v2 column with 4200.0000 and a change of +200.0000.</td></tr>
-          <tr><td>03</td><td>Look at v1 after step 2. <button type="button" class="small" data-open-app>Open live app</button></td><td>v1 keeps its figures and its recorded time.</td></tr>
-          <tr><td>04</td><td>Open "12 meter readings" under each statement in the receiver. <button type="button" class="small" data-open-app>Open live app</button></td><td>Each statement shows the readings it used.</td></tr>
-          <tr><td>05</td><td>Send a copy of <span class="mono">samples/corrected-meter-file.json</span> with one reading removed. <button type="button" class="small" data-open-app>Open live app</button></td><td>Status 422 and no new statement.</td></tr>
-          <tr><td>06</td><td>Send the corrected file to a made-up delivery period id. <button type="button" class="small" data-open-app>Open live app</button></td><td>Status 404.</td></tr>
+          <tr><td>01</td><td>In the sender, send <em>METER-2026-07-15-ORIGINAL-1</em>. <button type="button" class="small" data-open-app>Open simulator</button></td><td>Statement v1 with a net settlement of 4000.0000.</td></tr>
+          <tr><td>02</td><td>In the sender, send <em>METER-2026-07-15-CORRECTED-1</em> once. <button type="button" class="small" data-open-app>Open simulator</button></td><td>A v2 column with 4200.0000 and a change of +200.0000.</td></tr>
+          <tr><td>03</td><td>Look at v1 after step 2. <button type="button" class="small" data-open-app>Open simulator</button></td><td>v1 keeps its figures and its recorded time.</td></tr>
+          <tr><td>04</td><td>Open "12 meter readings" under each statement in the receiver. <button type="button" class="small" data-open-app>Open simulator</button></td><td>Each statement shows the readings it used.</td></tr>
+          <tr><td>05</td><td>Send a copy of <span class="mono">samples/corrected-meter-file.json</span> with one reading removed. <button type="button" class="small" data-open-app>Open simulator</button></td><td>Status 422 and no new statement.</td></tr>
+          <tr><td>06</td><td>Send the corrected file to a made-up delivery period id. <button type="button" class="small" data-open-app>Open simulator</button></td><td>Status 404.</td></tr>
         </tbody></table></div>
     </details>
     <div><h2>Stuck?</h2>
@@ -445,8 +449,8 @@ dotnet test                                       # the tests already in the rep
 
 </div>
 
-<aside class="drawer" id="app-drawer" aria-label="Live app" role="complementary">
-  <div class="drawer-head"><h2 id="app-title" tabindex="-1">Live app</h2><div class="head-actions"><button type="button" class="small" id="refresh">Refresh</button><button type="button" class="small danger" id="reset">Start again</button><button type="button" id="drawer-close">Close</button></div></div>
+<aside class="drawer" id="app-drawer" aria-label="Simulator" role="complementary">
+  <div class="drawer-head"><h2 id="app-title" tabindex="-1">Simulator</h2><div class="head-actions"><button type="button" class="small" id="refresh">Refresh</button><button type="button" class="small danger" id="reset">Start again</button><button type="button" id="drawer-close">Close</button></div></div>
   <div class="stack">
   <p class="note" style="margin:0"><strong>Reproduce the problem here, then check your fix.</strong> Read-only apart from the buttons.</p>
 
@@ -473,10 +477,9 @@ dotnet test                                       # the tests already in the rep
     <div class="dbcounts" id="sendcounts" aria-live="polite"></div>
   </section>
 
-  <div class="handoff" aria-hidden="true">&#9660; the file arrives at the receiver</div>
   <details class="card small reqs travels">
-    <summary>What travels from the sender to the receiver</summary>
-    <p class="note" style="margin:8px 0 10px">The first file creates the delivery period (<span class="mono">POST /settlement-statements</span>). Every later file is a revision of it (<span class="mono">POST /settlement-statements/{id}/revisions</span>). These are the receiver's own routes, so you can send the same requests yourself with <span class="mono">curl</span>.</p>
+    <summary><span aria-hidden="true">&#9660;</span> What travels from the sender to the receiver <span class="hint">(show the requests)</span></summary>
+    <p class="note" style="margin:8px 0 10px">The sender just sends a file: a source file id and the readings. The receiver decides what to do with it, and it exposes two routes. The first file creates the delivery period (<span class="mono">POST /settlement-statements</span>). Every later file is a revision of it (<span class="mono">POST /settlement-statements/{id}/revisions</span>). The page picks the route for the simulation. You can send the same requests yourself with <span class="mono">curl</span>.</p>
     <div class="reqwrap"><div class="reqgrid">
       <div class="req">
         <p class="note"><strong>First file.</strong> The trade and prices from <span class="mono">samples/settle-hour.json</span>, plus the readings and <span class="mono">sourceFileId</span> of the file sent. ACCT-TOR bought 100 MWh day-ahead at 40 for the hour starting 14:00 UTC on 15 July 2026.</p>
@@ -510,7 +513,7 @@ dotnet test                                       # the tests already in the rep
 
   </div>
 </aside>
-<div class="grip" id="drawer-grip" role="separator" tabindex="0" aria-label="Resize the live app panel. Use the arrow keys."></div>
+<div class="grip" id="drawer-grip" role="separator" tabindex="0" aria-label="Resize the simulator panel. Use the arrow keys."></div>
 </div>
 
 <dialog id="confirm" aria-labelledby="confirm-title">
@@ -682,7 +685,7 @@ function renderSender() {
     radio.addEventListener('change', () => { state.fileSel = f.fileId; renderSender(); });
     return el('tr', { class: f.fileId === state.fileSel ? 'sel' : '' },
       el('td', {}, radio), el('td', { class: 'mono', text: f.fileId }), el('td', { text: f.fileType }), el('td', { text: f.totalMwh }),
-      el('td', { text: done ? 'Delivered' : waiting(f) ? 'Send the original first' : f.timesSent === 0 ? 'Not sent' : `Sent ${f.timesSent}×` }));
+      el('td', { text: done ? 'Delivered' : waiting(f) ? 'Send the original first' : f.timesSent === 0 ? 'Available' : `Delivered · ${f.timesSent} time${f.timesSent === 1 ? '' : 's'}` }));
   });
   $('sender-files').replaceChildren(el('table', { class: 'runlist files' },
     el('thead', {}, el('tr', {}, ...['', 'File', 'Type', 'Total MWh', 'Status'].map((t) => el('th', { text: t })))), el('tbody', {}, ...rows)),
@@ -696,13 +699,13 @@ function renderSender() {
     el('span', { class: 'mono' }, 'sender.meter_files ', el('b', { text: String(files.length) }), ` rows, sent ${sent}×`));
 }
 
-// What kind of statement each one is: the first is immutable, a later one is a delta, and one from a source file an earlier statement already used is a duplicate.
+// What kind of statement each one is: the first is immutable, a later one is revised, and one from a source file an earlier statement already used is a duplicate.
 function runKinds(runs) {
   const seen = new Set();
   return runs.map((r) => {
     const dup = !!(r.sourceFileId && seen.has(r.sourceFileId));
     if (r.sourceFileId) seen.add(r.sourceFileId);
-    return r.statementVersion === 1 ? { label: 'Original', cls: '', dup } : dup ? { label: 'Duplicate', cls: 'dup', dup } : { label: 'Delta', cls: 'delta', dup };
+    return r.statementVersion === 1 ? { label: 'Original', cls: '', dup } : dup ? { label: 'Duplicate', cls: 'dup', dup } : { label: 'Revised', cls: 'delta', dup };
   });
 }
 const chip = (k) => el('span', { class: `chip ${k.cls}`, text: k.label });
@@ -718,7 +721,7 @@ function renderRuns() {
   const runs = d.statements;
   const kinds = runKinds(runs);
   const head = el('tr', {}, el('th', { text: 'Line' }), ...runs.map((r, i) => el('th', {}, `v${r.statementVersion}`, el('br'), chip(kinds[i]))));
-  if (runs.length > 1) head.append(el('th', { text: `v${runs[runs.length - 1].statementVersion} vs v${runs[runs.length - 2].statementVersion}` }));
+  if (runs.length > 1) head.append(el('th', { text: 'Change' }));
   const body = LINES.map(([key, label]) => {
     const tr = el('tr', { class: key === 'netSettlementCad' ? 'total' : '' }, el('td', { text: label }),
       ...runs.map((r) => el('td', { text: r[key] ?? '–' })));
@@ -754,7 +757,7 @@ function renderRuns() {
     el('h3', { class: 'sub', text: 'Compare the statements line by line' }),
     el('div', { class: 'note', style: 'margin:0 0 6px', text: 'Positive means the account owes.' }),
     el('div', { class: 'tscroll' }, el('table', { class: 'compare' }, el('thead', {}, head), el('tbody', {}, ...body))),
-    el('p', { class: 'bhelp', style: 'margin:8px 0 0', text: 'Original: the first statement. Delta: a corrected statement that changes the one before it. Duplicate: a statement from a file already used, which is the bug.' }),
+    el('p', { class: 'bhelp', style: 'margin:8px 0 0', text: 'Original: the first statement. Revised: a corrected statement, recalculated in full, that replaces the one before it for the figures but keeps it on record. Duplicate: a statement from a file already used, which is the bug.' }),
     sameNote,
     dupNote,
     el('div', { style: 'margin-top:18px' }, ...cards));
@@ -817,13 +820,25 @@ async function deliverOnce(file) {
   return { r, file: f, first: !period };
 }
 
+// What the receiver did with the file, short, for the "Last received" line.
+function outcome(res) {
+  if (res.error) return 'the sender could not send it';
+  const { r } = res;
+  if (!r.ok) return `refused (${r.status})`;
+  if (res.first) return 'settled the period, statement v1';
+  if (r.status === 200) return `already processed, existing statement v${r.json.statementVersion}, no new statement`;
+  const seen = state.detail ? state.detail.statements : [];
+  const repeat = seen.some((x) => x.statementVersion < r.json.statementVersion && x.sourceFileId && x.sourceFileId === r.json.sourceFileId);
+  return repeat ? `created statement v${r.json.statementVersion}, a duplicate: this file already made a statement` : `created statement v${r.json.statementVersion}`;
+}
+
 // What the receiver did, in one sentence, as [text, kind].
 function describe(res) {
   if (res.error) return [res.error, 'bad'];
   const { r, file } = res;
   if (!r.ok) return [`${r.status}: ${r.json?.detail ?? 'The receiver refused the file.'}`, 'bad'];
   if (res.first) return [`The receiver settled ${r.json.accountId} for ${fmtHour(r.json.periodStart)} from ${file.fileId}. Statement 1 owes ${r.json.statements[0].netSettlementCad}.`, 'ok'];
-  if (r.status === 200) return [`The receiver had already received ${file.fileId}, so it returned statement v${r.json.statementVersion} and made no new one.`, 'ok'];
+  if (r.status === 200) return [`Already processed: source file ${file.fileId} has already been processed. Existing statement: v${r.json.statementVersion}. No new statement was created.`, 'ok'];
   const delta = r.json.restatementDeltaCad ? `, a change of ${fromUnits(toUnits(r.json.restatementDeltaCad), true)}` : '';
   const seen = state.detail ? state.detail.statements : [];
   const repeat = seen.some((x) => x.statementVersion < r.json.statementVersion && x.sourceFileId && x.sourceFileId === r.json.sourceFileId);
@@ -842,7 +857,7 @@ async function sendSelected() {
   try {
     const first = await deliverOnce(file);
     const [text, kind] = describe(first);
-    state.lastReceipt = `Last received: ${file.fileId}.`;
+    state.lastReceipt = `Last received: ${file.fileId} → ${outcome(first)}.`;
     say(text, kind);
   } finally { renderLast(); renderSender(); }
 }
@@ -919,7 +934,7 @@ function restoreTicks() {
   }
 }
 
-// The live app is a panel. On wide screens (1100px and up) it docks on the right and the page makes room;
+// The simulator is a panel. On wide screens (1100px and up) it docks on the right and the page makes room;
 // on narrower ones it is a sheet along the bottom. The learner can drag the edge to resize it.
 const sheetMode = () => matchMedia('(max-width:1099px)').matches;
 function sizeLimits() {
@@ -993,11 +1008,11 @@ function initTask() {
 }
 function updateAppLink() {
   const open = $('app-drawer').classList.contains('open');
-  $('go-explore').textContent = open ? (sheetMode() ? 'Live app open below ↓' : 'Live app open on right →') : 'Open live app →';
+  $('go-explore').textContent = open ? (sheetMode() ? 'Simulator open below ↓' : 'Simulator open on right →') : 'Open simulator →';
 }
 function setApp(open, moveFocus) {
   $('header-open-app').setAttribute('aria-expanded', String(open));
-  $('header-open-label').textContent = open ? 'Close live app' : 'Open live app';
+  $('header-open-label').textContent = open ? 'Close simulator' : 'Open simulator';
   $('app-drawer').classList.toggle('open', open);
   document.body.classList.toggle('drawer-open', open);
   writeStore('lab8-app-open', open);

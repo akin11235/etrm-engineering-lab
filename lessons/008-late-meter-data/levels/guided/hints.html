@@ -1,6 +1,6 @@
     <div><h2>Stuck? Hints, one at a time</h2>
       <p class="note">Guided: these go from the symptom to the answer. Open one, try it, and only then open the next.</p>
-      <details><summary>Hint 1: start from the symptom</summary><p style="margin-top:6px">Run the bug in the <strong>live app</strong> and look at the "Source file" line of each statement. Statement 2 and statement 3 share the same one. That repeated value is your clue: the system has seen this file before and does not remember it.</p></details>
+      <details><summary>Hint 1: start from the symptom</summary><p style="margin-top:6px">Run the bug in the <strong>simulator</strong> and look at the "Source file" line of each statement. Statement 2 and statement 3 share the same one. That repeated value is your clue: the system has seen this file before and does not remember it.</p></details>
       <details><summary>Hint 2: where to look</summary>
         <ul style="margin-top:6px">
           <li><span class="mono">src/EngineeringLab.Application/Settlement/SettlementStatementService.cs</span>, the method <span class="mono">ReviseStatementAsync</span>. This is where a corrected file becomes a new statement.</li>

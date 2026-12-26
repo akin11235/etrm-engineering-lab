@@ -19,7 +19,7 @@ In Development the app creates its own tables when it starts. Leave it running a
 
 ## Open the page
 
-Go to <http://localhost:5254/>. The live app has two panels. The **meter data sender** is an external system: it holds the meter files it has emitted for a delivery period and what it has sent. The **ETRM settlement receiver** is your application: it shows the delivery periods, the settlement statements, the data model and a log of the calls the page makes. It is read only apart from the send buttons. At the start the receiver is empty.
+Go to <http://localhost:5254/>. The simulator has two panels. The **meter data sender** is an external system: it holds the meter files it has emitted for a delivery period and what it has sent. The **ETRM settlement receiver** is your application: it shows the delivery periods, the settlement statements, the data model and a log of the calls the page makes. It is read only apart from the send buttons. At the start the receiver is empty.
 
 ## Settle the hour
 
