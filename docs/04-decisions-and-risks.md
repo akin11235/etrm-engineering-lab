@@ -104,6 +104,17 @@ Do not start milestone 3 or 4 before milestone 2 has told you the format works.
 
 - **Hosted source for the locked help levels waits until after the pilot** (owner, 2026-12-25). Today a download holds only the levels packaged into it, and moving to a level with more help asks first and notes it in the browser: an honour system. Real locking needs a hosted service and accounts, which is the lab platform, and milestone 2 (a few developers doing the lesson) comes first. Package each learner the zip for their level and the problem mostly does not arise. Revisit if the cold runs show people peeking, or when the platform is built.
 
+- **Lessons are classified into four infrastructure tiers, and the classification is provisional** (owner, 2026-12-26, after an outside review). Tier 1 Code (logic only, no database, in a browser), Tier 2 Data (a small database, local first), Tier 3 Application (the whole app, local, built for lesson 8), Tier 4 Systems (several services, local). The tiers say what a lesson needs at run time, so hosting cost follows the lesson. Full definitions, the 27 assignments and the build order are in [02-curriculum.md](02-curriculum.md). The rules that matter:
+  - **The assignments are provisional.** Only 9 of 27 lessons have a scenario. A lesson can change tier when its scenario is written. Lesson 24 is the candidate for Tier 4 and lesson 25 defaults to Tier 3. Do not treat any assignment as permanent architecture.
+  - **Tiers are for authors, not learners.** The curriculum stays in business order. A learner sees "in your browser" or "on your machine". Part (topic), help level (support) and tier (infrastructure) are three separate things.
+  - **Timing: release 1 is still the download site, and Tier 1 hosting comes after the pilot.** Nothing hosted is built until the cold runs and the download pilot show demand, and a spike has answered the questions below.
+  - **Tiers 2 to 4 are local-first.** A hosted database-backed run is deferred until demand justifies its cost. Tier 3 keeps PostgreSQL, because the database's behaviour is the lesson.
+  - **Infrastructure tiers are not pricing tiers.** Pricing is undecided and waits for a real library and evidence of demand.
+  - **The Tier 1 execution decision is unresolved.** The spike compares a hosted .NET runner (isolated, server-side) with compiling and running in the learner's browser, on compatibility, download size, cost, isolation and operating effort. Hidden tests are not protected just because the editor is in a browser: if learner code and the tests share a process, results can be gamed, and a browser version ships the tests to the learner. A hosted runner has fixed costs even when each run is cheap: isolation, limits, queueing, monitoring and abuse protection. Keep the runner narrow: compile and run approved projects against tests, with no network, no persistent database and no free file access.
+  - **SQLite is an option for Tier 2, not a commitment.** Candidates are lessons 4, 6 and 15. Check first that it holds exact money (SQLite has no exact decimal type), and note that it lets one writer in at a time, so it cannot teach concurrency or isolation (lessons 18, and 8's concurrent check). Each lesson sets its own engine and says so.
+  - **Not built, not scheduled:** the runner, accounts, drafts, project workspaces, and the `tier` and `needs` fields in `lesson.json` (add them when packaging or a runner needs them, after the taxonomy has been checked against real lessons).
+  - **A fuller hosted platform was considered and set aside for now** (accounts, drafts, orchestration, a browser terminal, project workspaces). It is a different product, and lesson 8 as built is not a focused-editor exercise: its fix touches nine files, including migrations.
+
 ## Open questions
 
 - **Final schema and domain boundaries.**
@@ -112,6 +123,9 @@ Do not start milestone 3 or 4 before milestone 2 has told you the format works.
 - **How learners get fixes mid-lesson,** and whether old saves are migrated.
 - **Pricing, and whether the first customer is an individual developer or an enterprise training buyer.**
 - **Name.** "ETRM Engineering Lab" is a working name. Trademark and domain availability are unchecked.
+- Tier 1 execution: hosted runner or in the browser? Can the hidden tests be protected? (The spike, after the pilot.)
+- Tier 2 engine: does SQLite hold exact money and the dates the lessons need? Which of lessons 4, 6 and 15 can use it?
+- Tier 4 locally: do a broker, a database and several services fit in a learner's Docker memory? Unmeasured.
 
 ## Risks
 

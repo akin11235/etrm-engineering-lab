@@ -42,7 +42,8 @@ CI (`.github/workflows/ci.yml`) restores, builds in Release and tests, and runs 
 | The Troubleshoot tab's content: `common.html` (any lesson) and `lesson.html` (this lesson only), loaded when the tab opens | `src/EngineeringLab.Api/wwwroot/troubleshoot/` |
 | Export and red-green tooling, shared by every lesson | `scripts/lesson_tools.py` |
 | A guided tour of the code and tests, with exercises | `docs/06-tutorial-whats-in-the-lab.md` |
-| What a learner sees, and a clickable mockup | `docs/05-learner-experience.md`, `lessons/008-late-meter-data/author/mockup.html` |
+| What a learner does today, and the planned browser mode | `docs/05-learner-experience.md` (the old mock-up `lessons/008-late-meter-data/author/mockup.html` shows an earlier design) |
+| Which infrastructure tier each lesson needs (provisional) | `docs/02-curriculum.md`, the decision in `docs/04-decisions-and-risks.md` |
 | Architecture and decision records | `docs/reference-system/` (ADRs 0001 to 0005) |
 
 ## Rules
