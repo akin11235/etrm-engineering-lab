@@ -114,6 +114,7 @@ table.outcomes td:first-child { color:var(--accent); font-weight:500; font-size:
 .drawer .sys { border-left-width:1px; }
 /* 2. corners: 8px cards, 6px buttons, inputs and tables, 2px tags */
 .drawer .card, .drawer .notes { border-radius:8px; }
+.drawer .notes { overflow:hidden; }
 .drawer button, .drawer select { border-radius:6px; }
 .drawer .dbcounts, .drawer pre { border-radius:6px; }
 .drawer table.files, .drawer table.compare { border:1px solid var(--line); border-collapse:separate; border-spacing:0; border-radius:6px; overflow:hidden; }
