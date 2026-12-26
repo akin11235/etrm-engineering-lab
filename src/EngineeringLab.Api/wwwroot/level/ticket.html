@@ -16,10 +16,11 @@
         <div><h3>Acceptance criteria</h3>
           <ul class="ac">
             <li><input type="checkbox" id="ac1" data-ac><label for="ac1">A corrected file is recognised by its <strong>source file id</strong>.</label> <span class="ref">Check 7</span></li>
-            <li><input type="checkbox" id="ac2" data-ac><label for="ac2">The same file sent again changes nothing. The answer is the run that file already produced, with status <strong>200</strong> instead of 201.</label> <span class="ref">Check 7, 8</span></li>
+            <li><input type="checkbox" id="ac2" data-ac><label for="ac2">The same file sent again changes nothing. The answer is the statement that file already produced, with status <strong>200</strong> instead of 201.</label> <span class="ref">Check 7, 8</span></li>
             <li><input type="checkbox" id="ac3" data-ac><label for="ac3">The same source file id with different readings is refused with status <strong>409</strong>, and nothing changes. Readings are the same if every interval has the same start time and value, in any order.</label> <span class="ref">Check 9, 10</span></li>
             <li><input type="checkbox" id="ac4" data-ac><label for="ac4">It still holds if two copies of a file arrive at the same moment.</label> <span class="ref">Check 11</span></li>
             <li><input type="checkbox" id="ac5" data-ac><label for="ac5">Everything that worked before still works.</label> <span class="ref">Check 1 to 6</span></li></ul>
+          <p class="note" style="margin-top:8px">Assumption: a source file id is unique within the sender. There is one sender in this lesson.</p>
           <p class="note" style="margin-top:8px">The boxes are for you. They are saved in this browser and nothing checks them.</p></div>
         <div><h3>Out of scope</h3>
           <ul><li>Changing prices or how an hour is settled.</li><li>Changing or deleting any run that already exists.</li></ul></div>

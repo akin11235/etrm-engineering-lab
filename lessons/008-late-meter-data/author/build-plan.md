@@ -498,3 +498,6 @@ The "Your task" step 2 now reads "Open Engineer, read the ticket, and choose how
 
 ### Log: four wording changes from an outside review
 - Chips: Original, Revised (was Delta), Duplicate. Last column: "Change" (was "v2 vs v1"). Sender status: Available, Delivered, "Delivered · n times". "Last received" says what happened to the file; a repeat says "Already processed ... Existing statement: vN. No new statement was created." The "What travels" fold says the sender just sends a file and the receiver exposes two routes.
+
+### Log: Scenario states the real problem
+- Scenario: summary sentence ends with "a retry of the same file must not produce another"; new "The problem" and "Why this happens" sections (idempotency named); "The engineering problem" now includes recognising an already processed file; "Idempotent" added to Terms. Ticket: "the run that file already produced" became "the statement"; one assumption line (source file id unique within the sender).

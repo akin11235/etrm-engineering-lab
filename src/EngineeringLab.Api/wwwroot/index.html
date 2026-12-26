@@ -319,7 +319,7 @@
       <h1>Revised meter data after settlement</h1>
       <div class="ticket-chip"><span class="tid mono">LAB-0801</span><span>Corrected meter file applied twice</span><button type="button" class="linkbtn" id="task-open">Open task</button></div>
     </div>
-    <p class="lead">In one sentence: the meter first said we used 100 MWh, we were billed on that, and now it says 104. The system has to produce a corrected statement without rewriting the old one.</p>
+    <p class="lead">In one sentence: the meter first said we used 100 MWh, we were billed on that, and now it says 104. The system has to produce a corrected statement without rewriting the old one, and a retry of the same file must not produce another.</p>
   </div>
 
 
@@ -344,9 +344,14 @@
     <div><h2>The business situation</h2>
       <p>Settlement for the 14:00 UTC hour on 15 July 2026 already ran for account ACCT-TOR at node TORONTO-ZONE. The account bought 100 MWh day-ahead at a price of 40, and the meter said it used 100 MWh, so the bill was 100 x 40 = <strong>4,000</strong>.</p>
       <p style="margin-top:10px">The meter data comes from an external system, the meter data provider, which sends files to the ETRM platform. Later, a corrected meter file arrives from the provider. The reading is now <strong>104 MWh</strong>. The account used 4 MWh more than it scheduled, and that difference is charged at the real-time price of 50. That adds 200, so the corrected total is <strong>4,200</strong> and the adjustment is <strong>+200</strong>.</p>
-      <p style="margin-top:10px">Corrected files are sometimes sent more than once, for example when a sender retries after a timeout.</p></div>
+      <p style="margin-top:10px">So far, everything works.</p></div>
+    <div><h2>The problem</h2>
+      <p>The meter data provider does not always hear back that the corrected file was processed, for example when a request times out. So it sends the same file again, with the same source file id and the same readings. Your system processes it as another correction and creates a third statement for 4,200. Finance now has two statements for one correction.</p>
+      <p style="margin-top:10px">The second delivery contained nothing new, so it should have changed nothing.</p></div>
+    <div><h2>Why this happens</h2>
+      <p>External systems retry when they cannot tell whether a request succeeded. The sender is behaving normally. The receiver has to handle a repeated delivery safely: doing it twice must have the same effect as doing it once. That property is called <strong>idempotency</strong>.</p></div>
     <div><h2>The engineering problem</h2>
-      <p>The system must accept the corrected file, record a new statement with the right amounts, and report the adjustment. The statement that was already issued must stay exactly as it was, because it may already have been invoiced and an auditor will ask what the system said, and when.</p></div>
+      <p>The system must accept a corrected file, record a new statement with the right amounts, and report the adjustment. It must also recognise a file it has already processed and not create another statement. The statement that was already issued must stay exactly as it was, because it may already have been invoiced and an auditor will ask what the system said, and when.</p></div>
     <div><h2>Constraints</h2><ul>
       <li>A corrected file creates a new statement. An earlier statement is never changed or deleted.</li>
       <li>Each statement keeps the exact inputs it used, so it can be explained later.</li>
@@ -363,6 +368,7 @@
         <div><dt>Restatement</dt><dd>A new version of a settlement that replaces earlier figures, with the old version kept.</dd></div>
         <div><dt>Statement version</dt><dd>The number of the settlement statement for a delivery period: 1 first, 2 after a correction.</dd></div>
         <div><dt>Net settlement</dt><dd>The total the account owes for the hour after all charges. Positive means it owes.</dd></div>
+        <div><dt>Idempotent</dt><dd>Doing it twice has the same effect as doing it once. A repeated delivery changes nothing the second time.</dd></div>
         <div><dt>Source file id</dt><dd>The sender's name for a meter file. The system stores it with the statement the file produced.</dd></div>
       </dl>
       <p class="note" style="margin-top:12px">General definitions. How a real market operator treats revised meter data is not yet checked against its published rules.</p></div>
