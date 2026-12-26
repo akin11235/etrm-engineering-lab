@@ -19,11 +19,11 @@ In Development the app creates its own tables when it starts. Leave it running a
 
 ## Open the page
 
-Go to <http://localhost:5254/>. The page shows **what the system holds**: the delivery periods, the settlement statements for the one you pick, the data model, and a log of the calls the page makes. It is read only apart from one button. At the start it is empty.
+Go to <http://localhost:5254/>. The live app has two panels. The **meter data sender** is an external system: it holds the meter files it has emitted for a delivery period and what it has sent. The **ETRM settlement receiver** is your application: it shows the delivery periods, the settlement statements, the data model and a log of the calls the page makes. It is read only apart from the send buttons. At the start the receiver is empty.
 
 ## Settle the hour
 
-Click **Run the first settlement**. The page sends the sample file for you (open "The request the button sends" to see it), and statement 1 appears. Or do the same from a terminal, and press **Refresh**:
+In the **Meter data sender** panel, select **METER-2026-07-15-ORIGINAL-1** and click **Send selected file to the receiver**. The sender is the external meter data provider (the app plays it, with its own table of files). The page posts the file to the receiver for you (open "What travels from the sender to the receiver" to see the request), and statement 1 appears in the **ETRM settlement receiver** panel. Or do the same from a terminal, and press **Refresh**:
 
 ```bash
 curl -i -X POST http://localhost:5254/settlement-statements \
@@ -48,7 +48,7 @@ curl http://localhost:5254/settlement-statements/<deliveryPeriodId>
 
 ## Try to break it
 
-- Send the same file again (click the button a second time). You get `409`: that hour is already settled.
+- Send the same settle file again from the terminal (the page sends every later file as a revision, so use the `curl` above). You get `409`: that delivery period is already settled.
 - Remove one reading from the file and send it with a different `accountId`. You get `422`, and the message says twelve were expected. Nothing is stored.
 - Change `periodStart` to `14:30:00Z`. You get `422`: a period starts on the hour. Change `periodEnd` to `15:30:00Z` and you get `422` too: this lesson's periods are one hour long.
 

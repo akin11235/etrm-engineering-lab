@@ -39,7 +39,7 @@ public sealed class SettlementStatementService(ISettlementStatementStore store, 
             rtIntervalPrices: command.RtIntervalPrices);
 
         var inputs = new InputsSnapshot(command.Trades, command.DaPrice, command.RtPrice, command.MeterIntervals, command.RtIntervalPrices);
-        var stored = new StoredStatement(statement, SourceFileId: null, RestatementDeltaCad: null, inputs, clock.GetUtcNow());
+        var stored = new StoredStatement(statement, SourceFileId: command.SourceFileId, RestatementDeltaCad: null, inputs, clock.GetUtcNow());
 
         return await store.AddPeriodWithFirstStatementAsync(command.AccountId, command.NodeId, periodStart, periodEnd, stored, cancellationToken);
     }

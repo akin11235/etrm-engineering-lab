@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using EngineeringLab.Api.Sender;
 using EngineeringLab.Api.Settlement;
 using EngineeringLab.Application.Settlement;
 using EngineeringLab.Infrastructure.Persistence;
@@ -39,6 +40,7 @@ app.UseStaticFiles(new StaticFileOptions
 app.MapGet("/health", () => Results.Ok(new { status = "ok" }))
    .WithName("Health");
 app.MapSettlementEndpoints();
+app.MapSenderEndpoints();
 
 app.Run();
 

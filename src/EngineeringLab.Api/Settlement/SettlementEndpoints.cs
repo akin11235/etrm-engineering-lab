@@ -1,6 +1,7 @@
 using EngineeringLab.Application.Settlement;
 using EngineeringLab.Domain.Settlement;
 using EngineeringLab.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
 
 namespace EngineeringLab.Api.Settlement;
 
@@ -24,7 +25,8 @@ public static class SettlementEndpoints
                         request.DaPrice,
                         request.RtPrice,
                         request.MeterIntervals,
-                        request.RtIntervalPrices),
+                        request.RtIntervalPrices,
+                        request.SourceFileId),
                     ct);
                 return Results.Created($"/settlement-statements/{period.Id}", DeliveryPeriodResponse.From(period));
             }
@@ -39,7 +41,7 @@ public static class SettlementEndpoints
         }).WithName("SettlePeriod");
 
         // Starting the lesson again. Switched on only on a developer machine (appsettings.Development.json).
-        app.MapPost("/lesson/reset", async (IConfiguration configuration, SettlementStatementService service, CancellationToken ct) =>
+        app.MapPost("/lesson/reset", async (IConfiguration configuration, SettlementStatementService service, LabDbContext db, CancellationToken ct) =>
         {
             if (!configuration.GetValue("Lesson:AllowReset", false))
             {
@@ -50,6 +52,8 @@ public static class SettlementEndpoints
             }
 
             await service.ResetAllAsync(ct);
+            // The meter data provider is a separate system: starting again only forgets what it has sent.
+            await db.MeterFiles.ExecuteUpdateAsync(s => s.SetProperty(f => f.TimesSent, 0).SetProperty(f => f.LastSentAt, (DateTimeOffset?)null), ct);
             return Results.NoContent();
         }).WithName("ResetLesson");
 

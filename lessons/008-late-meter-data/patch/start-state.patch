@@ -1,8 +1,8 @@
 diff --git a/src/EngineeringLab.Api/Settlement/SettlementEndpoints.cs b/src/EngineeringLab.Api/Settlement/SettlementEndpoints.cs
-index 2ed3fef..916d798 100644
+index 2ed0c20..138b749 100644
 --- a/src/EngineeringLab.Api/Settlement/SettlementEndpoints.cs
 +++ b/src/EngineeringLab.Api/Settlement/SettlementEndpoints.cs
-@@ -61,9 +61,8 @@ public static class SettlementEndpoints
+@@ -65,9 +65,8 @@ public static class SettlementEndpoints
          {
              try
              {
@@ -14,7 +14,7 @@ index 2ed3fef..916d798 100644
              }
              catch (DeliveryPeriodNotFoundException ex)
              {
-@@ -73,10 +72,6 @@ public static class SettlementEndpoints
+@@ -77,10 +76,6 @@ public static class SettlementEndpoints
              {
                  return Results.Problem(detail: ex.Message, title: "The inputs cannot be settled", statusCode: StatusCodes.Status422UnprocessableEntity);
              }
@@ -26,7 +26,7 @@ index 2ed3fef..916d798 100644
  
          // The sample request from the lesson folder, embedded in the app so the page and the lesson text share one file.
 diff --git a/src/EngineeringLab.Application/Settlement/SettlementStatementService.cs b/src/EngineeringLab.Application/Settlement/SettlementStatementService.cs
-index a0828ac..fef107d 100644
+index 1b9fd05..e363c72 100644
 --- a/src/EngineeringLab.Application/Settlement/SettlementStatementService.cs
 +++ b/src/EngineeringLab.Application/Settlement/SettlementStatementService.cs
 @@ -46,10 +46,9 @@ public sealed class SettlementStatementService(ISettlementStatementStore store,
@@ -95,10 +95,10 @@ index a0828ac..fef107d 100644
  
      public Task ResetAllAsync(CancellationToken cancellationToken) => store.ResetAllAsync(cancellationToken);
 diff --git a/src/EngineeringLab.Application/Settlement/Types.cs b/src/EngineeringLab.Application/Settlement/Types.cs
-index df4fd51..4c51ed5 100644
+index 8511a0e..1cabbe7 100644
 --- a/src/EngineeringLab.Application/Settlement/Types.cs
 +++ b/src/EngineeringLab.Application/Settlement/Types.cs
-@@ -49,15 +49,6 @@ public sealed record StoredPeriodSummary(
+@@ -50,15 +50,6 @@ public sealed record StoredPeriodSummary(
      int StatementCount,
      decimal LatestNetSettlementCad);
  
@@ -136,7 +136,7 @@ index ea135ff..f7a74c1 100644
  
      public async Task<IReadOnlyList<StoredPeriodSummary>> ListRecentAsync(int limit, CancellationToken cancellationToken)
 diff --git a/src/EngineeringLab.Infrastructure/Persistence/LabDbContext.cs b/src/EngineeringLab.Infrastructure/Persistence/LabDbContext.cs
-index 4eca02b..3bcf4e0 100644
+index 4cfaf34..5e0e7f0 100644
 --- a/src/EngineeringLab.Infrastructure/Persistence/LabDbContext.cs
 +++ b/src/EngineeringLab.Infrastructure/Persistence/LabDbContext.cs
 @@ -4,8 +4,6 @@ namespace EngineeringLab.Infrastructure.Persistence;
@@ -147,8 +147,8 @@ index 4eca02b..3bcf4e0 100644
 -
      public DbSet<DeliveryPeriodRow> DeliveryPeriods => Set<DeliveryPeriodRow>();
      public DbSet<SettlementStatementRow> SettlementStatements => Set<SettlementStatementRow>();
- 
-@@ -49,8 +47,6 @@ public sealed class LabDbContext(DbContextOptions<LabDbContext> options) : DbCon
+     public DbSet<MeterFileRow> MeterFiles => Set<MeterFileRow>();
+@@ -50,8 +48,6 @@ public sealed class LabDbContext(DbContextOptions<LabDbContext> options) : DbCon
  
              e.HasOne(x => x.DeliveryPeriod).WithMany(p => p.Statements).HasForeignKey(x => x.DeliveryPeriodId).OnDelete(DeleteBehavior.Restrict);
              // One statement per version per delivery period.
@@ -156,7 +156,7 @@ index 4eca02b..3bcf4e0 100644
 -            e.HasIndex(x => new { x.DeliveryPeriodId, x.SourceFileId }).IsUnique().HasDatabaseName(SourceFileIndexName);
              e.HasIndex(x => new { x.DeliveryPeriodId, x.StatementVersion }).IsUnique();
          });
-     }
+ 
 diff --git a/src/EngineeringLab.Infrastructure/Persistence/Migrations/20261225184419_OneRunPerSourceFile.Designer.cs b/src/EngineeringLab.Infrastructure/Persistence/Migrations/20261225184419_OneRunPerSourceFile.Designer.cs
 deleted file mode 100644
 index d5c5178..0000000
@@ -374,11 +374,26 @@ index 9da8115..0000000
 -        }
 -    }
 -}
+diff --git a/src/EngineeringLab.Infrastructure/Persistence/Migrations/20261226133011_AddSenderMeterFiles.Designer.cs b/src/EngineeringLab.Infrastructure/Persistence/Migrations/20261226133011_AddSenderMeterFiles.Designer.cs
+index 4a88e5f..351e346 100644
+--- a/src/EngineeringLab.Infrastructure/Persistence/Migrations/20261226133011_AddSenderMeterFiles.Designer.cs
++++ b/src/EngineeringLab.Infrastructure/Persistence/Migrations/20261226133011_AddSenderMeterFiles.Designer.cs
+@@ -198,10 +198,6 @@ namespace EngineeringLab.Infrastructure.Persistence.Migrations
+ 
+                     b.HasKey("Id");
+ 
+-                    b.HasIndex("DeliveryPeriodId", "SourceFileId")
+-                        .IsUnique()
+-                        .HasDatabaseName("ux_settlement_statements_period_source_file");
+-
+                     b.HasIndex("DeliveryPeriodId", "StatementVersion")
+                         .IsUnique();
+ 
 diff --git a/src/EngineeringLab.Infrastructure/Persistence/Migrations/LabDbContextModelSnapshot.cs b/src/EngineeringLab.Infrastructure/Persistence/Migrations/LabDbContextModelSnapshot.cs
-index f6ad6b2..7c10507 100644
+index c2d84d7..a9ba808 100644
 --- a/src/EngineeringLab.Infrastructure/Persistence/Migrations/LabDbContextModelSnapshot.cs
 +++ b/src/EngineeringLab.Infrastructure/Persistence/Migrations/LabDbContextModelSnapshot.cs
-@@ -143,10 +143,6 @@ namespace EngineeringLab.Infrastructure.Persistence.Migrations
+@@ -195,10 +195,6 @@ namespace EngineeringLab.Infrastructure.Persistence.Migrations
  
                      b.HasKey("Id");
  

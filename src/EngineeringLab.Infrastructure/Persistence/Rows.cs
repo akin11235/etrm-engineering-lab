@@ -50,3 +50,29 @@ public sealed class SettlementStatementRow
 
     public DateTimeOffset RecordedAt { get; set; }
 }
+
+/// <summary>
+/// A meter data file the external meter data provider has emitted for one delivery period. This table belongs to the sender,
+/// not to the ETRM: nothing in the settlement tables points at it, and the receiver only sees a file when it is sent.
+/// </summary>
+public sealed class MeterFileRow
+{
+    public required string FileId { get; set; }
+    public required string AccountId { get; set; }
+    public required string NodeId { get; set; }
+    public DateTimeOffset PeriodStart { get; set; }
+    public DateTimeOffset PeriodEnd { get; set; }
+
+    /// <summary>"Original" or "Corrected".</summary>
+    public required string FileType { get; set; }
+
+    public decimal TotalMwh { get; set; }
+
+    /// <summary>The twelve five-minute readings, as the sender emits them (a JSON array).</summary>
+    public required string ReadingsJson { get; set; }
+
+    /// <summary>How many times the provider has sent this file to the receiver.</summary>
+    public int TimesSent { get; set; }
+
+    public DateTimeOffset? LastSentAt { get; set; }
+}

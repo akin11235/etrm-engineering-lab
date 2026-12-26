@@ -6,7 +6,7 @@ The hour is settled and statement 1 says the account owes 4,000. Later, a correc
 
 ## Send it
 
-Start where [Settle an hour](settle-an-hour.md) ended: the app is running and the hour is settled. On the page, select the delivery period and click **Simulate a corrected meter file**. Or from a terminal (use your own `deliveryPeriodId`):
+Start where [Settle an hour](settle-an-hour.md) ended: the app is running and the hour is settled. On the page, select **METER-2026-07-15-CORRECTED-1** in the sender and click **Send selected file to the receiver**. Or from a terminal (use your own `deliveryPeriodId`):
 
 ```bash
 curl -i -X POST http://localhost:5254/settlement-statements/<deliveryPeriodId>/revisions \
@@ -20,7 +20,7 @@ Check that statement 1 still says 4,000. It must: it may already have been invoi
 
 ## Now send it again
 
-Click **Simulate a corrected meter file** a second time, or run the same `curl` again.
+Send the same file a second time (the same button again, which is what a sender does when it retries after a timeout), or run the same `curl` again.
 
 Look at the statements table, the "rows for the selected delivery period" count in the data model, and the source file of each statement.
 

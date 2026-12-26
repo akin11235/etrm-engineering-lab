@@ -12,7 +12,8 @@ public sealed record SettlePeriodCommand(
     LmpPrice DaPrice,
     LmpPrice RtPrice,
     IReadOnlyList<MeterInterval> MeterIntervals,
-    IReadOnlyList<decimal>? RtIntervalPrices);
+    IReadOnlyList<decimal>? RtIntervalPrices,
+    string? SourceFileId = null);
 
 /// <summary>The exact inputs a statement used. Stored with the statement so it can be explained or reproduced later.</summary>
 public sealed record InputsSnapshot(

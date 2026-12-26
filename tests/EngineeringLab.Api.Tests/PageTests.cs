@@ -38,7 +38,7 @@ public class PageTests(ApiFixture api)
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         using var model = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         var tables = model.RootElement.GetProperty("tables").EnumerateArray().ToDictionary(t => t.GetProperty("name").GetString()!);
-        Assert.Equal(["delivery_periods", "settlement_statements"], tables.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal(["delivery_periods", "sender.meter_files", "settlement_statements"], tables.Keys.Order(StringComparer.Ordinal));
 
         var net = tables["settlement_statements"].GetProperty("columns").EnumerateArray()
             .Single(c => c.GetProperty("name").GetString() == "net_settlement_cad");

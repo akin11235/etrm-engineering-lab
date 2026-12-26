@@ -21,7 +21,7 @@ public static class DataModelDescriber
     {
         ArgumentNullException.ThrowIfNull(db);
 
-        var entities = db.Model.GetEntityTypes().Where(e => e.GetTableName() is not null).OrderBy(e => e.GetTableName(), StringComparer.Ordinal).ToList();
+        var entities = db.Model.GetEntityTypes().Where(e => e.GetTableName() is not null).OrderBy(e => e.GetSchema() is null ? e.GetTableName() : $"{e.GetSchema()}.{e.GetTableName()}", StringComparer.Ordinal).ToList();
         var tables = new List<TableDescription>();
         var foreignKeys = new List<ForeignKeyDescription>();
 
@@ -37,7 +37,7 @@ public static class DataModelDescriber
             var unique = entity.GetIndexes().Where(i => i.IsUnique)
                 .Select(i => (IReadOnlyList<string>)[.. i.Properties.Select(p => p.GetColumnName(table)!)])
                 .ToList();
-            tables.Add(new TableDescription(entity.GetTableName()!, columns, unique));
+            tables.Add(new TableDescription(entity.GetSchema() is null ? entity.GetTableName()! : $"{entity.GetSchema()}.{entity.GetTableName()}", columns, unique));
 
             foreach (var fk in entity.GetForeignKeys())
             {

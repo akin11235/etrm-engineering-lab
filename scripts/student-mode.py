@@ -21,7 +21,7 @@ LESSON = os.environ.get("STUDENT_LESSON", "008-late-meter-data")
 FOLDER = Path(os.environ.get("STUDENT_DIR", "/tmp/lab-student"))
 DB_PORT = os.environ.get("STUDENT_DB_PORT", "55442")
 APP_PORT = os.environ.get("STUDENT_APP_PORT", "5300")
-PROJECT = "lab-student"
+PROJECT = os.environ.get("STUDENT_PROJECT", "lab-student")
 
 
 def compose_env() -> dict:

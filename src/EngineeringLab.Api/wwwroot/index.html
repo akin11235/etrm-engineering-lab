@@ -191,10 +191,22 @@
   details.reqs { margin-top:14px; font-size:13px; } details.reqs summary { cursor:pointer; font-weight:600; }
   .trybox { border:1px solid var(--line); background:var(--bg); padding:14px; }
   .trybox + .dbcounts { margin:14px 0 0; }
-  #runlist .empty { margin:0; font-size:13px; color:var(--muted); }
-  #runlist table.runlist { margin-top:0; }
+  #runs-card .empty { margin:0; font-size:13px; color:var(--muted); }
   .btnstack { display:flex; flex-direction:column; gap:8px; }
   .btnstack button { width:100%; min-height:44px; font-size:15px; font-weight:700; font-family:ui-monospace,Menlo,Consolas,monospace; }
+  .sys { border-left:4px solid var(--line); }
+  .sys#receiver-card { border-left-color:var(--green); }
+  .syshead { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-bottom:6px; }
+  .syshead h2 { margin:0; }
+  .systag { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:10px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; border:1px solid var(--line); padding:2px 8px; color:var(--muted); }
+  .systag.mine { color:var(--green); border-color:var(--green); }
+  .handoff { text-align:center; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12px; color:var(--muted); margin:-4px 0; }
+  .sendbtns { display:flex; flex-direction:column; gap:8px; margin-top:12px; }
+  .sendbtns button { width:100%; min-height:44px; font-size:14px; font-weight:700; font-family:ui-monospace,Menlo,Consolas,monospace; }
+  table.files td, table.files th { padding:6px 8px; text-align:left; vertical-align:middle; }
+  table.files tr.sel { background:var(--bg); }
+  .sreadings { margin-top:10px; }
+  .receipt:empty { display:none; }
   .hoursrow { padding:4px 0; }
   .lab { display:block; font-size:11px; font-weight:600; letter-spacing:.6px; text-transform:uppercase; color:var(--muted); font-family:ui-monospace,Menlo,Consolas,monospace; margin-bottom:6px; }
   .hoursrow .hr { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
@@ -313,7 +325,7 @@
     <div><h3>Steps</h3>
       <p class="note" style="margin:0 0 8px">Tick each step as you finish it. The ticks are saved in this browser.</p>
       <ol class="steps">
-        <li><label><input type="checkbox" data-step="0"> <span><strong>See it.</strong> Read <em>Scenario</em>, then open the <em>live app</em> (the <em>Open live app</em> button at the top). Click <em>Run the first settlement</em>, then click <em>Simulate a corrected meter file</em> twice. A third run appears. That is the bug.</span></label></li>
+        <li><label><input type="checkbox" data-step="0"> <span><strong>See it.</strong> Read <em>Scenario</em>, then open the <em>live app</em> (the <em>Open live app</em> button at the top). In the sender, send the original file, then send the corrected file twice. A third statement appears in the receiver. That is the bug.</span></label></li>
         <li><label><input type="checkbox" data-step="1"> <span><strong>Understand it.</strong> Open <em>Engineer</em>, read the ticket, and choose how much help you want.</span></label></li>
         <li><label><input type="checkbox" data-step="2"> <span><strong>Fix it.</strong> Change the code in <span class="mono">src/</span> in your editor, then stop and start the app. Hints are on the <em>Engineer</em> tab, under your level, if you are stuck.</span></label></li>
         <li><label><input type="checkbox" data-step="3"> <span><strong>Check it.</strong> Open <em>Verify</em>. Run the check command in a second terminal until every check passes.</span></label></li>
@@ -327,7 +339,7 @@
   <section class="card stack lesson-text" id="view-scenario" aria-label="Scenario">
     <div><h2>The business situation</h2>
       <p>Settlement for the 14:00 UTC hour on 15 July 2026 already ran for account ACCT-TOR at node TORONTO-ZONE. The account bought 100 MWh day-ahead at a price of 40, and the meter said it used 100 MWh, so the bill was 100 x 40 = <strong>4,000</strong>.</p>
-      <p style="margin-top:10px">Later, a corrected meter file arrives. The reading is now <strong>104 MWh</strong>. The account used 4 MWh more than it scheduled, and that difference is charged at the real-time price of 50. That adds 200, so the corrected total is <strong>4,200</strong> and the adjustment is <strong>+200</strong>.</p>
+      <p style="margin-top:10px">The meter data comes from an external system, the meter data provider, which sends files to the ETRM platform. Later, a corrected meter file arrives from the provider. The reading is now <strong>104 MWh</strong>. The account used 4 MWh more than it scheduled, and that difference is charged at the real-time price of 50. That adds 200, so the corrected total is <strong>4,200</strong> and the adjustment is <strong>+200</strong>.</p>
       <p style="margin-top:10px">Corrected files are sometimes sent more than once, for example when a sender retries after a timeout.</p></div>
     <div><h2>The engineering problem</h2>
       <p>The system must accept the corrected file, record a new statement with the right amounts, and report the adjustment. The statement that was already issued must stay exactly as it was, because it may already have been invoiced and an auditor will ask what the system said, and when.</p></div>
@@ -337,7 +349,7 @@
       <li>The restatement delta is the difference in net settlement between the two statements.</li>
       <li>A file without exactly 12 five-minute readings is refused, and nothing is stored.</li></ul></div>
     <div><h2>Next</h2>
-      <p>Open the <strong>live app</strong> (the <strong>Open live app</strong> button at the top) and try it: settle the hour, send the corrected file, and look at what the system holds. As you go, ask whether it does everything an auditor and a sender would need.</p>
+      <p>Open the <strong>live app</strong> (the <strong>Open live app</strong> button at the top) and try it: send the original file from the sender, then the corrected file, and look at what the receiver holds. As you go, ask whether it does everything an auditor and a sender would need.</p>
       <p style="margin-top:12px"><button type="button" class="primary" id="go-task">Next: your task</button></p></div>
     <div class="terms"><h2 style="font-size:16px">Terms in this lesson</h2>
       <dl class="terms-list">
@@ -402,7 +414,7 @@ dotnet test                                       # the tests already in the rep
       <table class="outcomes">
         <thead><tr><th>#</th><th>In the live app, do this</th><th>You should see</th></tr></thead>
         <tbody>
-          <tr><td>07</td><td>Run the first settlement. Click <em>Simulate a corrected meter file</em> twice. <button type="button" class="small" data-open-app>Open live app</button></td><td>Two statements, v1 and v2. Never a v3.</td></tr>
+          <tr><td>07</td><td>In the sender, send the original file, then send the corrected file twice. <button type="button" class="small" data-open-app>Open live app</button></td><td>Two statements, v1 and v2. Never a v3.</td></tr>
           <tr><td>08</td><td>Look at the answer to the second click. <button type="button" class="small" data-open-app>Open live app</button></td><td>Status 200, not 201. It shows Run 2 with +200.0000 and the same recorded time as the first answer.</td></tr>
           <tr><td>09</td><td>Send the corrected file again with the same <span class="mono">sourceFileId</span> but one reading changed. <button type="button" class="small" data-open-app>Open live app</button></td><td>Status 409 and no new run.</td></tr>
           <tr><td>10</td><td>Send the corrected file again with the same <span class="mono">sourceFileId</span>, but with its 12 readings in a different order. <button type="button" class="small" data-open-app>Open live app</button></td><td>Status 200 and the original run. No new run.</td></tr>
@@ -413,11 +425,11 @@ dotnet test                                       # the tests already in the rep
       <table class="outcomes">
         <thead><tr><th>#</th><th>In the live app, do this</th><th>You should see</th></tr></thead>
         <tbody>
-          <tr><td>01</td><td>Click <em>Run the first settlement</em>. <button type="button" class="small" data-open-app>Open live app</button></td><td>Run v1 with a net settlement of 4000.0000.</td></tr>
-          <tr><td>02</td><td>Click <em>Simulate a corrected meter file</em> once. <button type="button" class="small" data-open-app>Open live app</button></td><td>A v2 column with 4200.0000 and a change of +200.0000.</td></tr>
+          <tr><td>01</td><td>In the sender, send <em>METER-2026-07-15-ORIGINAL-1</em>. <button type="button" class="small" data-open-app>Open live app</button></td><td>Statement v1 with a net settlement of 4000.0000.</td></tr>
+          <tr><td>02</td><td>In the sender, send <em>METER-2026-07-15-CORRECTED-1</em> once. <button type="button" class="small" data-open-app>Open live app</button></td><td>A v2 column with 4200.0000 and a change of +200.0000.</td></tr>
           <tr><td>03</td><td>Look at v1 after step 2. <button type="button" class="small" data-open-app>Open live app</button></td><td>v1 keeps its figures and its recorded time.</td></tr>
-          <tr><td>04</td><td>Open "12 meter readings" under each statement. <button type="button" class="small" data-open-app>Open live app</button></td><td>Each statement shows the readings it used.</td></tr>
-          <tr><td>05</td><td>Send a copy of <span class="mono">samples/corrected-meter-file.json</span> with one reading removed. <button type="button" class="small" data-open-app>Open live app</button></td><td>Status 422 and no new run.</td></tr>
+          <tr><td>04</td><td>Open "12 meter readings" under each statement in the receiver. <button type="button" class="small" data-open-app>Open live app</button></td><td>Each statement shows the readings it used.</td></tr>
+          <tr><td>05</td><td>Send a copy of <span class="mono">samples/corrected-meter-file.json</span> with one reading removed. <button type="button" class="small" data-open-app>Open live app</button></td><td>Status 422 and no new statement.</td></tr>
           <tr><td>06</td><td>Send the corrected file to a made-up delivery period id. <button type="button" class="small" data-open-app>Open live app</button></td><td>Status 404.</td></tr>
         </tbody></table></div>
     </details>
@@ -441,55 +453,55 @@ dotnet test                                       # the tests already in the rep
   <details class="card small repro" open>
     <summary>Reproduce the problem</summary>
     <ol>
-      <li>Click <strong>Run the first settlement</strong>. One statement appears: v1, and the account owes 4,000.</li>
-      <li>Click <strong>Simulate a corrected meter file</strong>. A second statement appears: v2, owing 4,200, with a change of +200. That is correct.</li>
-      <li>Click <strong>Simulate a corrected meter file</strong> again. A third statement appears, but this is the same file sent twice, so Finance now has two corrected statements. That is the bug.</li>
+      <li>In the sender, select <strong>METER-2026-07-15-ORIGINAL-1</strong> and click <strong>Send selected file to the receiver</strong>. The receiver makes statement v1, and the account owes 4,000.</li>
+      <li>Select <strong>METER-2026-07-15-CORRECTED-1</strong> and send it. A second statement appears: v2, owing 4,200, with a change of +200. That is correct.</li>
+      <li>Send the corrected file again. A third statement appears, but this is the same file sent twice, so Finance now has two corrected statements. That is the bug.</li>
     </ol>
-    <p class="note" style="margin:8px 0 0">After your change, do the same steps. The third click should not add a statement.</p>
+    <p class="note" style="margin:8px 0 0">Sending the same file twice is what a sender does when it retries after a timeout. After your change, do the same steps. A repeat should not add a statement.</p>
   </details>
 
-  <section class="card" aria-label="Actions">
-    <div class="trybox"><div class="lab" style="margin-bottom:10px">Do it and see the result</div>
-    <div class="dowrap"><div class="dogrid">
-      <div class="dopane">
-        <div class="stage">Setup</div>
-        <button type="button" class="primary" id="settle">1. Run the first settlement</button>
-        <p class="bhelp">Sets the scene: settles the 14:00 hour with the first meter reading (100 MWh), so the account owes 4,000. Do this once, first.</p>
-        <div class="hoursrow">
-          <label class="lab" for="hours">Delivery periods</label>
-          <select id="hours" aria-label="Delivery periods"></select>
-          <p class="bhelp" style="margin:6px 0 0">Picks which delivery period to look at. The statement list, the comparison table and button 2 all follow it. After you run <span class="mono">verify</span>, each check leaves its own delivery period here.</p>
-        </div>
-        <div class="stage">The bug</div>
-        <button type="button" id="revise" disabled>2. Simulate a corrected meter file</button>
-        <p class="bhelp">Simulates the sender delivering a corrected file (104 MWh). Click again to simulate it arriving twice.</p>
+  <section class="card sys" id="sender-card" aria-label="Meter data sender">
+    <div class="syshead"><h2>1. Meter data sender</h2><span class="systag">External system</span></div>
+    <p class="note" style="margin:0 0 10px">The meter data provider emits readings for a delivery period and keeps its own record of the files it has emitted and sent. Choose a file and send it to the ETRM receiver below.</p>
+    <dl class="runmeta" id="sender-meta"></dl>
+    <div class="lab" style="margin:12px 0 6px">Files this provider has emitted</div>
+    <div class="tscroll" id="sender-files"></div>
+    <details class="sreadings"><summary id="sender-readings-sum">Readings in the selected file</summary><pre id="sender-readings"></pre></details>
+    <div class="sendbtns">
+      <button type="button" class="primary" id="send" disabled>Send selected file to the receiver</button>
+    </div>
+    <div class="dbcounts" id="sendcounts" aria-live="polite"></div>
+  </section>
+
+  <div class="handoff" aria-hidden="true">&#9660; the file arrives at the receiver</div>
+  <details class="card small reqs travels">
+    <summary>What travels from the sender to the receiver</summary>
+    <p class="note" style="margin:8px 0 10px">The first file creates the delivery period (<span class="mono">POST /settlement-statements</span>). Every later file is a revision of it (<span class="mono">POST /settlement-statements/{id}/revisions</span>). These are the receiver's own routes, so you can send the same requests yourself with <span class="mono">curl</span>.</p>
+    <div class="reqwrap"><div class="reqgrid">
+      <div class="req">
+        <p class="note"><strong>First file.</strong> The trade and prices from <span class="mono">samples/settle-hour.json</span>, plus the readings and <span class="mono">sourceFileId</span> of the file sent. ACCT-TOR bought 100 MWh day-ahead at 40 for the hour starting 14:00 UTC on 15 July 2026.</p>
+        <pre id="sample">Loading…</pre>
       </div>
-      <div class="respane">
-        <div id="runlist"></div>
+      <div class="req">
+        <p class="note"><strong>Every later file.</strong> Just the file's <span class="mono">sourceFileId</span> and readings, like <span class="mono">samples/corrected-meter-file.json</span>. The corrected reading is 104 MWh.</p>
+        <pre id="corrected">Loading…</pre>
       </div>
     </div></div>
-    </div>
+  </details>
+
+  <section class="card sys" id="receiver-card" aria-label="ETRM settlement receiver">
+    <div class="syshead"><h2>2. ETRM settlement receiver</h2><span class="systag mine">Your application</span></div>
+    <p class="note" style="margin:0 0 10px">The ETRM platform receives a meter file and automatically settles the account for the delivery period. It only knows about files the sender has sent to it.</p>
+    <div class="hoursrow" id="period-row"></div>
+    <p class="note receipt" id="lastreceipt" style="margin:10px 0"></p>
+    <div id="runs-card" aria-label="Settlement statements for the selected delivery period"></div>
     <div class="dbcounts" id="dbcounts" aria-live="polite"></div>
-    <details class="reqs">
-      <summary>The requests the buttons send</summary>
-      <div class="reqwrap"><div class="reqgrid">
-        <div class="req">
-      <p class="note"><strong>Run the first settlement</strong> sends <span class="mono">samples/settle-hour.json</span> to <span class="mono">POST /settlement-statements</span>. ACCT-TOR bought 100 MWh day-ahead at 40 for the hour starting 14:00 UTC on 15 July 2026, and the meter says 100 MWh.</p>
-      <pre id="sample">Loading…</pre>
-        </div>
-        <div class="req">
-      <p class="note"><strong>Simulate a corrected meter file</strong> sends <span class="mono">samples/corrected-meter-file.json</span> to <span class="mono">POST /settlement-statements/{id}/revisions</span> for the selected hour. The corrected reading is 104 MWh.</p>
-      <pre id="corrected">Loading…</pre>
-        </div>
-      </div></div>
-    </details>
     <div class="notes">
       <div class="notes-head"><h3>Latest notification</h3><span class="nbtns"><button type="button" class="small" id="earlier-notes" aria-expanded="false" aria-controls="notes" hidden>Earlier (0)</button><button type="button" class="small" id="clear-notes">Clear</button></span></div>
       <ol id="notes" role="log" aria-live="polite"><li class="empty">Nothing has happened yet.</li></ol>
     </div>
   </section>
 
-  <section class="card" id="runs-card" aria-label="Settlement statements for the selected delivery period"></section>
   <div class="card small">
         <h2 style="font-size:16px;margin-bottom:4px">What happened, in order</h2>
         <p class="note" style="margin:0 0 12px">The last 10 steps. Kept in this browser, so a reload keeps them. <strong>Start again</strong> clears them.</p>
@@ -523,7 +535,7 @@ const el = (tag, props = {}, ...kids) => {
   return e;
 };
 const $ = (id) => document.getElementById(id);
-const state = { hours: [], selected: null, detail: null, model: null, sample: null, corrected: null };
+const state = { hours: [], selected: null, detail: null, model: null, sample: null, corrected: null, files: [], fileSel: null, lastReceipt: '' };
 
 // Amounts arrive as strings with four decimal places. Arithmetic is done on whole units of 1/10000, never on floats.
 const toUnits = (s) => BigInt(s.replace('.', ''));
@@ -591,15 +603,28 @@ function askConfirm(title, text, yesLabel, gentle = false) {
 const fmtHour = (iso) => `${iso.slice(0, 10)} ${iso.slice(11, 16)} UTC`;
 const hourLabel = (h) => `${h.accountId} · ${h.nodeId} · ${fmtHour(h.periodStart)} · ${h.statementCount} statement${h.statementCount === 1 ? '' : 's'}`;
 
+const samePeriod = (h, f) => h.accountId === f.accountId && h.nodeId === f.nodeId && h.periodStart === f.periodStart;
+// The original is sent once. After the receiver has settled the period from it, a provider would not send it again.
+const delivered = (f) => f.fileType === 'Original' && state.hours.some((h) => samePeriod(h, f));
+// A corrected file can only follow the original: until the receiver has settled the period, there is nothing to correct.
+const waiting = (f) => f.fileType !== 'Original' && !state.hours.some((h) => samePeriod(h, f));
+const unavailable = (f) => delivered(f) || waiting(f);
+
+async function loadFiles() {
+  const r = await call('GET', '/sender/files');
+  if (!r.ok) { say("Could not read the sender's files.", 'bad'); return; }
+  state.files = r.json;
+  if (!state.files.some((f) => f.fileId === state.fileSel)) state.fileSel = (state.files.find((f) => f.timesSent === 0) ?? state.files[0])?.fileId ?? null;
+  renderSender();
+}
+
 async function loadHours(selectId) {
   const r = await call('GET', '/settlement-statements');
   if (!r.ok) { say('Could not read the list of delivery periods.', 'bad'); return; }
   state.hours = r.json;
-  const sel = $('hours');
-  sel.replaceChildren(...state.hours.map((h) => el('option', { value: h.deliveryPeriodId, text: hourLabel(h) })));
   if (state.hours.length === 0) { state.selected = null; state.detail = null; render(); return; }
-  state.selected = state.hours.some((h) => h.deliveryPeriodId === selectId) ? selectId : state.hours[0].deliveryPeriodId;
-  sel.value = state.selected;
+  const mine = state.files[0] ? state.hours.find((h) => samePeriod(h, state.files[0])) : null;
+  state.selected = state.hours.some((h) => h.deliveryPeriodId === selectId) ? selectId : (mine ?? state.hours[0]).deliveryPeriodId;
   await loadDetail();
 }
 
@@ -621,12 +646,55 @@ function renderCounts() {
   const one = (name, n) => el('span', { class: 'mono' }, name + ' ', el('b', { text: String(n) }), ` row${n === 1 ? '' : 's'}`);
   $('dbcounts').replaceChildren(el('span', { class: 'lab', text: 'In the database' }), one('delivery_periods', hours), one('settlement_statements', runs));
 }
-function renderSettleButton() {
-  const done = state.hours.length > 0, b = $('settle');
-  b.textContent = done ? '1. Settled ✓' : '1. Run the first settlement';
-  b.classList.toggle('primary', !done); b.classList.toggle('done', done);
+function render() { renderCounts(); renderPeriodRow(); renderLast(); renderRuns(); renderModel(); renderSender(); }
+const renderLast = () => { $('lastreceipt').textContent = state.lastReceipt; };
+
+// One delivery period is plain text. A dropdown appears only when there are several (verify leaves one for each check).
+function renderPeriodRow() {
+  const row = $('period-row');
+  if (state.hours.length === 0) { row.replaceChildren(el('div', { class: 'lab', text: 'Delivery period' }), el('div', { class: 'note', style: 'margin:0', text: 'None settled yet. Send the original file from the sender.' })); return; }
+  if (state.hours.length === 1) {
+    const h = state.hours[0];
+    row.replaceChildren(el('div', { class: 'lab', text: 'Delivery period' }), el('div', { text: `${h.accountId} · ${h.nodeId} · ${fmtHour(h.periodStart)} to ${h.periodEnd.slice(11, 16)}` })); return;
+  }
+  const sel = el('select', { id: 'hours', 'aria-label': 'Delivery period' }, ...state.hours.map((h) => el('option', { value: h.deliveryPeriodId, text: hourLabel(h) })));
+  sel.value = state.selected;
+  sel.addEventListener('change', (e) => { state.selected = e.target.value; loadDetail(); });
+  row.replaceChildren(el('label', { class: 'lab', for: 'hours', text: 'Delivery period' }), sel,
+    el('p', { class: 'bhelp', style: 'margin:6px 0 0', text: 'More than one delivery period exists (verify leaves one for each check). Pick which one to look at.' }));
 }
-function render() { renderCounts(); renderSettleButton(); renderRunList(); renderRuns(); renderModel(); $('revise').disabled = !state.detail; }
+
+const readingText = (m) => `${m.intervalStart.slice(11, 16)}  ${Number(m.actualMwh).toFixed(4)}`;
+function renderSender() {
+  const files = state.files;
+  if (!files.length) { $('sender-files').replaceChildren(el('p', { class: 'empty', text: 'The provider has no files.' })); return; }
+  if (files.some((f) => f.fileId === state.fileSel && unavailable(f))) state.fileSel = files.find((f) => !unavailable(f))?.fileId ?? null;
+  const f0 = files[0];
+  $('sender-meta').replaceChildren(
+    el('dt', { text: 'Delivery period' }), el('dd', { text: `${fmtHour(f0.periodStart)} to ${f0.periodEnd.slice(11, 16)}` }),
+    el('dt', { text: 'Account' }), el('dd', { text: f0.accountId }),
+    el('dt', { text: 'Node' }), el('dd', { text: f0.nodeId }));
+  const rows = files.map((f) => {
+    const done = delivered(f);
+    const radio = el('input', { type: 'radio', name: 'sendfile', value: f.fileId, 'aria-label': `Select ${f.fileId}` });
+    radio.checked = f.fileId === state.fileSel;
+    if (unavailable(f)) radio.disabled = true;
+    radio.addEventListener('change', () => { state.fileSel = f.fileId; renderSender(); });
+    return el('tr', { class: f.fileId === state.fileSel ? 'sel' : '' },
+      el('td', {}, radio), el('td', { class: 'mono', text: f.fileId }), el('td', { text: f.fileType }), el('td', { text: f.totalMwh }),
+      el('td', { text: done ? 'Delivered' : waiting(f) ? 'Send the original first' : f.timesSent === 0 ? 'Not sent' : `Sent ${f.timesSent}×` }));
+  });
+  $('sender-files').replaceChildren(el('table', { class: 'runlist files' },
+    el('thead', {}, el('tr', {}, ...['', 'File', 'Type', 'Total MWh', 'Status'].map((t) => el('th', { text: t })))), el('tbody', {}, ...rows)),
+    el('p', { class: 'bhelp', style: 'margin:8px 0 0', text: 'Send the original first. After the receiver has settled the period from it, the original is marked Delivered and cannot be sent again, and the corrected file becomes available. Send the corrected file, and send it again to see a repeat.' }));
+  const sel = files.find((f) => f.fileId === state.fileSel);
+  $('sender-readings-sum').textContent = sel ? `${sel.meterIntervals.length} readings in ${sel.fileId} (total ${sel.totalMwh} MWh)` : 'Readings in the selected file';
+  $('sender-readings').textContent = sel ? sel.meterIntervals.map(readingText).join('\n') + '\n(shown to four places; the file holds more)' : '';
+  $('send').disabled = !sel;
+  const sent = files.reduce((n, f) => n + f.timesSent, 0);
+  $('sendcounts').replaceChildren(el('span', { class: 'lab', text: "In the sender's database" }),
+    el('span', { class: 'mono' }, 'sender.meter_files ', el('b', { text: String(files.length) }), ` rows, sent ${sent}×`));
+}
 
 // What kind of statement each one is: the first is immutable, a later one is a delta, and one from a source file an earlier statement already used is a duplicate.
 function runKinds(runs) {
@@ -639,25 +707,12 @@ function runKinds(runs) {
 }
 const chip = (k) => el('span', { class: `chip ${k.cls}`, text: k.label });
 
-function renderRunList() {
-  const box = $('runlist'), d = state.detail;
-  const title = el('div', { class: 'lab', text: 'Statements for this period' });
-  if (!d) { box.replaceChildren(title, el('p', { class: 'empty', text: 'No statements yet. Click 1. Run the first settlement.' })); return; }
-  const runs = d.statements;
-  const kinds = runKinds(runs);
-  const listRows = runs.map((r, i) => el('tr', { class: kinds[i].dup ? 'duprow' : '' },
-    el('td', { class: 'mono', text: `v${r.statementVersion}` }), el('td', { text: r.netSettlementCad }), el('td', {}, chip(kinds[i]))));
-  const listHead = el('tr', {}, ...['Version', 'Net owed', 'State'].map((t) => el('th', { text: t })));
-  box.replaceChildren(title, el('table', { class: 'runlist' }, el('thead', {}, listHead), el('tbody', {}, ...listRows)),
-    el('p', { class: 'bhelp', style: 'margin:8px 0 0', text: 'Original: the first statement. Delta: a corrected statement that changes the one before it. Duplicate: a statement from a file already used, which is the bug.' }));
-}
-
 function renderRuns() {
   const card = $('runs-card');
   const d = state.detail;
   if (!d) {
-    card.replaceChildren(el('h2', { text: 'No delivery periods settled yet' }),
-      el('p', { class: 'empty', text: 'Click "Run the first settlement". The system will run the settlement engine, store statement 1, and show it here.' }));
+    card.replaceChildren(el('div', { class: 'lab', text: 'Statements for this period' }),
+      el('p', { class: 'empty', text: 'None yet. Send the original file from the sender. The receiver will run the settlement engine, store statement 1, and show it here.' }));
     return;
   }
   const runs = d.statements;
@@ -695,10 +750,11 @@ function renderRuns() {
     return el('div', { class: 'run' }, el('h3', { text: `Statement v${r.statementVersion}` }), meta, readings);
   });
   card.replaceChildren(
-    el('h2', { text: `Settlement statements · ${d.periodStart.slice(11, 16)}` }),
-    el('div', { class: 'note', text: `${d.accountId} · ${d.nodeId} · ${d.periodStart.slice(0, 10)} · positive means the account owes` }),
+    el('div', { class: 'lab', text: 'Statements for this period' }),
     el('h3', { class: 'sub', text: 'Compare the statements line by line' }),
+    el('div', { class: 'note', style: 'margin:0 0 6px', text: 'Positive means the account owes.' }),
     el('div', { class: 'tscroll' }, el('table', { class: 'compare' }, el('thead', {}, head), el('tbody', {}, ...body))),
+    el('p', { class: 'bhelp', style: 'margin:8px 0 0', text: 'Original: the first statement. Delta: a corrected statement that changes the one before it. Duplicate: a statement from a file already used, which is the bug.' }),
     sameNote,
     dupNote,
     el('div', { style: 'margin-top:18px' }, ...cards));
@@ -709,6 +765,7 @@ function renderModel() {
   if (!m) return;
   const runCount = state.detail ? state.detail.statements.length : 0;
   const rowsText = (t) => {
+    if (t.name.startsWith('sender.')) return `${state.files.length} row${state.files.length === 1 ? '' : 's'}`;
     const rows = t.name === 'delivery_periods' ? (state.detail ? 1 : 0) : runCount;
     return state.detail ? `${rows} row${rows === 1 ? '' : 's'} for the selected delivery period` : 'no rows yet';
   };
@@ -717,7 +774,8 @@ function renderModel() {
       el('div', { class: 'name', text: t.name }),
       ...t.columns.map((c) => el('div', { class: 'col' }, el('span', { class: 'n', text: c.name }),
         c.key ? el('span', { class: 'badge', text: c.key }) : '', el('span', { class: 't', text: c.type + (c.nullable ? ' null' : '') }))),
-      ...t.uniqueIndexes.map((u) => el('div', { class: 'uniq', text: `unique: ${u.join(' + ')}` }))),
+      ...t.uniqueIndexes.map((u) => el('div', { class: 'uniq', text: `unique: ${u.join(' + ')}` })),
+      t.name.startsWith('sender.') ? el('div', { class: 'uniq', text: "the meter data provider's own table, not part of the ETRM" }) : ''),
     el('div', { class: 'rowcount', text: rowsText(t) }));
   // One-to-many link: the table the key points to is the "1" end, the table that holds the key is the "many" end.
   const relation = (fk) => {
@@ -744,34 +802,49 @@ function renderModel() {
   box.replaceChildren(...parts);
 }
 
-async function settleSample() {
-  $('settle').disabled = true;
-  try {
-    const r = await call('POST', '/settlement-statements', state.sample);
-    if (r.ok) {
-      say(`Settled ${r.json.accountId} for ${fmtHour(r.json.periodStart)}. Statement 1 owes ${r.json.statements[0].netSettlementCad}.`, 'ok');
-      await loadHours(r.json.deliveryPeriodId);
-    } else {
-      say(`${r.status}: ${r.json?.detail ?? 'The request was refused.'}`, 'bad');
-    }
-  } finally { $('settle').disabled = false; }
+// One delivery of one file: the sender sends it (and counts the send), then the receiver is called.
+// The first file for a period settles it. Every later file is a revision of that period.
+async function deliverOnce(file) {
+  const sent = await call('POST', `/sender/files/${encodeURIComponent(file.fileId)}/send`);
+  if (!sent.ok) return { error: sent.json?.detail ?? 'The sender could not send the file.', file };
+  const f = sent.json;
+  const period = state.hours.find((h) => samePeriod(h, f));
+  const r = period
+    ? await call('POST', `/settlement-statements/${period.deliveryPeriodId}/revisions`, { sourceFileId: f.fileId, meterIntervals: f.meterIntervals })
+    : await call('POST', '/settlement-statements', { ...state.sample, sourceFileId: f.fileId, meterIntervals: f.meterIntervals });
+  await loadFiles();
+  if (r.ok) await loadHours(period ? period.deliveryPeriodId : r.json.deliveryPeriodId);
+  return { r, file: f, first: !period };
 }
 
-async function reviseSelected() {
-  $('revise').disabled = true;
+// What the receiver did, in one sentence, as [text, kind].
+function describe(res) {
+  if (res.error) return [res.error, 'bad'];
+  const { r, file } = res;
+  if (!r.ok) return [`${r.status}: ${r.json?.detail ?? 'The receiver refused the file.'}`, 'bad'];
+  if (res.first) return [`The receiver settled ${r.json.accountId} for ${fmtHour(r.json.periodStart)} from ${file.fileId}. Statement 1 owes ${r.json.statements[0].netSettlementCad}.`, 'ok'];
+  if (r.status === 200) return [`The receiver had already received ${file.fileId}, so it returned statement v${r.json.statementVersion} and made no new one.`, 'ok'];
+  const delta = r.json.restatementDeltaCad ? `, a change of ${fromUnits(toUnits(r.json.restatementDeltaCad), true)}` : '';
+  const seen = state.detail ? state.detail.statements : [];
+  const repeat = seen.some((x) => x.statementVersion < r.json.statementVersion && x.sourceFileId && x.sourceFileId === r.json.sourceFileId);
+  return repeat
+    ? [`Duplicate statement v${r.json.statementVersion} created from a file that already made a statement (the bug, reproduced).`, 'bad']
+    : [`Statement v${r.json.statementVersion} from ${file.fileId}: net settlement ${r.json.netSettlementCad}${delta}.`, 'ok'];
+}
+
+async function sendSelected() {
+  const file = state.files.find((f) => f.fileId === state.fileSel);
+  if (!file) return;
+  if (file.fileType !== 'Original' && !state.hours.some((h) => samePeriod(h, file))) {
+    say('The receiver has no settlement for this period yet. Send the original file first.', 'bad'); return;
+  }
+  $('send').disabled = true;
   try {
-    const r = await call('POST', `/settlement-statements/${state.selected}/revisions`, state.corrected);
-    if (r.ok) {
-      const delta = r.json.restatementDeltaCad ? `, a change of ${fromUnits(toUnits(r.json.restatementDeltaCad), true)}` : '';
-      await loadHours(state.selected);
-      const runs = state.detail ? state.detail.statements : [];
-      const repeat = r.status === 201 && runs.some((x) => x.statementVersion < r.json.statementVersion && x.sourceFileId && x.sourceFileId === r.json.sourceFileId);
-      if (repeat) say(`Duplicate statement v${r.json.statementVersion} created from a file that already made a statement (the bug, reproduced).`, 'bad');
-      else say(`Statement ${r.json.statementVersion}: net settlement ${r.json.netSettlementCad}${delta}.`, 'ok');
-    } else {
-      say(`${r.status}: ${r.json?.detail ?? 'The request was refused.'}`, 'bad');
-    }
-  } finally { $('revise').disabled = !state.detail; }
+    const first = await deliverOnce(file);
+    const [text, kind] = describe(first);
+    state.lastReceipt = `Last received: ${file.fileId}.`;
+    say(text, kind);
+  } finally { renderLast(); renderSender(); }
 }
 
 // The ticket's checkboxes are the learner's own notes, kept in this browser. Nothing reads them.
@@ -1014,7 +1087,7 @@ async function refreshNow() {
   const button = $('refresh');
   button.disabled = true; button.textContent = 'Refreshing…';
   try {
-    await loadHours(state.selected);
+    await loadFiles(); await loadHours(state.selected);
     const hours = state.hours.length; const runs = state.hours.reduce((n, h) => n + h.statementCount, 0);
     const time = new Date().toLocaleTimeString([], { hour12: false });
     say(`Refreshed at ${time}: ${hours} settled delivery period${hours === 1 ? '' : 's'}, ${runs} statement${runs === 1 ? '' : 's'}.`);
@@ -1022,7 +1095,7 @@ async function refreshNow() {
 }
 
 async function startAgain() {
-  if (!(await askConfirm('Start again?', 'This deletes every delivery period and statement, so you can repeat the lesson from the beginning. It only affects your local practice database.', 'Delete everything'))) return;
+  if (!(await askConfirm('Start again?', 'This deletes every delivery period and statement, and the sender forgets what it sent, so you can repeat the lesson from the beginning. It only affects your local practice database.', 'Delete everything'))) return;
   $('reset').disabled = true;
   try {
     const r = await call('POST', '/lesson/reset');
@@ -1030,7 +1103,8 @@ async function startAgain() {
       clearLog(); clearNotes();
       logLine('POST /lesson/reset → 204 No Content', true);
       say('Everything was cleared. You are back at the start.', 'ok');
-      await loadHours(null);
+      state.lastReceipt = '';
+      await loadFiles(); await loadHours(null);
     }
     else { say(`${r.status}: ${r.json?.detail ?? 'Could not start again.'}`, 'bad'); }
   } finally { $('reset').disabled = false; }
@@ -1073,10 +1147,8 @@ async function init() {
   renderLog(loadLog());
   if (location.hash === '#explore') setApp(true, false);
   showView(['task', 'engineer', 'model', 'verify', 'troubleshoot'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'scenario');
-  $('settle').addEventListener('click', settleSample);
-  $('revise').addEventListener('click', reviseSelected);
+  $('send').addEventListener('click', sendSelected);
   $('refresh').addEventListener('click', refreshNow);
-  $('hours').addEventListener('change', (e) => { state.selected = e.target.value; loadDetail(); });
   try {
     const sample = await fetch('/samples/settle-hour.json');
     const text = await sample.text();
@@ -1087,7 +1159,7 @@ async function init() {
     const model = await call('GET', '/data-model');
     state.model = model.json;
     $('conn').textContent = 'API & DB connected'; $('conn').classList.remove('bad'); $('conn').setAttribute('role', 'status'); $('conn').removeAttribute('tabindex'); $('conn').removeAttribute('title');
-    await loadHours(null);
+    await loadFiles(); await loadHours(null);
   } catch (e) {
     $('conn').textContent = 'API unreachable'; $('conn').classList.add('bad'); $('conn').setAttribute('role', 'button'); $('conn').tabIndex = 0; $('conn').title = 'Open Troubleshoot';
     say(`Could not load: ${e.message}`, 'bad');

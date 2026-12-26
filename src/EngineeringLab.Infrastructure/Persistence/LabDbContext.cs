@@ -8,6 +8,7 @@ public sealed class LabDbContext(DbContextOptions<LabDbContext> options) : DbCon
 
     public DbSet<DeliveryPeriodRow> DeliveryPeriods => Set<DeliveryPeriodRow>();
     public DbSet<SettlementStatementRow> SettlementStatements => Set<SettlementStatementRow>();
+    public DbSet<MeterFileRow> MeterFiles => Set<MeterFileRow>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -52,6 +53,23 @@ public sealed class LabDbContext(DbContextOptions<LabDbContext> options) : DbCon
             // And one statement per source file per period: a meter file that arrives again must not create another statement.
             e.HasIndex(x => new { x.DeliveryPeriodId, x.SourceFileId }).IsUnique().HasDatabaseName(SourceFileIndexName);
             e.HasIndex(x => new { x.DeliveryPeriodId, x.StatementVersion }).IsUnique();
+        });
+
+        // The external meter data provider's own table, in its own schema so it is plainly not part of the ETRM.
+        modelBuilder.Entity<MeterFileRow>(e =>
+        {
+            e.ToTable("meter_files", "sender");
+            e.HasKey(x => x.FileId);
+            e.Property(x => x.FileId).HasColumnName("file_id");
+            e.Property(x => x.AccountId).HasColumnName("account_id");
+            e.Property(x => x.NodeId).HasColumnName("node_id");
+            e.Property(x => x.PeriodStart).HasColumnName("period_start");
+            e.Property(x => x.PeriodEnd).HasColumnName("period_end");
+            e.Property(x => x.FileType).HasColumnName("file_type");
+            e.Property(x => x.TotalMwh).HasColumnName("total_mwh").HasPrecision(18, 4);
+            e.Property(x => x.ReadingsJson).HasColumnName("readings").HasColumnType("jsonb");
+            e.Property(x => x.TimesSent).HasColumnName("times_sent");
+            e.Property(x => x.LastSentAt).HasColumnName("last_sent_at");
         });
     }
 }

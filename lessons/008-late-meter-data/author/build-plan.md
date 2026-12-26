@@ -472,3 +472,23 @@ The "Your task" step 2 now reads "Open Engineer, read the ticket, and choose how
 
 ### Log: CI actions
 - `actions/checkout` v4 to v7 and `actions/setup-dotnet` v4 to v6 (both Node 24), to end the Node 20 deprecation notice. The run on the old versions was green (`build-and-test` and `lesson-check`). The first run on the new versions is not yet seen.
+
+### Log: live app as a sender and a receiver
+- The live app now has two panels. **1. Meter data sender** (external system): the period, account and node, a table of the files it has emitted (file, type, total MWh, status "Not sent" or "Sent n times"), a fold with the selected file's 12 readings (shown to four places, with the total), and one button: send the selected file. (A second "reply is lost, so the sender retries" button was built, then removed: it did the same as clicking twice.) **2. ETRM settlement receiver** (your application): the delivery period (plain text, or a dropdown when several exist), the last file received, the statements list with state chips, the row counts, the requests fold and the latest notification. The comparison table and per-statement readings stay below.
+- Backend: `sender.meter_files` table and migration `AddSenderMeterFiles`; `GET /sender/files`, `POST /sender/files/{fileId}/send`; an optional `sourceFileId` on the first settle request; Start again resets the sender's counts. Five new Api tests; the data model test now expects `sender.meter_files`.
+- The Data model tab shows the sender's table with a note that it is not part of the ETRM. `DataModelDescriber` prefixes a schema when one is set.
+- `start-state.patch` regenerated (it also edits the new migration's designer file, which would otherwise name the index). Lesson text, the Task and Verify steps and the Scenario now say who sends the file.
+- Checked in a browser on a throwaway database (finished solution): send original, send corrected, send again ("already received, returned v2"), sender counts 1 and 4, corrected-before-original is refused with a clear message.
+
+### Log: the original file is sent once
+- After the receiver has settled the period from the original file, the sender's table marks it Delivered, its radio is disabled, and the selection moves to the corrected file. A line under the table says why. Checked in a browser on a throwaway database. The out-of-order case (an older file with a new id arriving later) is recorded as an open item in docs/04.
+
+### Log: the retry button is removed
+- The sender has one Send button. The Reproduce note now says that sending the same file twice is what a sender does when it retries after a timeout. The lesson text no longer mentions the second button.
+
+### Log: the corrected file waits for the original
+- The corrected file's radio is disabled, with "Send the original first", until the receiver has settled the period from the original. The selection follows. The refusal message in the code stays as a backstop only.
+- The receiver intro now says it "automatically settles" the account. The comparison table moved into the receiver panel and the short statements list was removed.
+
+### Log: the requests fold moved to the arrow
+- "The requests the Send button makes" is now "What travels from the sender to the receiver", a fold under the arrow between the two panels. It is the receiver's own routes that carry the file, not a request the settlement engine makes (the engine is code inside the receiver).

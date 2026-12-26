@@ -13,7 +13,8 @@ public sealed record SettlePeriodRequest(
     LmpPrice DaPrice,
     LmpPrice RtPrice,
     IReadOnlyList<MeterInterval> MeterIntervals,
-    IReadOnlyList<decimal>? RtIntervalPrices = null);
+    IReadOnlyList<decimal>? RtIntervalPrices = null,
+    string? SourceFileId = null);
 
 public sealed record ReviseStatementRequest(string SourceFileId, IReadOnlyList<MeterInterval> MeterIntervals);
 
