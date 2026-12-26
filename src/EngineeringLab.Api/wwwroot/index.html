@@ -473,7 +473,7 @@ dotnet test                                       # the tests already in the rep
   <section class="card sys" id="sender-card" aria-label="Meter data sender">
     <div class="syshead"><h2>1. Meter data sender</h2><span class="systag">External system</span></div>
     <p class="note" style="margin:0 0 10px">The meter data provider emits readings for a delivery period and keeps its own record of the files it has emitted and sent. Choose a file and send it to the ETRM receiver below.</p>
-    <dl class="runmeta" id="sender-meta"></dl>
+    <div class="strip" id="sender-meta"></div>
     <div class="lab" style="margin:12px 0 6px">Files this provider has emitted</div>
     <div class="tscroll" id="sender-files"></div>
     <details class="sreadings"><summary id="sender-readings-sum">Readings in the selected file</summary><pre id="sender-readings"></pre></details>
@@ -659,12 +659,15 @@ function render() { renderCounts(); renderPeriodRow(); renderLast(); renderRuns(
 const renderLast = () => { $('lastreceipt').textContent = state.lastReceipt; };
 
 // One delivery period is plain text. A dropdown appears only when there are several (verify leaves one for each check).
+// A small strip of labelled values: the label above, the value below.
+const kv = (label, value, cls = '') => el('div', { class: `kv ${cls}` }, el('span', { class: 'k', text: label }), el('span', { class: 'v', text: value }));
+const periodStrip = (start, end, account, node) => [kv('Period (UTC)', `${fmtHour(start).replace(' UTC', '')} to ${end.slice(11, 16)}`), kv('Account', account), kv('Node', node)];
 function renderPeriodRow() {
   const row = $('period-row');
   if (state.hours.length === 0) { row.replaceChildren(el('div', { class: 'lab', text: 'Delivery period' }), el('div', { class: 'note', style: 'margin:0', text: 'None settled yet. Send the original file from the sender.' })); return; }
   if (state.hours.length === 1) {
     const h = state.hours[0];
-    row.replaceChildren(el('div', { class: 'lab', text: 'Delivery period' }), el('div', { text: `${h.accountId} · ${h.nodeId} · ${fmtHour(h.periodStart)} to ${h.periodEnd.slice(11, 16)}` })); return;
+    row.replaceChildren(el('div', { class: 'strip', style: 'margin:0' }, ...periodStrip(h.periodStart, h.periodEnd, h.accountId, h.nodeId))); return;
   }
   const sel = el('select', { id: 'hours', 'aria-label': 'Delivery period' }, ...state.hours.map((h) => el('option', { value: h.deliveryPeriodId, text: hourLabel(h) })));
   sel.value = state.selected;
@@ -679,10 +682,7 @@ function renderSender() {
   if (!files.length) { $('sender-files').replaceChildren(el('p', { class: 'empty', text: 'The provider has no files.' })); return; }
   if (files.some((f) => f.fileId === state.fileSel && unavailable(f))) state.fileSel = files.find((f) => !unavailable(f))?.fileId ?? null;
   const f0 = files[0];
-  $('sender-meta').replaceChildren(
-    el('dt', { text: 'Delivery period' }), el('dd', { text: `${fmtHour(f0.periodStart)} to ${f0.periodEnd.slice(11, 16)}` }),
-    el('dt', { text: 'Account' }), el('dd', { text: f0.accountId }),
-    el('dt', { text: 'Node' }), el('dd', { text: f0.nodeId }));
+  $('sender-meta').replaceChildren(...periodStrip(f0.periodStart, f0.periodEnd, f0.accountId, f0.nodeId));
   const rows = files.map((f) => {
     const done = delivered(f);
     const radio = el('input', { type: 'radio', name: 'sendfile', value: f.fileId, 'aria-label': `Select ${f.fileId}` });
@@ -750,10 +750,10 @@ function renderRuns() {
     ? el('p', { class: 'dup-note', role: 'status', text: `${repeats.join(' ')} One file produced more than one statement. That is the problem in the ticket.` })
     : '';
   const cards = runs.map((r) => {
-    const meta = el('dl', { class: 'runmeta' },
-      el('dt', { text: 'Source file' }), el('dd', { text: r.sourceFileId ?? 'none (the first statement)' }),
-      el('dt', { text: 'Recorded' }), el('dd', { text: r.recordedAt }),
-      el('dt', { text: 'Statement key' }), el('dd', { class: 'mono', text: r.idempotencyKey }));
+    const meta = el('div', { class: 'strip two' },
+      kv('Source file', r.sourceFileId ?? 'none (the first statement)'),
+      kv('Recorded (UTC)', r.recordedAt.slice(0, 19).replace('T', ' ')),
+      kv('Statement key', r.idempotencyKey, 'wide'));
     const readings = el('details', {}, el('summary', { text: `${r.meterIntervals.length} meter readings` }),
       el('pre', { text: r.meterIntervals.map((m) => `${m.intervalStart}  ${m.actualMwh}`).join('\n') }));
     return el('div', { class: 'run' }, el('h3', { text: `Statement v${r.statementVersion}` }), meta, readings);

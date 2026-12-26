@@ -106,3 +106,37 @@ table.outcomes td:first-child { color:var(--accent); font-weight:500; font-size:
 .terms { border-top-color:var(--line); }
 .tbl .name { background:var(--ink); }
 @container (max-width:520px) { nav.tabs button { font-size:10px; padding:6px 3px; } }
+
+/* ---- the simulator drawer: one corner scale, one small-label style, soft red for a fault ---- */
+/* 1. header rule and ink edges */
+.drawer-head { border-bottom-width:2px; }
+.drawer .card { border-color:var(--ink); }
+.drawer .sys { border-left-width:1px; }
+/* 2. corners: 8px cards, 6px buttons, inputs and tables, 2px tags */
+.drawer .card, .drawer .notes { border-radius:8px; }
+.drawer button, .drawer select { border-radius:6px; }
+.drawer .dbcounts, .drawer pre { border-radius:6px; }
+.drawer table.files, .drawer table.compare { border:1px solid var(--line); border-collapse:separate; border-spacing:0; border-radius:6px; overflow:hidden; }
+.drawer table.files tr:first-child td, .drawer table.compare tbody tr:first-child td { border-top:0; }
+.drawer .systag, .drawer .chip { border-radius:2px; }
+/* 3. one small-label style: 12px mono caps, muted */
+.drawer .lab, .drawer .systag, .drawer .notes-head h3, .drawer table.runlist th, .drawer table.compare th, .drawer .strip .k {
+  font-family:var(--monof); font-size:12px; font-weight:500; letter-spacing:.3px; line-height:16px; text-transform:uppercase; color:var(--muted); }
+.drawer .systag.mine { color:var(--green-text); background:var(--green-container); border-color:var(--green); }
+.drawer table.compare th .chip { font-size:11px; padding:1px 6px; margin-top:3px; }
+/* 4. an ink rule above the Net owed row */
+.drawer table.compare tr.total td { border-top:1px solid var(--ink); }
+/* 5. selected file row: soft grey fill, plain-text status */
+.drawer table.files tr.sel { background:var(--ribbon); }
+/* 6. a fault is a pale red tint with red text, not a solid block */
+.drawer .chip.dup { background:#FBE9E9; color:#7F1D1D; border:1px solid var(--red); }
+.drawer #notes li.bad { background:#FBE9E9; color:#7F1D1D; border-left:4px solid var(--red); }
+.drawer tr.duprow td { color:#7F1D1D; }
+
+/* label-above-value strips: the period, account and node, and each statement's source */
+.strip { display:grid; grid-template-columns:max-content minmax(0,1fr) minmax(0,1fr); gap:6px 14px; margin:10px 0; padding:6px 10px; border:1px solid var(--line); border-radius:6px; background:var(--ribbon); }
+.strip.two { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.strip .kv { display:flex; flex-direction:column; min-width:0; }
+.strip .kv.wide { grid-column:1 / -1; }
+.strip .k { display:block; }
+.strip .v { font-family:var(--monof); font-size:12px; line-height:16px; font-weight:500; color:var(--ink); overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
