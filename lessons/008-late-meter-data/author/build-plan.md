@@ -501,3 +501,8 @@ The "Your task" step 2 now reads "Open Engineer, read the ticket, and choose how
 
 ### Log: Scenario states the real problem
 - Scenario: summary sentence ends with "a retry of the same file must not produce another"; new "The problem" and "Why this happens" sections (idempotency named); "The engineering problem" now includes recognising an already processed file; "Idempotent" added to Terms. Ticket: "the run that file already produced" became "the statement"; one assumption line (source file id unique within the sender).
+
+### Log: Simulator restyle, summary strips and notification corners
+- Styling only, in `theme.css`, scoped to the drawer: a 2px ink rule under the header, ink card edges, one corner scale (8px cards, 6px buttons and tables, 2px tags and chips), one small-label style (12px mono caps), an ink rule above the Net settlement row, a soft grey selected file row, and a pale red tint (not a solid block) for a Duplicate chip or a red notification. The Latest notification box is clipped to its rounded corners.
+- Period/account/node (sender and receiver) and each statement's source file and recorded time are label-above-value strips (`strip` and `kv` in `index.html`). Labels are "Period (UTC)" and "Recorded (UTC)", and the recorded time drops its microseconds.
+- Checked in a browser on a throwaway database at desktop width. The duplicate look was checked by adding the chip and notification by hand. Phone width and the real duplicate state are not seen. Commits `8c010d2` and `aef77be`.
