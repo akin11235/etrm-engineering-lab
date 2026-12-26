@@ -24,6 +24,38 @@ Five parts and 28 proposed lessons. Lessons 1 to 19 are the **core**. Lessons 20
 | 3 | 3, 8, 9, 12, 18, 22, 23, 25, 26, 27 | 10 |
 | 4 | 24 | 1 |
 
+**Lessons against tiers.** One row per lesson. Provisional, like the tiers above. "Scenario" says whether a scenario is drafted (see the list below).
+
+| # | Lesson | Part | Tier | Scenario | Needs to run | Why this tier |
+|---|---|---|---|---|---|---|
+| 1 | Market data ingestion | 1 | 1 | No | Compiler, tests | Parse and validate a price file. Pure logic. |
+| 2 | Duplicate market publications | 1 | 1 | Yes | Compiler, tests | An in-memory idempotent processor introduces the idea. The database version is lesson 8. |
+| 3 | Corrected market prices | 1 | 3 | Yes | App, PostgreSQL | Immutable versions, lineage and transactions. Pilot 1. |
+| 4 | Historical data reconstruction | 1 | 2 | No | Compiler, database (engine to decide) | "What did we know then" is a query over versioned rows. |
+| 5 | Delivery periods and calendars | 1 | 1 | Yes | Compiler, tests | The 25-hour day is pure date logic. |
+| 6 | Calculation auditability | 1 | 2 | No | Compiler, database (engine to decide) | Needs stored inputs and outputs to explain a result. |
+| 7 | Schedule management | 2 | 1 | No | Compiler, tests | Validation and state rules. |
+| 8 | Revised meter data after settlement | 2 | 3 | Yes, built | App, PostgreSQL, Simulator | Unique index, migration and concurrency. Pilot 2. |
+| 9 | Corrected meter readings | 2 | 3 | Yes | App, PostgreSQL, Simulator | Extends the lesson 8 application, so it is cheap to author. |
+| 10 | Actual versus scheduled | 2 | 1 | No | Compiler, tests | The imbalance calculation, which the engine already has. |
+| 11 | Settlement calculation | 2 | 1 | No | Compiler, tests | The engine and its golden fixtures. Best first Tier 1 candidate. |
+| 12 | Failed settlement runs | 2 | 3 | Yes (closest fit) | App, PostgreSQL | Partial failure, transactions and idempotent re-runs. |
+| 13 | Settlement reconciliation | 2 | 1 | Yes | Compiler, tests | Compare two statements with tolerances. Tier 2 if it needs stored statements. |
+| 14 | Trade capture | 3 | 1 | No | Compiler, tests | Domain model and validation. |
+| 15 | Contract amendments | 3 | 2 | Yes | Compiler, database (engine to decide) | Effective-dated terms on stored trades. |
+| 16 | Position aggregation | 3 | 1 | No | Compiler, tests | Grouping and totals. |
+| 17 | Mark-to-market valuation | 3 | 1 | No | Compiler, tests | A valuation calculation. |
+| 18 | Concurrent risk limits | 3 | 3 | No | App, PostgreSQL | Needs real isolation levels and a real race. Pilot 3. |
+| 19 | Hedging and swaps | 3 | 1 | No | Compiler, tests | The engine already has swap P&L. |
+| 20 | External market-data integration | 4 | 1 | No | Compiler, tests | An adapter against stubbed responses. |
+| 21 | External system failure | 4 | 1 | No | Compiler, tests | Retries and circuit breakers with a fake clock. |
+| 22 | Financial system integration | 4 | 3 | No | App, PostgreSQL, background worker | Outbox pattern: database plus a worker. |
+| 23 | Processing backlogs | 4 | 3 | No | App, PostgreSQL, background worker | A queue and workers, with backpressure. |
+| 24 | Distributed settlement processing | 5 | 4 | No | Several services, broker, database | Candidate only. Tier 4 if Kafka and partitioning are genuinely the objective. |
+| 25 | Concurrent processing | 5 | 3 | No | App, PostgreSQL, several workers | Default Tier 3. Tier 4 only if it needs independently running services. |
+| 26 | Settlement performance | 5 | 3 | Yes | App, PostgreSQL with volume | Real database volume and measurements. A shared sandbox would make timings noisy. |
+| 27 | Large-scale market data | 5 | 3 | No | App, PostgreSQL with volume | Large datasets and bulk loading. Memory and dataset size still to define. |
+
 **Pairs: a concept first, then the full lab.** Lesson 2 (Tier 1) then lesson 8 (Tier 3) on idempotency, and lesson 21 (Tier 1) then lesson 22 (Tier 3) on failure handling. Two more pairs, for data corrections and concurrency, are only ideas: they would be new exercises that are not planned or scoped. Lesson 8 must stand alone for a learner who skips the Tier 1 exercise.
 
 **What the lessons need from the database.** Use a real PostgreSQL where the database's guarantees are the subject: unique constraints under concurrent writers, transactions, isolation and locking, migrations, query plans and bulk loading (lessons 3, 8, 9, 12, 18, 22, 26, 27). Use in-memory data or JSON fixtures where the lesson is about logic (most of Tier 1). SQLite is a candidate for the Tier 2 lessons about querying versioned data (4, 6, 15). It is not a substitute for PostgreSQL where concurrency or server behaviour is the point. Do not force portability where it weakens the exercise. A lesson that uses SQLite must say so, and say where PostgreSQL behaves differently.
